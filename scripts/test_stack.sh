@@ -4,6 +4,10 @@ set -eu
 # A execução usa um projeto e portas próprios, com PostgreSQL em tmpfs.
 project="reservaflow-check-$(date +%s)-$$"
 export RESERVAFLOW_FRONTEND_PORT=0 RESERVAFLOW_BACKEND_PORT=0 RESERVAFLOW_MAILPIT_PORT=0
+export RESERVAFLOW_AUTH_JWT_SECRET="$(python3 -c 'from secrets import token_hex; print(token_hex(32))')"
+export RESERVAFLOW_PUBLIC_URL=http://127.0.0.1:5173
+export RESERVAFLOW_SMTP_HOST=mailpit RESERVAFLOW_SMTP_PORT=1025 RESERVAFLOW_SMTP_SECURITY=plain
+export RESERVAFLOW_SMTP_USERNAME= RESERVAFLOW_SMTP_PASSWORD=
 
 compose() {
     docker compose --project-name "$project" --env-file .env.example \
@@ -46,7 +50,9 @@ PY
 
 address=$(compose port frontend 5173)
 postgres_address=$(compose port postgres 5432)
+mailpit_address=$(compose port mailpit 8025)
 RESERVAFLOW_TEST_POSTGRES=1 \
+    RESERVAFLOW_TEST_STACK_URL="http://$address" RESERVAFLOW_TEST_MAILPIT_URL="http://$mailpit_address" \
     RESERVAFLOW_DB_HOST=127.0.0.1 RESERVAFLOW_DB_PORT="${postgres_address##*:}" \
     RESERVAFLOW_DB_NAME=reservaflow RESERVAFLOW_DB_USER=reservaflow \
     RESERVAFLOW_DB_PASSWORD=reservaflow_local \

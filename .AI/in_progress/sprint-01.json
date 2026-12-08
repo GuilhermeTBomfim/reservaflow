@@ -127,17 +127,18 @@
       "Rejeitar com HTTP 401 a renovação que perdeu a corrida, preservando a sessão vencedora."
     ],
     "progress": {
-      "description": "API de autenticação e sessão validada com PostgreSQL e Chromium. Aguardando revisão humana para liberar AUTH-103.",
+      "description": "Aprovação humana da revisão validada recebida na conversa. Campo review reservado ao desenvolvedor.",
       "completed_steps": [
         "Aprovação humana, critérios, prioridades, dependências, Skills e contratos de autenticação conferidos.",
         "Confirmados pelo desenvolvedor: frontend e API no mesmo domínio sob /api, 10 tentativas de login por 15 minutos e 5 pedidos de recuperação por hora, com limites independentes por IP e e-mail.",
         "Implementados cadastro público, validação de sessão e perfis, emissão HS256, origem permitida, cookies de refresh, rotação atômica, logout e contadores compartilhados no PostgreSQL.",
         "Verificada a corrida de refresh com 200 e 401 e persistência da sessão vencedora; confirmadas revogação, inatividade, expiração, RBAC e limites.",
-        "Confirmado o encaminhamento /api pelo proxy do frontend e executadas as regressões de autenticação e do App Shell."
+        "Confirmado o encaminhamento /api pelo proxy do frontend e executadas as regressões de autenticação e do App Shell.",
+        "Aprovação explícita da AUTH-102 recebida na conversa em 2026-12-08."
       ],
       "pending_steps": [
-        "Aguardar revisão humana da AUTH-102.",
-        "A integração das telas e o armazenamento em memória no cliente serão validados na AUTH-104."
+        "Registro da aprovação em review pelo desenvolvedor para consolidar o status finished.",
+        "Integração das telas e da sessão em memória na AUTH-104."
       ],
       "modified_files": [
         ".AI/in_progress/sprint-01.json",
@@ -164,7 +165,7 @@
         "frontend/vite.config.ts"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-08T16:27:04-03:00"
+      "last_updated_at": "2026-12-08T16:32:59-03:00"
     },
     "validation": {
       "commands": [
@@ -234,7 +235,7 @@
     "id": "AUTH-103",
     "title": "Recuperação e redefinição de senha",
     "description": "Recuperação e redefinição de senha. Depende de AUTH-102.",
-    "status": "pending",
+    "status": "in_review",
     "priority": "high",
     "dependencies": [
       "AUTH-102"
@@ -253,12 +254,36 @@
       "E-mails HTML e texto via Jinja2 e EmailSender com SMTP verificável no Mailpit."
     ],
     "progress": {
-      "description": "",
-      "completed_steps": [],
-      "pending_steps": [],
-      "modified_files": [],
+      "description": "Recuperação e redefinição validadas em PostgreSQL e Mailpit. Aguardando revisão humana para liberar AUTH-104.",
+      "completed_steps": [
+        "Dependências, critérios, revisão, limites aprovados e Skills conferidos.",
+        "Implementados o pedido genérico, o limite aprovado e a geração assíncrona de tokens de uma hora armazenados somente por hash.",
+        "Implementados consumo transacional, troca de senha com Argon2id, revogação de sessões e invalidação de outros links pendentes.",
+        "Adicionados templates Jinja2 HTML e texto, adaptador SMTP e testes de expiração, concorrência, rollback e entrega real no Mailpit.",
+        "Confirmadas resposta genérica, limitação aprovada, entrega SMTP de HTML e texto, consumo único em corrida, expiração exata, rollback e revogação de todas as sessões.",
+        "Registrado no README o fluxo pelo Swagger/Mailpit e o contrato do link /redefinir-senha com token no fragmento para a AUTH-104."
+      ],
+      "pending_steps": [
+        "Aguardar revisão humana da AUTH-103. A jornada pela interface será implementada e validada na AUTH-104."
+      ],
+      "modified_files": [
+        ".AI/in_progress/sprint-01.json",
+        "README.md",
+        "backend/app/auth/email.py",
+        "backend/app/auth/models.py",
+        "backend/app/auth/recovery.py",
+        "backend/app/auth/routes.py",
+        "backend/app/auth/schemas.py",
+        "backend/app/auth/templates/password_reset.html",
+        "backend/app/auth/templates/password_reset.txt",
+        "backend/pyproject.toml",
+        "backend/tests/test_recovery.py",
+        "backend/uv.lock",
+        "docker-compose.yml",
+        "scripts/test_stack.sh"
+      ],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-08T16:36:38-03:00"
     },
     "validation": {
       "commands": [
@@ -266,8 +291,44 @@
         "make lint-backend",
         "make test-backend"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make typecheck",
+          "output": "Mypy: 30 arquivos sem erros. TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-08T16:36:38-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff passou.",
+          "result": "passed",
+          "date": "2026-12-08T16:36:38-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram. Os 12 testes integrados foram executados no make test-e2e. Houve aviso de depreciação já conhecido do TestClient com HTTPX.",
+          "result": "passed",
+          "date": "2026-12-08T16:36:38-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff format e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-08T16:36:38-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-e2e",
+          "output": "14 testes de backend e 4 testes Chromium passaram. PostgreSQL 17 descartável confirmou concorrência, expiração e rollback. SMTP real entregou HTML e texto ao Mailpit; a API pelo proxy aceitou a primeira redefinição e rejeitou a reutilização.",
+          "result": "passed",
+          "date": "2026-12-08T16:36:38-03:00",
+          "error_summary": null
+        }
+      ]
     },
     "review": {
       "status": "pending",

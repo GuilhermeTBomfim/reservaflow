@@ -8,7 +8,6 @@ from pydantic import (
     Field,
     SecretStr,
     StringConstraints,
-    field_validator,
 )
 
 from app.users.identity import Role, normalize_email
@@ -19,6 +18,15 @@ Name = Annotated[
 ]
 
 
+def validate_new_password(value: SecretStr) -> SecretStr:
+    if len(value.get_secret_value()) < 8:
+        raise ValueError("A senha deve ter pelo menos 8 caracteres.")
+    return value
+
+
+NewPassword = Annotated[SecretStr, AfterValidator(validate_new_password)]
+
+
 class LoginInput(BaseModel):
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
 
@@ -27,15 +35,28 @@ class LoginInput(BaseModel):
 
 
 class RegistrationInput(LoginInput):
+    password: NewPassword
     name: Name
     last_name: Name
 
-    @field_validator("password")
-    @classmethod
-    def validate_password(cls, value: SecretStr) -> SecretStr:
-        if len(value.get_secret_value()) < 8:
-            raise ValueError("A senha deve ter pelo menos 8 caracteres.")
-        return value
+
+class RecoveryInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+    email: Email
+
+
+class ResetInput(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+    token: Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{43}$")]
+    password: NewPassword
+
+
+class RecoveryResponse(BaseModel):
+    message: str = (
+        "Se houver uma conta ativa com esse e-mail, enviaremos as instruções."
+    )
 
 
 class UserResponse(BaseModel):

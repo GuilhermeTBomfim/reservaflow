@@ -36,7 +36,13 @@ Defina `RESERVAFLOW_AUTH_JWT_SECRET` com uma chave aleatória de pelo menos 32 b
 
 Os endpoints ficam sob `/api/auth`. O cadastro cria um colaborador. Login e renovação devolvem o access token de duas horas no corpo, para uso em memória, e definem o cookie HttpOnly de refresh com validade de sete dias. `GET /api/auth/me` verifica o access token enviado como Bearer e o estado da sessão. Login, renovação e logout exigem o cabeçalho `Origin` autorizado. O logout revoga a sessão identificada pelo cookie atual.
 
-Cada IP e e-mail tem seu próprio contador. O limite padrão de login é de 10 tentativas por 15 minutos, ajustável por `RESERVAFLOW_AUTH_LOGIN_LIMIT` e `RESERVAFLOW_AUTH_LOGIN_WINDOW_SECONDS`. O limite configurado para a recuperação de senha é de 5 pedidos por hora, com `RESERVAFLOW_AUTH_RECOVERY_LIMIT` e `RESERVAFLOW_AUTH_RECOVERY_WINDOW_SECONDS`. O endpoint de recuperação será entregue na AUTH-103.
+Cada IP e e-mail tem seu próprio contador. O limite padrão de login é de 10 tentativas por 15 minutos, ajustável por `RESERVAFLOW_AUTH_LOGIN_LIMIT` e `RESERVAFLOW_AUTH_LOGIN_WINDOW_SECONDS`. A recuperação tem limite de 5 pedidos por hora, ajustável por `RESERVAFLOW_AUTH_RECOVERY_LIMIT` e `RESERVAFLOW_AUTH_RECOVERY_WINDOW_SECONDS`.
+
+### Recuperação de senha
+
+Em desenvolvimento, o backend envia as mensagens de recuperação ao Mailpit. Para testar antes da integração das telas, abra o Swagger, use `POST /api/auth/password-recovery` com o e-mail de uma conta ativa e abra a mensagem no Mailpit. Use o valor `token` do fragmento do link como entrada de `POST /api/auth/password-reset`, com a nova senha de pelo menos oito caracteres. O link expira em uma hora. Uma redefinição bem-sucedida invalida os demais links e revoga as sessões daquela conta.
+
+Configure `RESERVAFLOW_PUBLIC_URL` com a origem da interface para gerar os links. O Compose usa `mailpit:1025` para SMTP local. Para outro servidor, configure `RESERVAFLOW_SMTP_HOST`, `RESERVAFLOW_SMTP_PORT`, `RESERVAFLOW_SMTP_FROM` e `RESERVAFLOW_SMTP_SECURITY` (`starttls` ou `tls`). Se o servidor exigir autenticação, injete `RESERVAFLOW_SMTP_USERNAME` e `RESERVAFLOW_SMTP_PASSWORD` no ambiente do backend.
 
 ## Validação
 
