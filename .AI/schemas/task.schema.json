@@ -1,0 +1,22 @@
+[
+  {
+    "id": "AUTH-001",
+    "title": "Implementar autenticação",
+    "description": "Implementar login conforme especificação aprovada.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [],
+    "skills": ["fastapi", "project-security", "project-testing"],
+    "acceptance_criteria": ["Usuário ativo consegue entrar", "Credenciais inválidas retornam 401"],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {"commands": ["make lint-backend", "make test-backend"], "passed": null, "results": []},
+    "review": {"status": "pending", "feedback": []}
+  }
+]
