@@ -3,7 +3,7 @@
     "id": "AUTH-101",
     "title": "Base modular, migrations de identidade e bootstrap de master",
     "description": "Base modular, migrations de identidade e bootstrap de master. Depende da Sprint 0 aprovada.",
-    "status": "pending",
+    "status": "in_review",
     "priority": "critical",
     "dependencies": [],
     "skills": [
@@ -20,12 +20,37 @@
       "Reexecutar bootstrap preserva a conta existente e acusa configuração conflitante."
     ],
     "progress": {
-      "description": "",
-      "completed_steps": [],
-      "pending_steps": [],
-      "modified_files": [],
+      "description": "Migration e bootstrap verificados em PostgreSQL 17 descartável. Aguardando revisão humana para liberar AUTH-102.",
+      "completed_steps": [
+        "Base da Sprint 0, critérios de aceitação, Skills e revisão pendente conferidos.",
+        "Criadas as tabelas de identidade, sessão e recuperação via Alembic, com unicidade de e-mail normalizado e proteção do master.",
+        "Implementado provisionamento dedicado com configuração de ambiente, Argon2id e inserção concorrente idempotente, preservando a conta para o mesmo e-mail.",
+        "Validadas migração, reversão, reaplicação, conflito com conta inativa e restrições do master em PostgreSQL real."
+      ],
+      "pending_steps": [
+        "Aguardar revisão humana da AUTH-101."
+      ],
+      "modified_files": [
+        ".AI/in_progress/sprint-01.json",
+        "Makefile",
+        "README.md",
+        "backend/app/auth/__init__.py",
+        "backend/app/auth/bootstrap.py",
+        "backend/app/auth/passwords.py",
+        "backend/app/database.py",
+        "backend/app/users/__init__.py",
+        "backend/app/users/identity.py",
+        "backend/app/users/models.py",
+        "backend/migrations/env.py",
+        "backend/migrations/versions/0001_identity.py",
+        "backend/pyproject.toml",
+        "backend/tests/test_identity.py",
+        "backend/uv.lock",
+        "docker-compose.test.yml",
+        "scripts/test_stack.sh"
+      ],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-08T16:05:28-03:00"
     },
     "validation": {
       "commands": [
@@ -33,8 +58,37 @@
         "make lint-backend",
         "make test-backend"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make typecheck",
+          "output": "Mypy: 16 arquivos, sem erros. TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-08T16:05:28-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff: todas as verificações passaram.",
+          "result": "passed",
+          "date": "2026-12-08T16:05:28-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram. Os 4 testes que exigem PostgreSQL executaram em make test-e2e.",
+          "result": "passed",
+          "date": "2026-12-08T16:05:28-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-e2e",
+          "output": "PostgreSQL 17 em tmpfs: 6 testes passaram, incluindo os 4 de integração. Alembic, SMTP do Mailpit e 1 teste Playwright em Chromium passaram. Alembic emitiu aviso sobre path_separator.",
+          "result": "passed",
+          "date": "2026-12-08T16:05:28-03:00",
+          "error_summary": null
+        }
+      ]
     },
     "review": {
       "status": "pending",

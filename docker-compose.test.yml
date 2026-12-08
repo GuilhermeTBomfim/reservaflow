@@ -1,5 +1,7 @@
 services:
   postgres:
+    ports:
+      - "127.0.0.1:0:5432"
     volumes: !override
       - type: tmpfs
         target: /var/lib/postgresql/data

@@ -45,5 +45,11 @@ print("Mailpit: SMTP disponível.")
 PY
 
 address=$(compose port frontend 5173)
+postgres_address=$(compose port postgres 5432)
+RESERVAFLOW_TEST_POSTGRES=1 \
+    RESERVAFLOW_DB_HOST=127.0.0.1 RESERVAFLOW_DB_PORT="${postgres_address##*:}" \
+    RESERVAFLOW_DB_NAME=reservaflow RESERVAFLOW_DB_USER=reservaflow \
+    RESERVAFLOW_DB_PASSWORD=reservaflow_local \
+    "${UV:-uv}" run --project backend --locked python -m pytest backend/tests
 export RESERVAFLOW_E2E_URL="http://$address"
 npm --prefix frontend run test:e2e

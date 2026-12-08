@@ -20,7 +20,13 @@ make migrate
 | Swagger | [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) |
 | Mailpit | [127.0.0.1:8025](http://127.0.0.1:8025) |
 
-O frontend consulta `/health` pelo proxy do Vite no Compose. O PostgreSQL e o SMTP do Mailpit são acessíveis na rede interna do Compose. `.env.example` contém valores descartáveis destinados ao ambiente local. `make migrate` aplica as revisões do Alembic disponíveis. A primeira migration de negócio entra na Sprint 1 e `make seed` fica disponível na Sprint 5. Use `docker compose stop` para parar a stack local mantendo os dados.
+O frontend consulta `/health` pelo proxy do Vite no Compose. O PostgreSQL e o SMTP do Mailpit são acessíveis na rede interna do Compose. `.env.example` contém valores descartáveis destinados ao ambiente local. `make migrate` aplica as revisões do Alembic disponíveis, incluindo as tabelas de identidade. `make seed` fica disponível na Sprint 5. Use `docker compose stop` para parar a stack local mantendo os dados.
+
+### Provisionamento da conta master
+
+Depois de `make migrate`, injete `RESERVAFLOW_MASTER_NAME`, `RESERVAFLOW_MASTER_LAST_NAME`, `RESERVAFLOW_MASTER_EMAIL` e `RESERVAFLOW_MASTER_PASSWORD` no ambiente do comando por meio do seu gerenciador de segredos. Execute `make bootstrap-master`. A senha inicial deve ter pelo menos oito caracteres. Para executar fora do Compose, use as mesmas variáveis e a configuração do banco com `uv run --project backend --locked python -m app.auth.bootstrap`.
+
+O provisionamento normaliza o e-mail e armazena a senha com Argon2id. Uma nova execução para o mesmo e-mail preserva a conta e a senha atuais. Um e-mail diferente do master existente ou pertencente a outra conta encerra o comando com erro. As variáveis de provisionamento são usadas pelo comando dedicado.
 
 ## Validação
 
@@ -34,7 +40,7 @@ make validate
 | `make lint`, `make lint-backend`, `make lint-frontend` | Ruff e ESLint com typescript-eslint. |
 | `make typecheck`, `make format-check` | Mypy, TypeScript, Ruff format e Prettier. |
 | `make test-backend`, `make test-frontend` | Pytest/HTTPX, Harness e Vitest/React Testing Library. |
-| `make test-e2e` | Compose isolado em portas temporárias, PostgreSQL em tmpfs, Alembic, acesso ao banco via Psycopg, SMTP do Mailpit e Playwright com Chromium. |
+| `make test-e2e` | Compose isolado em portas temporárias, PostgreSQL em tmpfs, testes de integração via Pytest, Alembic, SMTP do Mailpit e Playwright com Chromium. |
 | `make build` | Build Vite e imagens Docker de frontend e backend. |
 
 `make validate` reúne esses alvos em modo não interativo. A suíte E2E encerra o projeto temporário que ela criou. O workflow de CI define os grupos Test e Build. O fluxo de branches, checkpoints e revisão humana está em [`AGENTS.md`](AGENTS.md).

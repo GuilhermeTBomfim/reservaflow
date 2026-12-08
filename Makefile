@@ -5,7 +5,7 @@ UV ?= uv
 NPM ?= npm
 COMPOSE ?= docker compose
 
-.PHONY: setup dev migrate seed lint lint-backend lint-frontend typecheck format-check \
+.PHONY: setup dev migrate bootstrap-master seed lint lint-backend lint-frontend typecheck format-check \
 	test-backend test-frontend test-e2e build validate validate-sprints metrics-collect metrics-report
 
 setup:
@@ -18,6 +18,12 @@ dev:
 
 migrate:
 	$(COMPOSE) exec -T backend alembic upgrade head
+
+bootstrap-master:
+	$(COMPOSE) run --rm --no-deps \
+		-e RESERVAFLOW_MASTER_NAME -e RESERVAFLOW_MASTER_LAST_NAME \
+		-e RESERVAFLOW_MASTER_EMAIL -e RESERVAFLOW_MASTER_PASSWORD \
+		backend python -m app.auth.bootstrap
 
 seed:
 	@echo 'make seed estará disponível na Sprint 5.' >&2
@@ -46,7 +52,7 @@ test-frontend:
 	$(NPM) --prefix frontend run test
 
 test-e2e:
-	sh scripts/test_stack.sh
+	UV="$(UV)" sh scripts/test_stack.sh
 
 build:
 	$(NPM) --prefix frontend run build
