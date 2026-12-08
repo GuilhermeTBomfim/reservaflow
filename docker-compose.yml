@@ -1,0 +1,71 @@
+name: reservaflow
+
+services:
+  frontend:
+    build: ./frontend
+    environment:
+      RESERVAFLOW_API_PROXY: http://backend:8000
+    ports:
+      - "127.0.0.1:${RESERVAFLOW_FRONTEND_PORT:-5173}:5173"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r => {if (!r.ok) process.exit(1)}).catch(() => process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    image: reservaflow-backend:${COMPOSE_PROJECT_NAME:-reservaflow}
+    build: ./backend
+    environment: &backend-environment
+      RESERVAFLOW_DB_HOST: postgres
+      RESERVAFLOW_DB_NAME: ${POSTGRES_DB:-reservaflow}
+      RESERVAFLOW_DB_USER: ${POSTGRES_USER:-reservaflow}
+      RESERVAFLOW_DB_PASSWORD: ${POSTGRES_PASSWORD:-reservaflow_local}
+      RESERVAFLOW_SMTP_HOST: mailpit
+      RESERVAFLOW_SMTP_PORT: 1025
+      TZ: America/Bahia
+    ports:
+      - "127.0.0.1:${RESERVAFLOW_BACKEND_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-reservaflow}
+      POSTGRES_USER: ${POSTGRES_USER:-reservaflow}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-reservaflow_local}
+      TZ: America/Bahia
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    ports:
+      - "127.0.0.1:${RESERVAFLOW_MAILPIT_PORT:-8025}:8025"
+
+  scheduler:
+    image: reservaflow-backend:${COMPOSE_PROJECT_NAME:-reservaflow}
+    pull_policy: never
+    command: ["sleep", "infinity"]
+    environment: *backend-environment
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
