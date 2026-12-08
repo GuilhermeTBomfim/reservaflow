@@ -82,6 +82,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout
+      variant="login"
       title="Entrar no ReservaFlow"
       description="Use seu e-mail e senha para acessar sua conta."
       footer={

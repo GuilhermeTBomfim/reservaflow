@@ -1,6 +1,7 @@
 import { CalendarDays, LoaderCircle } from "lucide-react";
 import { type FormEventHandler, type ReactNode } from "react";
 import { Link } from "react-router";
+import { cn } from "@/lib/utils";
 
 export const authLink =
   "text-accent-foreground rounded-sm font-semibold underline-offset-4 hover:underline";
@@ -10,16 +11,23 @@ export function AuthLayout({
   description,
   children,
   footer,
+  variant = "default",
 }: {
   title: string;
   description: string;
   children: ReactNode;
   footer?: ReactNode;
+  variant?: "default" | "login";
 }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-border bg-card border-b">
-        <div className="mx-auto flex min-h-16 max-w-6xl items-center px-5 sm:px-8">
+        <div
+          className={cn(
+            "flex min-h-16 items-center px-5 sm:px-8",
+            variant === "default" && "mx-auto max-w-6xl",
+          )}
+        >
           <Link
             to="/"
             className="flex w-fit items-center gap-2.5 rounded-lg font-semibold tracking-tight"
@@ -31,7 +39,14 @@ export function AuthLayout({
           </Link>
         </div>
       </header>
-      <main className="mx-auto grid w-full max-w-[34rem] flex-1 content-start gap-5 px-4 py-9 sm:px-8 sm:py-16">
+      <main
+        className={cn(
+          "mx-auto grid w-full max-w-[34rem] flex-1 content-start gap-5 px-4 pb-9 sm:px-8 sm:pb-16",
+          variant === "login"
+            ? "pt-[clamp(3rem,12dvh,7rem)] sm:pt-[clamp(4.5rem,16dvh,10rem)]"
+            : "pt-9 sm:pt-16",
+        )}
+      >
         <section
           aria-labelledby="auth-title"
           className="border-border bg-card grid gap-7 rounded-2xl border p-5 shadow-sm sm:p-9"
