@@ -1,0 +1,386 @@
+[
+  {
+    "id": "ADM-201",
+    "title": "Listagem e gestão de administradores pelo master",
+    "description": "Listagem e gestão de administradores pelo master. Depende de AUTH-104.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [
+      "AUTH-104"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Master cria, edita e desativa administradores.",
+      "Master permanece ativo e com role imutável.",
+      "Admin e colaborador têm acesso bloqueado inclusive por API direta.",
+      "Primeira listagem estabelece tabela, formulário, filtros, busca, paginação e estados reutilizáveis."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make lint-frontend",
+        "make test-frontend"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "ADM-202",
+    "title": "Gestão de colaboradores",
+    "description": "Gestão de colaboradores. Depende de ADM-201.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [
+      "ADM-201"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "supabase-postgres-best-practices",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Master e admin gerenciam colaboradores usando o padrão comum.",
+      "Desativação revoga sessões, impede novas reservas e preserva histórico.",
+      "RBAC impede escalada de privilégio e o e-mail continua único entre ativos e inativos."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make lint-frontend",
+        "make test-frontend"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "ADM-203",
+    "title": "Gestão de categorias",
+    "description": "Gestão de categorias. Depende de ADM-201.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [
+      "ADM-201"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "supabase-postgres-best-practices",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Categorias têm nome normalizado e único, filtros e desativação lógica.",
+      "Categoria com recursos ativos permanece ativa.",
+      "A regra é garantida em transação e exercitada com recursos vinculados ao integrar ADM-204.",
+      "Normalizar o nome com trim e comparação sem distinguir maiúsculas e minúsculas, preservando acentos."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make lint-frontend",
+        "make test-frontend"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "ADM-204",
+    "title": "Recursos, política e horários semanais",
+    "description": "Recursos, política e horários semanais. Depende de ADM-203.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [
+      "ADM-203"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "supabase-postgres-best-practices",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Validar os campos, inclusive a imagem e a capacidade inteira positiva.",
+      "Intervalo 15/30/60/90/120, duração mínima/máxima positiva e múltipla do intervalo, mínimo ≤ máximo.",
+      "Ao menos um dia válido, uma janela por dia com início antes do fim, sem cruzar meia-noite.",
+      "UI permite aplicar o horário a dias selecionados.",
+      "Os guardas que consultam reservas são entregues em RES-201 e são obrigatórios para o fechamento da Sprint 2."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make lint-frontend",
+        "make test-frontend"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "RES-201",
+    "title": "Núcleo compartilhado, migrations, disponibilidade e escrita administrativa",
+    "description": "Núcleo compartilhado, migrations, disponibilidade e escrita administrativa. Depende de ADM-202 e ADM-204.",
+    "status": "pending",
+    "priority": "critical",
+    "dependencies": [
+      "ADM-202",
+      "ADM-204"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "supabase-postgres-best-practices",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Gera slots por data e duração, alinhados à abertura, excluindo passado e sobreposições.",
+      "Reserva exige colaborador e recurso ativos, finalidade de até 1.000 caracteres e período que caiba inteiramente na janela.",
+      "Admin aplica a mesma política.",
+      "Cancelamento antes do início registra autoria e horário e preserva o registro.",
+      "Consulta por colaborador respeita RBAC.",
+      "Edição de política ou horário rejeita invalidação de reservas futuras sem tratamento.",
+      "Desativação de recurso exige tratamento prévio das reservas futuras ou em andamento.",
+      "GiST usa [início,fim) e concorrência retorna 409 à escrita perdedora mantendo uma única reserva.",
+      "A administração só pode cancelar antes do início. Desativar recurso com reserva em andamento depois de seu encerramento.",
+      "Verificar permissões para criar btree_gist com o usuário de migration e testar a integridade em PostgreSQL real."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make test-e2e"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "ADM-205",
+    "title": "Interface de reservas administrativas",
+    "description": "Interface de reservas administrativas. Depende de RES-201.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [
+      "RES-201"
+    ],
+    "skills": [
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Master/admin escolhem colaborador ativo, consultam reservas por colaborador, criam no horário disponível e cancelam quando permitido.",
+      "Ao receber 409, a interface informa o conflito, atualiza a disponibilidade e permite escolher outro horário."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-frontend",
+        "make test-frontend",
+        "make test-e2e"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "USR-201",
+    "title": "Perfil compartilhado entre master, admin e colaborador",
+    "description": "Perfil compartilhado entre master, admin e colaborador. Depende de AUTH-104.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [
+      "AUTH-104"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Cada pessoa edita o próprio nome, sobrenome, e-mail e senha sem alterar role.",
+      "Alterar e-mail ou senha exige a senha atual.",
+      "Formulário e operações reaproveitados na Sprint 3."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make lint-frontend",
+        "make test-frontend"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "DASH-201",
+    "title": "Dashboard administrativo",
+    "description": "Dashboard administrativo. Depende de RES-201.",
+    "status": "pending",
+    "priority": "medium",
+    "dependencies": [
+      "RES-201"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "supabase-postgres-best-practices",
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Os quatro indicadores calculados por consultas são recursos ativos, reservas de hoje não canceladas, próximas reservas não canceladas e colaboradores ativos.",
+      "Gráfico de barras conta reservas por dia nos últimos 7 dias, excluindo canceladas.",
+      "Lista de próximas reservas contém recurso, colaborador, período e status.",
+      "Validar contagens, fuso e dados retornados usando registros conhecidos.",
+      "Usar a data de início no fuso America/Bahia para contagens diárias. O gráfico inclui hoje e os seis dias anteriores, inclusive dias com zero. Próximas reservas começam depois do instante atual."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make lint-frontend",
+        "make test-frontend"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  }
+]

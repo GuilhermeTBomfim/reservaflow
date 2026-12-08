@@ -1,0 +1,196 @@
+[
+  {
+    "id": "COL-301",
+    "title": "Catálogo e detalhe",
+    "description": "Catálogo e detalhe. Depende de ADM-204 e RES-201.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [
+      "ADM-204",
+      "RES-201"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Exibe recursos ativos, com filtros por nome, categoria e disponibilidade.",
+      "O filtro combina data, horário e duração ou indica a duração mínima usada como padrão.",
+      "Detalhe permite escolher dia, duração e slot, e apresenta indisponibilidade com estados acessíveis."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make lint-frontend",
+        "make test-frontend"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "COL-302",
+    "title": "Criação própria, minha lista, reagendamento e cancelamento",
+    "description": "Criação própria, minha lista, reagendamento e cancelamento. Depende de COL-301 e RES-201.",
+    "status": "pending",
+    "priority": "critical",
+    "dependencies": [
+      "COL-301",
+      "RES-201"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "supabase-postgres-best-practices",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Usuário autenticado cria para si com finalidade obrigatória, consulta suas reservas e altera ou cancela as futuras.",
+      "API verifica propriedade e rejeita ID de terceiro.",
+      "Reagendamento preserva o ID, valida política e intervalo e mantém a reserva original intacta em caso de conflito.",
+      "Agenda, lista e detalhe refletem a mutação ou o 409."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make lint-frontend",
+        "make test-frontend",
+        "make test-e2e"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "COL-303",
+    "title": "Dashboard do colaborador e acesso ao perfil",
+    "description": "Dashboard do colaborador e acesso ao perfil. Depende de COL-302 e USR-201.",
+    "status": "pending",
+    "priority": "medium",
+    "dependencies": [
+      "COL-302",
+      "USR-201"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Mostra contagens reais de próximas, concluídas e canceladas, lista da próxima/últimas reservas e ação reservar, limitadas ao usuário autenticado.",
+      "Reutiliza o perfil comum.",
+      "Gráfico mensal é opcional na especificação e fica fora da entrega prevista."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make lint-frontend",
+        "make test-frontend"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "COL-304",
+    "title": "E2E, regressão, revisão visual e documentação",
+    "description": "E2E, regressão, revisão visual e documentação. Depende de COL-303 e ADM-205.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [
+      "COL-303",
+      "ADM-205"
+    ],
+    "skills": [
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Playwright cobre login, cadastro administrativo de recurso, reserva, conflito e cancelamento com dados isolados.",
+      "Testar reagendamento com rollback, acesso a registros de terceiros, rotas diretas e concorrência no banco.",
+      "Verificar login, cadastro, recuperação, dashboards, listas, formulários, catálogo, seleção de horário e perfil em celular/tablet/desktop, com navegação por teclado e validação de overflow.",
+      "Documentar execução e checklist visual."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make lint-frontend",
+        "make test-frontend",
+        "make test-e2e"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  }
+]

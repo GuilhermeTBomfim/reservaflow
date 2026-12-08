@@ -1,0 +1,228 @@
+[
+  {
+    "id": "AUTH-101",
+    "title": "Base modular, migrations de identidade e bootstrap de master",
+    "description": "Base modular, migrations de identidade e bootstrap de master. Depende da Sprint 0 aprovada.",
+    "status": "pending",
+    "priority": "critical",
+    "dependencies": [],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "supabase-postgres-best-practices",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Banco novo migra.",
+      "E-mail normalizado é único inclusive para inativos.",
+      "Master único e ativo, provisionado via configuração segura, sem credenciais publicadas.",
+      "Reexecutar bootstrap preserva a conta existente e acusa configuração conflitante."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "AUTH-102",
+    "title": "Cadastro, login, logout, refresh, sessão e RBAC",
+    "description": "Cadastro, login, logout, refresh, sessão e RBAC. Depende de AUTH-101.",
+    "status": "pending",
+    "priority": "critical",
+    "dependencies": [
+      "AUTH-101"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "supabase-postgres-best-practices",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Cadastro público cria somente collaborator.",
+      "Usuário ativo entra.",
+      "Credenciais inválidas retornam 401.",
+      "Senhas usam Argon2id, com mínimo de 8 no cadastro e reset.",
+      "JWT HS256 expira em 2 h e permanece em memória no cliente.",
+      "Refresh opaco tem validade de 7 dias, hash no banco e cookie HttpOnly/SameSite/Secure em produção.",
+      "A rotação preserva a sessão e o logout a revoga.",
+      "API verifica sessão, estado ativo e role.",
+      "Aplicar limitação de tentativas no login e validar origem nas rotas com cookies de sessão.",
+      "Configurar limites para tentativas de login e recuperação. Confirmar valores dos limites e a topologia de publicação antes de fechar a task.",
+      "Aplicar SameSite=Lax para frontend e API no mesmo site, e allowlist de origens em operações com cookies de sessão.",
+      "Rejeitar com HTTP 401 a renovação que perdeu a corrida, preservando a sessão vencedora."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "AUTH-103",
+    "title": "Recuperação e redefinição de senha",
+    "description": "Recuperação e redefinição de senha. Depende de AUTH-102.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [
+      "AUTH-102"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "supabase-postgres-best-practices",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Resposta genérica e limitação de tentativas na recuperação.",
+      "Token aleatório de uso único com expiração de 1 h e armazenamento por hash.",
+      "Consumo e redefinição atômicos, com revogação das sessões.",
+      "E-mails HTML e texto via Jinja2 e EmailSender com SMTP verificável no Mailpit."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "UI-101",
+    "title": "App Shell, design system inicial e campos compartilhados",
+    "description": "App Shell, design system inicial e campos compartilhados. Depende da Sprint 0 aprovada.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [],
+    "skills": [
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Paleta do produto, sidebar responsiva, navegação acessível, breadcrumbs e estados de formulário reutilizáveis.",
+      "As primeiras telas funcionam por teclado e nas larguras de celular, tablet e desktop."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-frontend",
+        "make test-frontend"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "AUTH-104",
+    "title": "Telas de cadastro, login, recuperação e reset, guardas de rota e integração de sessão",
+    "description": "Telas de cadastro, login, recuperação e reset, guardas de rota e integração de sessão. Depende de AUTH-102, AUTH-103 e UI-101.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [
+      "AUTH-102",
+      "AUTH-103",
+      "UI-101"
+    ],
+    "skills": [
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Fluxos completos com formulários e erros acessíveis.",
+      "Requisições concorrentes compartilham a renovação em curso.",
+      "Acesso direto às rotas obedece ao RBAC, com validação independente na API.",
+      "Logout limpa a memória e os dados privados.",
+      "Recuperação demonstrável no Mailpit.",
+      "Documentar autenticação e execução."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-frontend",
+        "make test-frontend",
+        "make test-e2e"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  }
+]

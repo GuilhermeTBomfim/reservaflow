@@ -1,0 +1,49 @@
+[
+  {
+    "id": "JOB-401",
+    "title": "Finalizador transacional e cron a cada minuto no scheduler do Compose",
+    "description": "Finalizador transacional e cron a cada minuto no scheduler do Compose. Depende de RES-201 e da aprovação da Sprint 3.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [
+      "RES-201"
+    ],
+    "skills": [
+      "project-architecture",
+      "supabase-postgres-best-practices",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Processo separado da API e derivado da mesma imagem/configuração.",
+      "Atualiza reserved para finished se end_at <= NOW() e grava updated_at, em transação.",
+      "Reexecução é idempotente e recupera vencidas após interrupção.",
+      "Preserva canceladas e reservas ainda em curso.",
+      "Logs sanitizados registram quantidade atualizada e erros.",
+      "Testar execução repetida, fronteira do horário, retomada e falhas transacionais.",
+      "A solução usa cron e PostgreSQL conforme a stack aprovada.",
+      "Verificar a retomada do scheduler após reinício no Compose."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make test-e2e"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  }
+]
