@@ -1,7 +1,11 @@
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
+
+from app.auth.routes import router as auth_router
 
 
 class HealthResponse(BaseModel):
@@ -9,6 +13,18 @@ class HealthResponse(BaseModel):
 
 
 app = FastAPI(title="ReservaFlow")
+app.include_router(auth_router)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(
+    _: Request, exception: RequestValidationError
+) -> JSONResponse:
+    errors = [
+        {key: error[key] for key in ("loc", "msg", "type")}
+        for error in exception.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": errors})
 
 
 @app.get("/health", tags=["Ambiente"])

@@ -1,0 +1,349 @@
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
+from secrets import token_hex
+from threading import Barrier
+from typing import Annotated
+
+import jwt
+import pytest
+from alembic.config import Config
+from fastapi import Depends, FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, select, update
+from sqlalchemy.orm import Session
+
+from app.auth.config import AuthSettings
+from app.auth.dependencies import get_auth_settings, get_db, require_roles
+from app.auth.limits import record_attempt
+from app.auth.models import RefreshSession
+from app.auth.passwords import password_hash
+from app.auth.routes import AUTH_PATH, REFRESH_COOKIE
+from app.auth.tokens import (
+    ACCESS_TTL,
+    REFRESH_TTL,
+    hash_token,
+    issue_access_token,
+    read_access_token,
+)
+from app.main import app
+from app.users.identity import Role
+from app.users.models import User
+
+ORIGIN = "https://reservas.example.org"
+PROHIBITED = "https://outro.example.org"
+ORIGIN_HEADER = {"Origin": ORIGIN}
+
+
+@pytest.fixture
+def configured_auth(
+    identity_db: tuple[Engine, Config], monkeypatch: pytest.MonkeyPatch
+) -> tuple[Engine, AuthSettings]:
+    engine, _ = identity_db
+    monkeypatch.setenv("RESERVAFLOW_AUTH_JWT_SECRET", token_hex(32))
+    monkeypatch.setenv("RESERVAFLOW_AUTH_ALLOWED_ORIGINS", f'["{ORIGIN}"]')
+    monkeypatch.setenv("RESERVAFLOW_AUTH_COOKIE_SECURE", "true")
+    settings = AuthSettings()
+
+    def test_db() -> Iterator[Session]:
+        with Session(engine, expire_on_commit=False) as session:
+            yield session
+
+    monkeypatch.setitem(app.dependency_overrides, get_db, test_db)
+    monkeypatch.setitem(app.dependency_overrides, get_auth_settings, lambda: settings)
+    return engine, settings
+
+
+def create_account(client: TestClient, email: str) -> str:
+    password = token_hex(16)
+    response = client.post(
+        f"{AUTH_PATH}/register",
+        json={
+            "email": email,
+            "password": password,
+            "name": "Pessoa",
+            "last_name": "Teste",
+        },
+    )
+    assert response.status_code == 201
+    assert response.json()["role"] == "collaborator"
+    return password
+
+
+def bearer(access_token: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {access_token}"}
+
+
+def test_registration_and_login(
+    configured_auth: tuple[Engine, AuthSettings],
+) -> None:
+    engine, _ = configured_auth
+    with TestClient(app, base_url=ORIGIN) as client:
+        password = create_account(client, " Pessoa@Example.org ")
+        data = {
+            "name": "Pessoa",
+            "last_name": "Teste",
+            "email": "pessoa@example.org",
+            "password": password,
+        }
+        invalid = client.post(f"{AUTH_PATH}/register", json={**data, "role": "master"})
+        assert invalid.status_code == 422 and password not in invalid.text
+        too_short = client.post(
+            f"{AUTH_PATH}/register", json={**data, "password": "m1ncurt"}
+        )
+        assert too_short.status_code == 422 and "m1ncurt" not in too_short.text
+        assert client.post(f"{AUTH_PATH}/register", json=data).status_code == 409
+
+        with engine.connect() as connection:
+            user = connection.execute(select(User)).one()
+            assert user.email == "pessoa@example.org"
+            assert user.password_hash.startswith("$argon2id$")
+            assert password_hash.verify(password, user.password_hash)
+
+        credentials = {"email": "PESSOA@example.org", "password": password}
+        missing_origin = client.post(f"{AUTH_PATH}/login", json=credentials)
+        assert missing_origin.status_code == 403
+        assert "set-cookie" not in missing_origin.headers
+        wrong = client.post(
+            f"{AUTH_PATH}/login",
+            json={**credentials, "password": "x"},
+            headers=ORIGIN_HEADER,
+        )
+        missing = client.post(
+            f"{AUTH_PATH}/login",
+            json={**credentials, "email": "unknown@example.org"},
+            headers=ORIGIN_HEADER,
+        )
+        assert (
+            wrong.status_code == missing.status_code == 401
+            and wrong.json() == missing.json()
+        )
+        login = client.post(
+            f"{AUTH_PATH}/login", json=credentials, headers=ORIGIN_HEADER
+        )
+        assert login.status_code == 200
+        assert login.json().keys() == {"access_token", "token_type"}
+        assert login.headers["Cache-Control"] == "no-store"
+        assert (
+            client.get(
+                f"{AUTH_PATH}/me", headers=bearer(login.json()["access_token"])
+            ).json()["role"]
+            == "collaborator"
+        )
+
+        with engine.begin() as connection:
+            connection.execute(update(User).values(is_active=False))
+        assert client.post(f"{AUTH_PATH}/register", json=data).status_code == 409
+        assert (
+            client.post(
+                f"{AUTH_PATH}/login", json=credentials, headers=ORIGIN_HEADER
+            ).status_code
+            == 401
+        )
+        assert (
+            client.get(
+                f"{AUTH_PATH}/me", headers=bearer(login.json()["access_token"])
+            ).status_code
+            == 401
+        )
+        assert (
+            client.post(f"{AUTH_PATH}/refresh", headers=ORIGIN_HEADER).status_code
+            == 401
+        )
+
+
+def test_rotation_race_preserves_winner_and_logout_revokes(
+    configured_auth: tuple[Engine, AuthSettings],
+) -> None:
+    engine, settings = configured_auth
+    key = settings.jwt_secret.get_secret_value()
+    with TestClient(app, base_url=ORIGIN) as client:
+        email = "race@example.org"
+        password = create_account(client, email)
+        login = client.post(
+            f"{AUTH_PATH}/login",
+            json={"email": email, "password": password},
+            headers=ORIGIN_HEADER,
+        )
+        assert login.status_code == 200
+        cookie_header = login.headers["set-cookie"].lower()
+        assert all(
+            flag in cookie_header
+            for flag in (
+                "httponly",
+                "secure",
+                "samesite=lax",
+                "path=/api/auth",
+                "max-age=604800",
+            )
+        )
+        previous_cookie = login.cookies[REFRESH_COOKIE]
+        previous_access = login.json()["access_token"]
+        assert previous_cookie not in login.text
+        claims = jwt.decode(
+            previous_access, key, algorithms=["HS256"], audience="reservaflow-api"
+        )
+        assert claims["exp"] - claims["iat"] == ACCESS_TTL.total_seconds()
+        assert set(claims) == {"iss", "aud", "sub", "sid", "iat", "exp"}
+        user_id, session_id = read_access_token(previous_access, key)
+
+        with engine.connect() as connection:
+            row = connection.execute(select(RefreshSession)).one()
+            assert row.token_hash == hash_token(previous_cookie)
+            assert row.session_id == session_id
+            assert abs((row.expires_at - row.created_at) - REFRESH_TTL) < timedelta(
+                seconds=5
+            )
+
+        for endpoint in ("refresh", "logout"):
+            denied = client.post(
+                f"{AUTH_PATH}/{endpoint}", headers={"Origin": PROHIBITED}
+            )
+            assert denied.status_code == 403 and "set-cookie" not in denied.headers
+
+        barrier = Barrier(2)
+
+        def renew() -> tuple[int, str | None, str | None]:
+            with TestClient(app, base_url=ORIGIN) as competing_client:
+                barrier.wait(timeout=5)
+                reply = competing_client.post(
+                    f"{AUTH_PATH}/refresh",
+                    headers={
+                        **ORIGIN_HEADER,
+                        "Cookie": f"{REFRESH_COOKIE}={previous_cookie}",
+                    },
+                )
+                if reply.status_code == 401:
+                    assert "set-cookie" not in reply.headers
+                    return reply.status_code, None, None
+                return (
+                    reply.status_code,
+                    reply.cookies[REFRESH_COOKIE],
+                    reply.json()["access_token"],
+                )
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first, second = pool.submit(renew), pool.submit(renew)
+            results = sorted([first.result(), second.result()])
+        assert [result[0] for result in results] == [200, 401]
+        _, new_cookie, access = results[0]
+        assert isinstance(new_cookie, str) and isinstance(access, str)
+        assert new_cookie != previous_cookie
+        assert read_access_token(access, key) == (user_id, session_id)
+        with engine.connect() as connection:
+            row = connection.execute(select(RefreshSession)).one()
+            assert row.token_hash == hash_token(new_cookie)
+            assert row.session_id == session_id and row.revoked_at is None
+
+        assert client.get(f"{AUTH_PATH}/me", headers=bearer(access)).status_code == 200
+        expired = issue_access_token(
+            key, user_id, session_id, datetime.now(UTC) - ACCESS_TTL
+        )
+        assert client.get(f"{AUTH_PATH}/me", headers=bearer(expired)).status_code == 401
+        logout = client.post(
+            f"{AUTH_PATH}/logout",
+            headers={**ORIGIN_HEADER, "Cookie": f"{REFRESH_COOKIE}={new_cookie}"},
+        )
+        assert logout.status_code == 204
+        assert "Max-Age=0" in logout.headers["set-cookie"]
+        for token in (previous_access, access):
+            assert (
+                client.get(f"{AUTH_PATH}/me", headers=bearer(token)).status_code == 401
+            )
+        assert (
+            client.post(f"{AUTH_PATH}/refresh", headers=ORIGIN_HEADER).status_code
+            == 401
+        )
+        with engine.connect() as connection:
+            assert (
+                connection.execute(select(RefreshSession)).one().revoked_at is not None
+            )
+
+
+def test_protected_routes_apply_current_database_role(
+    configured_auth: tuple[Engine, AuthSettings],
+) -> None:
+    engine, _ = configured_auth
+    protected = FastAPI()
+    protected.dependency_overrides.update(app.dependency_overrides)
+
+    @protected.get("/restricted")
+    def restricted(
+        _: Annotated[User, Depends(require_roles(Role.MASTER, Role.ADMIN))],
+    ) -> dict[str, bool]:
+        return {"allowed": True}
+
+    with TestClient(app, base_url=ORIGIN) as client, TestClient(protected) as direct:
+        email = "role@example.org"
+        password = create_account(client, email)
+        reply = client.post(
+            f"{AUTH_PATH}/login",
+            json={"email": email, "password": password},
+            headers=ORIGIN_HEADER,
+        )
+        headers = bearer(reply.json()["access_token"])
+        assert direct.get("/restricted").status_code == 401
+        assert direct.get("/restricted", headers=headers).status_code == 403
+
+        with engine.begin() as connection:
+            connection.execute(update(User).values(role=Role.ADMIN))
+        assert direct.get("/restricted", headers=headers).status_code == 200
+
+        with engine.begin() as connection:
+            connection.execute(
+                update(RefreshSession).values(expires_at=datetime.now(UTC))
+            )
+        assert direct.get("/restricted", headers=headers).status_code == 401
+        assert (
+            client.post(f"{AUTH_PATH}/refresh", headers=ORIGIN_HEADER).status_code
+            == 401
+        )
+
+
+def test_login_rate_limit_response(
+    configured_auth: tuple[Engine, AuthSettings],
+) -> None:
+    _, settings = configured_auth
+    settings.login_limit = 2
+    with TestClient(app, base_url=ORIGIN) as client:
+        credentials = {"email": "unregistered@example.org", "password": "incorrect"}
+        for _ in range(settings.login_limit):
+            assert (
+                client.post(
+                    f"{AUTH_PATH}/login", headers=ORIGIN_HEADER, json=credentials
+                ).status_code
+                == 401
+            )
+        limited = client.post(
+            f"{AUTH_PATH}/login", headers=ORIGIN_HEADER, json=credentials
+        )
+        assert limited.status_code == 429
+        assert 0 < int(limited.headers["Retry-After"]) <= settings.login_window_seconds
+
+
+def test_rate_limit_buckets_are_independent_and_reset(
+    configured_auth: tuple[Engine, AuthSettings],
+) -> None:
+    engine, settings = configured_auth
+    key = settings.jwt_secret.get_secret_value()
+    now = datetime.now(UTC)
+
+    def attempt(email: str, ip: str, at: datetime = now) -> int:
+        with Session(engine) as db:
+            return record_attempt(
+                db,
+                action="login",
+                email=email,
+                client_ip=ip,
+                key=key,
+                limit=2,
+                window_seconds=900,
+                now=at,
+            )
+
+    assert attempt("one@example.org", "192.0.2.1") == 0
+    assert attempt("one@example.org", "192.0.2.2") == 0
+    assert attempt("one@example.org", "192.0.2.3") == 900
+    assert attempt("two@example.org", "192.0.2.1") == 0
+    assert attempt("three@example.org", "192.0.2.1") == 900
+    assert attempt("one@example.org", "192.0.2.1", now + timedelta(seconds=900)) == 0

@@ -1,53 +1,17 @@
-import os
-from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 from uuid import uuid4
 
 import pytest
 from alembic import command
 from alembic.config import Config
 from pydantic import ValidationError
-from sqlalchemy import Engine, create_engine, delete, insert, inspect, select, update
+from sqlalchemy import Engine, delete, insert, inspect, select, update
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.schema import CreateSchema, DropSchema
 
 from app.auth.bootstrap import MasterConflictError, MasterSettings, bootstrap_master
 from app.auth.passwords import password_hash
-from app.settings import Settings
 from app.users.identity import Role
 from app.users.models import User
-
-BACKEND = Path(__file__).resolve().parents[1]
-
-
-@pytest.fixture
-def identity_db() -> Iterator[tuple[Engine, Config]]:
-    if os.environ.get("RESERVAFLOW_TEST_POSTGRES") != "1":
-        pytest.skip(
-            "Use make test-e2e para executar os testes com PostgreSQL descartável."
-        )
-
-    schema = f"identity_test_{uuid4().hex}"
-    url = Settings().database_url()
-    admin = create_engine(url, hide_parameters=True)
-    engine = create_engine(
-        url, connect_args={"options": f"-csearch_path={schema}"}, hide_parameters=True
-    )
-    config = Config(str(BACKEND / "alembic.ini"))
-
-    with admin.begin() as connection:
-        connection.execute(CreateSchema(schema))
-    try:
-        with engine.connect() as connection:
-            config.attributes["connection"] = connection
-            command.upgrade(config, "head")
-            yield engine, config
-    finally:
-        engine.dispose()
-        with admin.begin() as connection:
-            connection.execute(DropSchema(schema, cascade=True))
-        admin.dispose()
 
 
 def master_settings(
@@ -72,7 +36,13 @@ def test_bootstrap_requires_valid_configuration(
 
 def test_migrate_reverse_and_reapply(identity_db: tuple[Engine, Config]) -> None:
     engine, config = identity_db
-    tables = {"alembic_version", "users", "refresh_tokens", "password_reset_tokens"}
+    tables = {
+        "alembic_version",
+        "users",
+        "refresh_tokens",
+        "password_reset_tokens",
+        "auth_attempt_counters",
+    }
     assert set(inspect(engine).get_table_names()) == tables
     command.downgrade(config, "base")
     assert set(inspect(engine).get_table_names()) == {"alembic_version"}

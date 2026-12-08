@@ -20,15 +20,16 @@
       "Reexecutar bootstrap preserva a conta existente e acusa configuração conflitante."
     ],
     "progress": {
-      "description": "Migration e bootstrap verificados em PostgreSQL 17 descartável. Aguardando revisão humana para liberar AUTH-102.",
+      "description": "Aprovação humana recebida na conversa para a revisão atual. Campo review reservado ao desenvolvedor.",
       "completed_steps": [
         "Base da Sprint 0, critérios de aceitação, Skills e revisão pendente conferidos.",
         "Criadas as tabelas de identidade, sessão e recuperação via Alembic, com unicidade de e-mail normalizado e proteção do master.",
         "Implementado provisionamento dedicado com configuração de ambiente, Argon2id e inserção concorrente idempotente, preservando a conta para o mesmo e-mail.",
-        "Validadas migração, reversão, reaplicação, conflito com conta inativa e restrições do master em PostgreSQL real."
+        "Validadas migração, reversão, reaplicação, conflito com conta inativa e restrições do master em PostgreSQL real.",
+        "Aprovação humana explícita recebida na conversa em 2026-12-08 para a revisão validada."
       ],
       "pending_steps": [
-        "Aguardar revisão humana da AUTH-101."
+        "Registro da aprovação em review pelo desenvolvedor para consolidar o status finished."
       ],
       "modified_files": [
         ".AI/in_progress/sprint-01.json",
@@ -50,7 +51,7 @@
         "scripts/test_stack.sh"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-08T16:05:28-03:00"
+      "last_updated_at": "2026-12-08T16:20:14-03:00"
     },
     "validation": {
       "commands": [
@@ -99,7 +100,7 @@
     "id": "AUTH-102",
     "title": "Cadastro, login, logout, refresh, sessão e RBAC",
     "description": "Cadastro, login, logout, refresh, sessão e RBAC. Depende de AUTH-101.",
-    "status": "pending",
+    "status": "in_review",
     "priority": "critical",
     "dependencies": [
       "AUTH-101"
@@ -126,12 +127,44 @@
       "Rejeitar com HTTP 401 a renovação que perdeu a corrida, preservando a sessão vencedora."
     ],
     "progress": {
-      "description": "",
-      "completed_steps": [],
-      "pending_steps": [],
-      "modified_files": [],
+      "description": "API de autenticação e sessão validada com PostgreSQL e Chromium. Aguardando revisão humana para liberar AUTH-103.",
+      "completed_steps": [
+        "Aprovação humana, critérios, prioridades, dependências, Skills e contratos de autenticação conferidos.",
+        "Confirmados pelo desenvolvedor: frontend e API no mesmo domínio sob /api, 10 tentativas de login por 15 minutos e 5 pedidos de recuperação por hora, com limites independentes por IP e e-mail.",
+        "Implementados cadastro público, validação de sessão e perfis, emissão HS256, origem permitida, cookies de refresh, rotação atômica, logout e contadores compartilhados no PostgreSQL.",
+        "Verificada a corrida de refresh com 200 e 401 e persistência da sessão vencedora; confirmadas revogação, inatividade, expiração, RBAC e limites.",
+        "Confirmado o encaminhamento /api pelo proxy do frontend e executadas as regressões de autenticação e do App Shell."
+      ],
+      "pending_steps": [
+        "Aguardar revisão humana da AUTH-102.",
+        "A integração das telas e o armazenamento em memória no cliente serão validados na AUTH-104."
+      ],
+      "modified_files": [
+        ".AI/in_progress/sprint-01.json",
+        ".env.example",
+        "README.md",
+        "backend/alembic.ini",
+        "backend/app/auth/config.py",
+        "backend/app/auth/dependencies.py",
+        "backend/app/auth/limits.py",
+        "backend/app/auth/models.py",
+        "backend/app/auth/routes.py",
+        "backend/app/auth/schemas.py",
+        "backend/app/auth/sessions.py",
+        "backend/app/auth/tokens.py",
+        "backend/app/main.py",
+        "backend/migrations/versions/0002_auth_attempts.py",
+        "backend/pyproject.toml",
+        "backend/tests/conftest.py",
+        "backend/tests/test_auth.py",
+        "backend/tests/test_identity.py",
+        "backend/uv.lock",
+        "docker-compose.yml",
+        "frontend/e2e/smoke.spec.ts",
+        "frontend/vite.config.ts"
+      ],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-08T16:27:04-03:00"
     },
     "validation": {
       "commands": [
@@ -139,8 +172,58 @@
         "make lint-backend",
         "make test-backend"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make typecheck",
+          "output": "Mypy: 27 arquivos sem erros; TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-08T16:27:04-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff: todas as verificações passaram.",
+          "result": "passed",
+          "date": "2026-12-08T16:27:04-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram; os 9 que exigem PostgreSQL foram executados em make test-e2e. Houve aviso de depreciação do TestClient com HTTPX.",
+          "result": "passed",
+          "date": "2026-12-08T16:27:04-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint passou.",
+          "result": "passed",
+          "date": "2026-12-08T16:27:04-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff format e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-08T16:27:04-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-frontend",
+          "output": "4 testes Vitest passaram.",
+          "result": "passed",
+          "date": "2026-12-08T16:27:04-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-e2e",
+          "output": "11 testes de backend passaram com PostgreSQL 17 descartável; 4 testes Playwright passaram, incluindo validação HTTP via proxy /api. Alembic e SMTP do Mailpit verificados no ambiente isolado.",
+          "result": "passed",
+          "date": "2026-12-08T16:27:04-03:00",
+          "error_summary": null
+        }
+      ]
     },
     "review": {
       "status": "pending",
@@ -209,16 +292,17 @@
       "As primeiras telas funcionam por teclado e nas larguras de celular, tablet e desktop."
     ],
     "progress": {
-      "description": "App Shell e campos compartilhados validados em desktop, tablet e celular. Aguardando revisão humana. AUTH-104 ainda depende também de AUTH-102 e AUTH-103.",
+      "description": "Aprovação humana recebida na conversa para a revisão atual. Campo review reservado ao desenvolvedor.",
       "completed_steps": [
         "Critérios, revisão, Skills e referências locais de menu, navegação e formulário conferidos.",
         "Aplicados tokens de cor da especificação com App Shell, sidebar recolhível, menu modal, breadcrumbs e atalho para o conteúdo.",
         "Implementado campo de formulário compartilhado com label, asterisco de obrigatoriedade, instrução, erro e estado desabilitado.",
         "Preservado o diagnóstico da API e revisadas as capturas do Chromium em 320, 768 e 1440 px.",
-        "Testados navegação por teclado, ciclo e restauração de foco, Escape, menu recolhível e ausência de overflow nas larguras menores."
+        "Testados navegação por teclado, ciclo e restauração de foco, Escape, menu recolhível e ausência de overflow nas larguras menores.",
+        "Aprovação humana explícita recebida na conversa em 2026-12-08 para a revisão validada."
       ],
       "pending_steps": [
-        "Aguardar revisão humana da UI-101."
+        "Registro da aprovação em review pelo desenvolvedor para consolidar o status finished."
       ],
       "modified_files": [
         ".AI/in_progress/sprint-01.json",
@@ -237,7 +321,7 @@
         "frontend/src/main.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-08T16:09:19-03:00"
+      "last_updated_at": "2026-12-08T16:20:14-03:00"
     },
     "validation": {
       "commands": [

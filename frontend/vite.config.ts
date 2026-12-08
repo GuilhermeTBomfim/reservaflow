@@ -4,9 +4,12 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 const backend = process.env.RESERVAFLOW_API_PROXY ?? "http://127.0.0.1:8000";
-const proxy = Object.fromEntries(
-  ["/health", "/docs", "/openapi.json"].map((path) => [path, backend]),
-);
+const proxy = {
+  "/api": { target: backend, xfwd: true },
+  "/health": backend,
+  "/docs": backend,
+  "/openapi.json": backend,
+};
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],

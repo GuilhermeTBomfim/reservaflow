@@ -28,6 +28,16 @@ Depois de `make migrate`, injete `RESERVAFLOW_MASTER_NAME`, `RESERVAFLOW_MASTER_
 
 O provisionamento normaliza o e-mail e armazena a senha com Argon2id. Uma nova execução para o mesmo e-mail preserva a conta e a senha atuais. Um e-mail diferente do master existente ou pertencente a outra conta encerra o comando com erro. As variáveis de provisionamento são usadas pelo comando dedicado.
 
+### API de autenticação
+
+A interface e a API são publicadas no mesmo domínio. O proxy deve preservar `/api` no encaminhamento para o backend. Em desenvolvimento, o Vite já encaminha esse caminho ao FastAPI.
+
+Defina `RESERVAFLOW_AUTH_JWT_SECRET` com uma chave aleatória de pelo menos 32 bytes antes de subir o backend. No ambiente publicado, mantenha `RESERVAFLOW_AUTH_COOKIE_SECURE=true` e configure `RESERVAFLOW_AUTH_ALLOWED_ORIGINS` como um array JSON com a origem HTTPS da interface, sem caminho. O `.env.example` configura o cookie para o HTTP local. Quando houver proxy reverso, configure `RESERVAFLOW_TRUSTED_PROXIES` para os proxies autorizados a informar o IP do cliente e faça o proxy sobrescrever os cabeçalhos de encaminhamento recebidos do cliente.
+
+Os endpoints ficam sob `/api/auth`. O cadastro cria um colaborador. Login e renovação devolvem o access token de duas horas no corpo, para uso em memória, e definem o cookie HttpOnly de refresh com validade de sete dias. `GET /api/auth/me` verifica o access token enviado como Bearer e o estado da sessão. Login, renovação e logout exigem o cabeçalho `Origin` autorizado. O logout revoga a sessão identificada pelo cookie atual.
+
+Cada IP e e-mail tem seu próprio contador. O limite padrão de login é de 10 tentativas por 15 minutos, ajustável por `RESERVAFLOW_AUTH_LOGIN_LIMIT` e `RESERVAFLOW_AUTH_LOGIN_WINDOW_SECONDS`. O limite configurado para a recuperação de senha é de 5 pedidos por hora, com `RESERVAFLOW_AUTH_RECOVERY_LIMIT` e `RESERVAFLOW_AUTH_RECOVERY_WINDOW_SECONDS`. O endpoint de recuperação será entregue na AUTH-103.
+
 ## Validação
 
 ```sh

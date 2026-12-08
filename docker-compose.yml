@@ -1,5 +1,14 @@
 name: reservaflow
 
+x-backend-environment: &backend-environment
+  RESERVAFLOW_DB_HOST: postgres
+  RESERVAFLOW_DB_NAME: ${POSTGRES_DB:-reservaflow}
+  RESERVAFLOW_DB_USER: ${POSTGRES_USER:-reservaflow}
+  RESERVAFLOW_DB_PASSWORD: ${POSTGRES_PASSWORD:-reservaflow_local}
+  RESERVAFLOW_SMTP_HOST: mailpit
+  RESERVAFLOW_SMTP_PORT: 1025
+  TZ: America/Bahia
+
 services:
   frontend:
     build: ./frontend
@@ -19,14 +28,16 @@ services:
   backend:
     image: reservaflow-backend:${COMPOSE_PROJECT_NAME:-reservaflow}
     build: ./backend
-    environment: &backend-environment
-      RESERVAFLOW_DB_HOST: postgres
-      RESERVAFLOW_DB_NAME: ${POSTGRES_DB:-reservaflow}
-      RESERVAFLOW_DB_USER: ${POSTGRES_USER:-reservaflow}
-      RESERVAFLOW_DB_PASSWORD: ${POSTGRES_PASSWORD:-reservaflow_local}
-      RESERVAFLOW_SMTP_HOST: mailpit
-      RESERVAFLOW_SMTP_PORT: 1025
-      TZ: America/Bahia
+    environment:
+      <<: *backend-environment
+      RESERVAFLOW_AUTH_JWT_SECRET: ${RESERVAFLOW_AUTH_JWT_SECRET:-}
+      RESERVAFLOW_AUTH_ALLOWED_ORIGINS: '${RESERVAFLOW_AUTH_ALLOWED_ORIGINS:-["http://127.0.0.1:5173","http://localhost:5173"]}'
+      RESERVAFLOW_AUTH_COOKIE_SECURE: ${RESERVAFLOW_AUTH_COOKIE_SECURE:-true}
+      RESERVAFLOW_AUTH_LOGIN_LIMIT: ${RESERVAFLOW_AUTH_LOGIN_LIMIT:-10}
+      RESERVAFLOW_AUTH_LOGIN_WINDOW_SECONDS: ${RESERVAFLOW_AUTH_LOGIN_WINDOW_SECONDS:-900}
+      RESERVAFLOW_AUTH_RECOVERY_LIMIT: ${RESERVAFLOW_AUTH_RECOVERY_LIMIT:-5}
+      RESERVAFLOW_AUTH_RECOVERY_WINDOW_SECONDS: ${RESERVAFLOW_AUTH_RECOVERY_WINDOW_SECONDS:-3600}
+      FORWARDED_ALLOW_IPS: ${RESERVAFLOW_TRUSTED_PROXIES:-127.0.0.1}
     ports:
       - "127.0.0.1:${RESERVAFLOW_BACKEND_PORT:-8000}:8000"
     healthcheck:

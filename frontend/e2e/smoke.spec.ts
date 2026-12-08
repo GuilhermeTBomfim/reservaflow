@@ -13,6 +13,14 @@ test("a página inicial alcança a API do Compose", async ({ page }) => {
   const openapi = await page.request.get("/openapi.json");
   expect(openapi.ok()).toBeTruthy();
   expect((await openapi.json()).paths).toHaveProperty("/health");
+
+  const auth = await page.request.post("/api/auth/register", { data: {} });
+  expect(auth.status()).toBe(422);
+  expect((await auth.json()).detail).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ loc: ["body", "email"] }),
+    ]),
+  );
 });
 
 test("o shell do desktop oferece atalho para conteúdo e menu recolhível", async ({
