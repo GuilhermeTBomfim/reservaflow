@@ -7,7 +7,7 @@ Plano aprovado pelo desenvolvedor em 08/12/2026. O planejamento parte de `main` 
 - [x] Ler `AGENTS.md`, `SYSTEM.md`, `SPECIFICATION.md`, `PROMPT_PLANNING.md` e o fluxo futuro em `PROMPT.md`.
 - [x] Conferir a base do Git, o exemplo de task e as referências visuais e técnicas relevantes.
 - [x] Aprovar o plano e as decisões que afetam comportamento. Versionar o planejamento aprovado.
-- [ ] Sprint 0 — preparar ambiente mínimo, Skills, Harness, validação de sprints e coleta de métricas. Revisar e versionar a base funcional.
+- [x] Sprint 0 — preparar ambiente mínimo, Skills, Harness, validação de sprints e coleta de métricas. Revisar e versionar a base funcional.
 - [ ] Sprint 1 — entregar autenticação, bootstrap do master, RBAC e base visual.
 - [ ] Sprint 2 — entregar administração, perfil compartilhado e o núcleo de reservas, incluindo integridade em PostgreSQL.
 - [ ] Sprint 3 — entregar a experiência do colaborador reutilizando o núcleo de reservas, com regressão funcional, segurança e revisão visual.
@@ -175,4 +175,4 @@ Na Sprint 0, verificar conteúdo, scripts, licença e compatibilidade das Skills
 
 ## Ponto de retomada
 
-A aprovação de 08/12/2026 autoriza a preparação, a validação e o versionamento do boilerplate da Sprint 0. A implementação das funcionalidades depende de nova aprovação do desenvolvedor.
+O desenvolvedor aprovou a Sprint 0 em 08/12/2026. O [registro de encerramento](SPRINT-00.md) documenta a base aprovada e as validações. Conforme orientação do desenvolvedor, o início da Sprint 1 fica para uma sessão posterior.

@@ -1,6 +1,6 @@
-# Sprint 0 — Preparação validada
+# Sprint 0 — Preparação concluída
 
-Execução em 08/12/2026 na branch `sprint/00-preparacao`, a partir do plano aprovado no commit `04cab2b`. A entrega está pronta para a revisão humana que libera a Sprint 1.
+Execução em 08/12/2026 na branch `sprint/00-preparacao`, a partir do plano aprovado no commit `04cab2b`. O desenvolvedor aprovou em 08/12/2026 a preparação validada e versionada em `7737c89`.
 
 ## Base preparada
 
@@ -22,10 +22,10 @@ Execução em 08/12/2026 na branch `sprint/00-preparacao`, a partir do plano apr
 | `make test-e2e` | Um teste passou no Chromium. PostgreSQL real respondeu pela conexão SQLAlchemy/Psycopg, Alembic executou e o Mailpit respondeu a um comando SMTP. |
 | `make build` e `make validate` | Build Vite, imagens Docker e suíte agregada concluídos. |
 | `actionlint` | Workflow validado localmente. A execução remota do GitHub Actions depende da publicação da branch. |
-| `make metrics-collect` e `make metrics-report` | Execução encerrada de planejamento recuperada do Codex CLI. Reimportação do mesmo turno deixou o registro idêntico. A preparação usa a amostra disponível antes de seu encerramento, marcada como parcial. |
+| `make metrics-collect` e `make metrics-report` | Medições de planejamento e preparação recuperadas do Codex CLI após o encerramento dos respectivos turnos. A reimportação do turno de preparação deixou o registro idêntico. |
 
-Os totais e a situação de cada medição estão no [relatório sanitizado](../metrics/REPORT.md). O comando de coleta documentado no [README](../../README.md) permite atualizar a amostra da preparação após o encerramento do turno.
+Os totais observados estão no [relatório sanitizado](../metrics/REPORT.md).
 
 ## Ponto de retomada
 
-Aguardar a aprovação do desenvolvedor para iniciar funcionalidades. A Sprint 1 permanece em [`.AI/sprints/sprint-01.json`](../sprints/sprint-01.json).
+A Sprint 1 será iniciada em uma sessão posterior, conforme orientação do desenvolvedor, a partir do commit de encerramento da Sprint 0. Suas tarefas estão pendentes em [`.AI/sprints/sprint-01.json`](../sprints/sprint-01.json).
