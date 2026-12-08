@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { afterEach, expect, test, vi } from "vitest";
 import { App } from "@/App";
 
@@ -14,7 +15,11 @@ test("exibe a disponibilidade da API e o acesso à documentação", async () => 
     vi.fn().mockResolvedValue(Response.json({ status: "ok" })),
   );
 
-  render(<App />);
+  render(
+    <MemoryRouter>
+      <App />
+    </MemoryRouter>,
+  );
 
   expect(screen.getByRole("heading", { name: "ReservaFlow" })).toBeVisible();
   expect(
@@ -31,7 +36,11 @@ test("informa indisponibilidade se a API enviar uma resposta inválida", async (
     vi.fn().mockResolvedValue(Response.json({ status: "invalid" })),
   );
 
-  render(<App />);
+  render(
+    <MemoryRouter>
+      <App />
+    </MemoryRouter>,
+  );
 
   await waitFor(() =>
     expect(screen.getByRole("status")).toHaveTextContent("API indisponível."),

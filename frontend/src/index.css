@@ -6,8 +6,14 @@
   --color-card: var(--card);
   --color-card-foreground: var(--foreground);
   --color-border: var(--border);
+  --color-input: var(--input);
   --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-muted-foreground: var(--muted-foreground);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
 }
 
 :root {
@@ -15,12 +21,26 @@
   --foreground: #0f172a;
   --card: #ffffff;
   --border: #e2e8f0;
+  --input: #8794a8;
   --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --accent: #eef2ff;
+  --accent-foreground: #3730a3;
   --muted-foreground: #475569;
+  --success: #15803d;
+  --danger: #b91c1c;
 }
 
 @layer base {
   body {
     @apply bg-background text-foreground antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-primary outline-2 outline-offset-4;
+  }
+
+  main[id] {
+    scroll-margin-top: 4rem;
   }
 }

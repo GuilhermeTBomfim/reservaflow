@@ -195,7 +195,7 @@
     "id": "UI-101",
     "title": "App Shell, design system inicial e campos compartilhados",
     "description": "App Shell, design system inicial e campos compartilhados. Depende da Sprint 0 aprovada.",
-    "status": "pending",
+    "status": "in_review",
     "priority": "high",
     "dependencies": [],
     "skills": [
@@ -209,12 +209,35 @@
       "As primeiras telas funcionam por teclado e nas larguras de celular, tablet e desktop."
     ],
     "progress": {
-      "description": "",
-      "completed_steps": [],
-      "pending_steps": [],
-      "modified_files": [],
+      "description": "App Shell e campos compartilhados validados em desktop, tablet e celular. Aguardando revisão humana. AUTH-104 ainda depende também de AUTH-102 e AUTH-103.",
+      "completed_steps": [
+        "Critérios, revisão, Skills e referências locais de menu, navegação e formulário conferidos.",
+        "Aplicados tokens de cor da especificação com App Shell, sidebar recolhível, menu modal, breadcrumbs e atalho para o conteúdo.",
+        "Implementado campo de formulário compartilhado com label, asterisco de obrigatoriedade, instrução, erro e estado desabilitado.",
+        "Preservado o diagnóstico da API e revisadas as capturas do Chromium em 320, 768 e 1440 px.",
+        "Testados navegação por teclado, ciclo e restauração de foco, Escape, menu recolhível e ausência de overflow nas larguras menores."
+      ],
+      "pending_steps": [
+        "Aguardar revisão humana da UI-101."
+      ],
+      "modified_files": [
+        ".AI/in_progress/sprint-01.json",
+        "README.md",
+        "frontend/e2e/smoke.spec.ts",
+        "frontend/package-lock.json",
+        "frontend/package.json",
+        "frontend/src/App.test.tsx",
+        "frontend/src/App.tsx",
+        "frontend/src/components/layout/app-shell.tsx",
+        "frontend/src/components/layout/breadcrumbs.tsx",
+        "frontend/src/components/ui/input-field.test.tsx",
+        "frontend/src/components/ui/input-field.tsx",
+        "frontend/src/features/home/home-page.tsx",
+        "frontend/src/index.css",
+        "frontend/src/main.tsx"
+      ],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-08T16:09:19-03:00"
     },
     "validation": {
       "commands": [
@@ -222,8 +245,44 @@
         "make lint-frontend",
         "make test-frontend"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-08T16:09:19-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint passou.",
+          "result": "passed",
+          "date": "2026-12-08T16:09:19-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-frontend",
+          "output": "4 testes Vitest passaram.",
+          "result": "passed",
+          "date": "2026-12-08T16:09:19-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff format e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-08T16:09:19-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-e2e",
+          "output": "4 testes Chromium passaram, incluindo teclado e menu nas larguras de 320, 768 e 1440 px. As imagens Docker foram construídas e 6 testes de backend passaram no ambiente isolado.",
+          "result": "passed",
+          "date": "2026-12-08T16:09:19-03:00",
+          "error_summary": null
+        }
+      ]
     },
     "review": {
       "status": "pending",

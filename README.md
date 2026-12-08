@@ -1,6 +1,6 @@
 # ReservaFlow
 
-Sistema web para gerenciar e reservar recursos compartilhados. A Sprint 0 disponibiliza a página de verificação, a API FastAPI, a conexão PostgreSQL, o Mailpit e o serviço reservado ao scheduler. O plano aprovado está em [`.AI/planning/PLAN.md`](.AI/planning/PLAN.md).
+Sistema web para gerenciar e reservar recursos compartilhados. A página inicial reúne o estado da API e o acesso ao Swagger em uma interface com navegação lateral recolhível no desktop e menu por teclado no celular e no tablet. O plano aprovado está em [`.AI/planning/PLAN.md`](.AI/planning/PLAN.md).
 
 ## Ambiente local
 
