@@ -31,20 +31,22 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
 }
 
 function Navigation({
+  item,
   collapsed = false,
   onNavigate,
 }: {
+  item: { to: string; label: string };
   collapsed?: boolean;
   onNavigate?: () => void;
 }) {
   return (
     <nav aria-label="Navegação principal" className="px-3 py-5">
       <NavLink
-        to="/"
+        to={item.to}
         end
         onClick={onNavigate}
-        aria-label="Início"
-        title={collapsed ? "Início" : undefined}
+        aria-label={item.label}
+        title={collapsed ? item.label : undefined}
         className={({ isActive }) =>
           cn(
             "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium",
@@ -54,7 +56,7 @@ function Navigation({
         }
       >
         <House aria-hidden="true" className="size-[18px] shrink-0" />
-        {!collapsed && <span>Início</span>}
+        {!collapsed && <span>{item.label}</span>}
       </NavLink>
     </nav>
   );
@@ -63,9 +65,11 @@ function Navigation({
 export function AppShell({
   currentPage,
   children,
+  navigation = { to: "/app", label: "Início" },
 }: {
   currentPage: string;
   children: ReactNode;
+  navigation?: { to: string; label: string };
 }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -106,7 +110,7 @@ export function AppShell({
         >
           <Brand collapsed={collapsed} />
         </div>
-        <Navigation collapsed={collapsed} />
+        <Navigation item={navigation} collapsed={collapsed} />
       </aside>
 
       <div className="min-w-0 flex-1">
@@ -153,7 +157,10 @@ export function AppShell({
                     ReservaFlow
                   </span>
                 </div>
-                <Navigation onNavigate={() => setMobileOpen(false)} />
+                <Navigation
+                  item={navigation}
+                  onNavigate={() => setMobileOpen(false)}
+                />
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>

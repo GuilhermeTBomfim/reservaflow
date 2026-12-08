@@ -36,10 +36,14 @@ export function App() {
       }
     >
       <Routes>
+        <Route path="/" element={<LoginPage />} />
         <Route
-          path="/"
+          path="/status"
           element={
-            <AppShell currentPage="Início">
+            <AppShell
+              currentPage="Diagnóstico"
+              navigation={{ to: "/status", label: "Diagnóstico" }}
+            >
               <HomePage />
             </AppShell>
           }

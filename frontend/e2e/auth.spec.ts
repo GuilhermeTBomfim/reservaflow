@@ -6,8 +6,18 @@ test("cadastro, login, guarda de rota e logout em sessão real", async ({
 }) => {
   const email = `colaborador-${randomUUID()}@example.org`;
   const password = randomUUID();
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Entrar no ReservaFlow" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Faça seu cadastro" }),
+  ).toHaveAttribute("href", "/cadastro");
+  await expect(
+    page.getByRole("link", { name: "Esqueci minha senha" }),
+  ).toHaveAttribute("href", "/recuperar-senha");
   await page.goto("/app");
-  await expect(page).toHaveURL(/\/entrar$/);
+  await expect(page).toHaveURL("/");
   await page.getByRole("link", { name: "Faça seu cadastro" }).click();
   await page.getByRole("button", { name: "Criar conta" }).click();
   await expect(
@@ -57,6 +67,9 @@ test("cadastro, login, guarda de rota e logout em sessão real", async ({
 
   await page.reload();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await page.goto("/");
+  await expect(page).toHaveURL("/app");
+  await expect(page.getByText(email, { exact: true })).toBeVisible();
   await page.goto("/admin");
   await expect(
     page.getByRole("heading", { name: "Acesso negado" }),
@@ -68,7 +81,7 @@ test("cadastro, login, guarda de rota e logout em sessão real", async ({
 
   await page.getByRole("link", { name: "Voltar para minha conta" }).click();
   await page.getByRole("button", { name: "Sair" }).click();
-  await expect(page).toHaveURL(/\/entrar$/);
+  await expect(page).toHaveURL("/");
   await expect
     .poll(async () =>
       (await page.context().cookies()).some(
@@ -77,7 +90,7 @@ test("cadastro, login, guarda de rota e logout em sessão real", async ({
     )
     .toBe(false);
   await page.goto("/app");
-  await expect(page).toHaveURL(/\/entrar$/);
+  await expect(page).toHaveURL("/");
   expect(
     (
       await page.request.get("/api/auth/me", {
@@ -168,7 +181,7 @@ test("master acessa a área administrativa com validação real da API", async (
   const password = process.env.RESERVAFLOW_E2E_MASTER_PASSWORD;
   if (!email || !password) throw new Error("Conta master de teste ausente.");
   await page.goto("/admin");
-  await expect(page).toHaveURL(/\/entrar$/);
+  await expect(page).toHaveURL("/");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill(password);
   const [grant] = await Promise.all([

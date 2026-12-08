@@ -65,7 +65,7 @@ function authError(
 }
 
 const loginLink = (
-  <Link className={authLink} to="/entrar">
+  <Link className={authLink} to="/">
     Voltar para o login
   </Link>
 );
@@ -167,7 +167,7 @@ export function RegisterPage() {
       footer={
         <>
           Já tem uma conta?{" "}
-          <Link className={authLink} to="/entrar">
+          <Link className={authLink} to="/">
             Entrar
           </Link>
         </>
@@ -180,7 +180,7 @@ export function RegisterPage() {
         onSubmit={form.handleSubmit(async (values) => {
           try {
             await authHttp.post("/register", values);
-            navigate("/entrar", {
+            navigate("/", {
               replace: true,
               state: {
                 notice: "Cadastro concluído. Entre com seu e-mail e senha.",
@@ -304,7 +304,7 @@ export function ResetPage() {
                 password: replacement,
               });
               await signOut();
-              navigate("/entrar", {
+              navigate("/", {
                 replace: true,
                 state: { notice: "Senha atualizada. Entre com a nova senha." },
               });

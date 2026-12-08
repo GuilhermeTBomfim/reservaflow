@@ -47,9 +47,7 @@ export function RequireSession({
     );
   }
   if (!user) {
-    return (
-      <Navigate to="/entrar" replace state={{ from: location.pathname }} />
-    );
+    return <Navigate to="/" replace state={{ from: location.pathname }} />;
   }
   if (roles && !roles.includes(user.role)) {
     return <Navigate to="/acesso-negado" replace />;

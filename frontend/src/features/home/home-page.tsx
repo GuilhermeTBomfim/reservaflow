@@ -65,7 +65,7 @@ export function HomePage() {
           Sistema de reservas de recursos compartilhados.
         </p>
         <Link
-          to="/entrar"
+          to="/"
           className="bg-primary text-primary-foreground hover:bg-accent-foreground mt-5 inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold"
         >
           Entrar

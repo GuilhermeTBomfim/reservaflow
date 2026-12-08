@@ -1,6 +1,6 @@
 # ReservaFlow
 
-Sistema web para gerenciar e reservar recursos compartilhados. A página inicial reúne o estado da API e o acesso ao Swagger em uma interface com navegação lateral recolhível no desktop e menu por teclado no celular e no tablet. O plano aprovado está em [`.AI/planning/PLAN.md`](.AI/planning/PLAN.md).
+Sistema web para gerenciar e reservar recursos compartilhados. O endereço principal abre o login ou, se já houver uma sessão ativa, a área da conta. O plano aprovado está em [`.AI/planning/PLAN.md`](.AI/planning/PLAN.md).
 
 ## Ambiente local
 
@@ -15,7 +15,8 @@ make migrate
 
 | Serviço | Endereço local padrão |
 | --- | --- |
-| Frontend | [127.0.0.1:5173](http://127.0.0.1:5173) |
+| Login | [127.0.0.1:5173](http://127.0.0.1:5173/) |
+| Diagnóstico do frontend | [127.0.0.1:5173/status](http://127.0.0.1:5173/status) |
 | Verificação da API | [127.0.0.1:8000/health](http://127.0.0.1:8000/health) |
 | Swagger | [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) |
 | Mailpit | [127.0.0.1:8025](http://127.0.0.1:8025) |
@@ -40,7 +41,7 @@ Cada IP e e-mail tem seu próprio contador. O limite padrão de login é de 10 t
 
 ### Recuperação de senha
 
-Em desenvolvimento, crie uma conta em `/cadastro` e escolha **Esqueci minha senha** em `/entrar`. Abra a mensagem no Mailpit e use o link para definir uma senha de pelo menos oito caracteres. O link expira em uma hora. Uma redefinição bem-sucedida invalida os demais links e revoga as sessões daquela conta.
+Na página inicial, use **Faça seu cadastro** para abrir `/cadastro` ou **Esqueci minha senha** para abrir `/recuperar-senha`. Para recuperar o acesso, informe o e-mail de uma conta cadastrada. Abra a mensagem no Mailpit e use o link para definir uma senha de pelo menos oito caracteres. O link expira em uma hora. Uma redefinição bem-sucedida invalida os demais links e revoga as sessões daquela conta.
 
 Configure `RESERVAFLOW_PUBLIC_URL` com a origem da interface para gerar os links. O Compose usa `mailpit:1025` para SMTP local. Para outro servidor, configure `RESERVAFLOW_SMTP_HOST`, `RESERVAFLOW_SMTP_PORT`, `RESERVAFLOW_SMTP_FROM` e `RESERVAFLOW_SMTP_SECURITY` (`starttls` ou `tls`). Se o servidor exigir autenticação, injete `RESERVAFLOW_SMTP_USERNAME` e `RESERVAFLOW_SMTP_PASSWORD` no ambiente do backend.
 

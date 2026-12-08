@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test("a página inicial alcança a API do Compose", async ({ page }) => {
-  await page.goto("/");
+test("a página de diagnóstico alcança a API do Compose", async ({ page }) => {
+  await page.goto("/status");
   await expect(
     page.getByRole("heading", { name: "ReservaFlow" }),
   ).toBeVisible();
@@ -27,7 +27,7 @@ test("o shell do desktop oferece atalho para conteúdo e menu recolhível", asyn
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
+  await page.goto("/status");
 
   await page.keyboard.press("Tab");
   await expect(
@@ -47,7 +47,7 @@ test("o shell do desktop oferece atalho para conteúdo e menu recolhível", asyn
   await expect(
     page
       .getByRole("navigation", { name: "Navegação principal" })
-      .getByRole("link", { name: "Início" }),
+      .getByRole("link", { name: "Diagnóstico" }),
   ).toHaveAttribute("aria-current", "page");
 });
 
@@ -56,7 +56,7 @@ for (const width of [320, 768]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
+    await page.goto("/status");
 
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -73,7 +73,7 @@ for (const width of [320, 768]) {
       menu.getByRole("button", { name: "Fechar menu" }),
     ).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(menu.getByRole("link", { name: "Início" })).toBeFocused();
+    await expect(menu.getByRole("link", { name: "Diagnóstico" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(
       menu.getByRole("button", { name: "Fechar menu" }),
@@ -83,7 +83,7 @@ for (const width of [320, 768]) {
     await expect(trigger).toBeFocused();
 
     await page.keyboard.press("Enter");
-    await menu.getByRole("link", { name: "Início" }).click();
+    await menu.getByRole("link", { name: "Diagnóstico" }).click();
     await expect(menu).toBeHidden();
     await expect(
       page.getByRole("heading", { name: "ReservaFlow" }),
