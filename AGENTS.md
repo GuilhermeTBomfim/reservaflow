@@ -7,7 +7,6 @@
 # No JSON da sprint, atualize apenas os campos operacionais da task correspondente: status; progress.description (estado, decisões e ponto de retomada); progress.completed_steps (etapas efetivamente realizadas, inclusive feedbacks resolvidos); progress.pending_steps (etapas e feedbacks pendentes); progress.modified_files (caminhos relativos); progress.blockers (problemas e tentativas); progress.last_updated_at (ISO 8601); validation.passed (null/true/false) e validation.results (comando, saída, resultado, data e resumo de erros). Atualize após etapas relevantes e antes de pausar, trocar de task ou enviar para revisão. Ao modificar código após validação, revalidar antes de finalizar. Campos de especificação e review pertencem ao desenvolvedor; preservar as demais tasks e validar o JSON após alteração. Rode validações da task e, ao concluir sprint, toda a suíte. Corrija falhas até três tentativas; se persistirem, registre evidências e bloqueie task, sem ignorar testes. Não executar comandos destrutivos ou expor segredos. Atualize README e documentação modular/sprint somente quando mudar comportamento relevante; evite duplicação. Registre métricas sanitizadas e commits. Não reimplemente tasks finalizadas sem instrução explícita.
 
 # Versionamento
-
 - Utilize Git e realize commits incrementais, com mensagens claras seguindo o padrão Conventional Commits.
 - Após a aprovação humana do planejamento, realize um commit contendo o plano aprovado e suas respectivas instruções.
 - Após a conclusão e validação do boilerplate, realize um commit contendo a estrutura inicial, configurações, Harness, Skills, arquivos de instrução, prompts e sprints JSON, antes de iniciar a implementação das funcionalidades.
@@ -15,6 +14,9 @@
 - Antes de cada commit, revise as alterações, verifique os arquivos incluídos e garanta que credenciais, arquivos de ambiente, dados sensíveis e logs brutos não sejam versionados.
 - Utilize uma branch por sprint. Não realize merge na branch principal, push remoto ou operações destrutivas sem autorização do desenvolvedor.
 - Preserve todo o histórico de desenvolvimento.
+- Após aprovação humana da sprint, finalizar os registros da sprint, realizar o commit de fechamento e testes, e integrar a branch à main.
+- Em caso de conflitos, interromper a integração e comunicar ao desenvolvedor.
+- Depois de finalizar o merge, retorne para branch main.
 
 # Referências
 - As referências visuais e técnicas do projeto estão disponíveis em `.AI/references/`. Consulte o README.md desse diretório para identificar as referências relevantes para a task atual.
