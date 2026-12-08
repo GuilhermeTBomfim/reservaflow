@@ -16,6 +16,7 @@ from app.auth.dependencies import (
     AuthConfig,
     CurrentUser,
     Database,
+    require_roles,
     unauthorized,
     verify_origin,
 )
@@ -41,6 +42,7 @@ from app.auth.sessions import (
     start_session,
 )
 from app.auth.tokens import REFRESH_TTL, issue_access_token
+from app.users.identity import Role
 
 AUTH_PATH = "/api/auth"
 REFRESH_COOKIE = "reservaflow_refresh"
@@ -205,3 +207,12 @@ def logout(
 def me(response: Response, user: CurrentUser) -> UserResponse:
     response.headers["Cache-Control"] = "no-store"
     return UserResponse.model_validate(user)
+
+
+@router.get(
+    "/admin-access",
+    status_code=204,
+    dependencies=[Depends(require_roles(Role.MASTER, Role.ADMIN))],
+)
+def admin_access(response: Response) -> None:
+    response.headers["Cache-Control"] = "no-store"

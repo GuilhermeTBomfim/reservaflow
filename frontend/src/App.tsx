@@ -1,18 +1,72 @@
-import { Route, Routes } from "react-router";
+import { lazy, Suspense } from "react";
+import { Navigate, Route, Routes } from "react-router";
 import { AppShell } from "@/components/layout/app-shell";
+import { AccountPage, AdminPage } from "@/features/account/account-page";
+import { AccessDenied, RequireSession } from "@/features/auth/guards";
 import { HomePage } from "@/features/home/home-page";
+
+const LoginPage = lazy(() =>
+  import("@/features/auth/auth-pages").then((pages) => ({
+    default: pages.LoginPage,
+  })),
+);
+const RegisterPage = lazy(() =>
+  import("@/features/auth/auth-pages").then((pages) => ({
+    default: pages.RegisterPage,
+  })),
+);
+const RecoveryPage = lazy(() =>
+  import("@/features/auth/auth-pages").then((pages) => ({
+    default: pages.RecoveryPage,
+  })),
+);
+const ResetPage = lazy(() =>
+  import("@/features/auth/auth-pages").then((pages) => ({
+    default: pages.ResetPage,
+  })),
+);
 
 export function App() {
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <AppShell currentPage="Início">
-            <HomePage />
-          </AppShell>
-        }
-      />
-    </Routes>
+    <Suspense
+      fallback={
+        <p role="status" className="p-8">
+          Carregando página…
+        </p>
+      }
+    >
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <AppShell currentPage="Início">
+              <HomePage />
+            </AppShell>
+          }
+        />
+        <Route path="/entrar" element={<LoginPage />} />
+        <Route path="/cadastro" element={<RegisterPage />} />
+        <Route path="/recuperar-senha" element={<RecoveryPage />} />
+        <Route path="/redefinir-senha" element={<ResetPage />} />
+        <Route
+          path="/app"
+          element={
+            <RequireSession>
+              <AccountPage />
+            </RequireSession>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <RequireSession roles={["master", "admin"]}>
+              <AdminPage />
+            </RequireSession>
+          }
+        />
+        <Route path="/acesso-negado" element={<AccessDenied />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }

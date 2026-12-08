@@ -5,6 +5,9 @@ set -eu
 project="reservaflow-check-$(date +%s)-$$"
 export RESERVAFLOW_FRONTEND_PORT=0 RESERVAFLOW_BACKEND_PORT=0 RESERVAFLOW_MAILPIT_PORT=0
 export RESERVAFLOW_AUTH_JWT_SECRET="$(python3 -c 'from secrets import token_hex; print(token_hex(32))')"
+export RESERVAFLOW_AUTH_COOKIE_SECURE=false
+export RESERVAFLOW_AUTH_LOGIN_LIMIT=10 RESERVAFLOW_AUTH_LOGIN_WINDOW_SECONDS=900
+export RESERVAFLOW_AUTH_RECOVERY_LIMIT=5 RESERVAFLOW_AUTH_RECOVERY_WINDOW_SECONDS=3600
 export RESERVAFLOW_PUBLIC_URL=http://127.0.0.1:5173
 export RESERVAFLOW_SMTP_HOST=mailpit RESERVAFLOW_SMTP_PORT=1025 RESERVAFLOW_SMTP_SECURITY=plain
 export RESERVAFLOW_SMTP_USERNAME= RESERVAFLOW_SMTP_PASSWORD=
@@ -28,6 +31,11 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 compose up --build --wait --wait-timeout 120
+address=$(compose port frontend 5173)
+export RESERVAFLOW_PUBLIC_URL="http://$address"
+export RESERVAFLOW_AUTH_ALLOWED_ORIGINS="[\"$RESERVAFLOW_PUBLIC_URL\"]"
+compose up --detach --no-deps --no-build --wait --wait-timeout 120 backend
+backend_address=$(compose port backend 8000)
 compose exec -T backend alembic upgrade head
 compose exec -T backend python - <<'PY'
 import os
@@ -48,14 +56,25 @@ with SMTP(os.environ["RESERVAFLOW_SMTP_HOST"], int(os.environ["RESERVAFLOW_SMTP_
 print("Mailpit: SMTP disponível.")
 PY
 
-address=$(compose port frontend 5173)
 postgres_address=$(compose port postgres 5432)
 mailpit_address=$(compose port mailpit 8025)
 RESERVAFLOW_TEST_POSTGRES=1 \
-    RESERVAFLOW_TEST_STACK_URL="http://$address" RESERVAFLOW_TEST_MAILPIT_URL="http://$mailpit_address" \
+    RESERVAFLOW_TEST_STACK_URL="http://$backend_address" RESERVAFLOW_TEST_MAILPIT_URL="http://$mailpit_address" \
     RESERVAFLOW_DB_HOST=127.0.0.1 RESERVAFLOW_DB_PORT="${postgres_address##*:}" \
     RESERVAFLOW_DB_NAME=reservaflow RESERVAFLOW_DB_USER=reservaflow \
     RESERVAFLOW_DB_PASSWORD=reservaflow_local \
     "${UV:-uv}" run --project backend --locked python -m pytest backend/tests
 export RESERVAFLOW_E2E_URL="http://$address"
+export RESERVAFLOW_E2E_MAILPIT_URL="http://$mailpit_address"
+export RESERVAFLOW_E2E_MASTER_EMAIL=master-e2e@example.org
+export RESERVAFLOW_E2E_MASTER_PASSWORD="$(python3 -c 'from secrets import token_hex; print(token_hex(16))')"
+(
+    export RESERVAFLOW_MASTER_NAME=Conta RESERVAFLOW_MASTER_LAST_NAME=Teste
+    export RESERVAFLOW_MASTER_EMAIL="$RESERVAFLOW_E2E_MASTER_EMAIL"
+    export RESERVAFLOW_MASTER_PASSWORD="$RESERVAFLOW_E2E_MASTER_PASSWORD"
+    compose exec -T \
+        -e RESERVAFLOW_MASTER_NAME -e RESERVAFLOW_MASTER_LAST_NAME \
+        -e RESERVAFLOW_MASTER_EMAIL -e RESERVAFLOW_MASTER_PASSWORD \
+        backend python -m app.auth.bootstrap
+)
 npm --prefix frontend run test:e2e

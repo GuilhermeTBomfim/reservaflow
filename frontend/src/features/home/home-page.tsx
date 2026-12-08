@@ -6,6 +6,7 @@ import {
   Server,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { Card } from "@/components/ui/card";
 
 const healthStatus = {
@@ -63,6 +64,12 @@ export function HomePage() {
         <p className="text-muted-foreground mt-2 text-sm sm:text-base">
           Sistema de reservas de recursos compartilhados.
         </p>
+        <Link
+          to="/entrar"
+          className="bg-primary text-primary-foreground hover:bg-accent-foreground mt-5 inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold"
+        >
+          Entrar
+        </Link>
       </div>
 
       <Card aria-labelledby="api-title" className="w-full max-w-lg gap-5">

@@ -163,8 +163,9 @@ def test_recovery_through_proxy_and_mailpit() -> None:
         assert plain.status_code == 200
         html = inbox.get("/view/latest.html")
         assert html.status_code == 200
+        public_url = re.escape(os.environ["RESERVAFLOW_PUBLIC_URL"])
         link = re.search(
-            r"http://127\.0\.0\.1:5173/redefinir-senha#token=([\w-]{43})", plain.text
+            rf"{public_url}/redefinir-senha#token=([\w-]{{43}})", plain.text
         )
         assert link is not None
         assert link.group(0) in html.text

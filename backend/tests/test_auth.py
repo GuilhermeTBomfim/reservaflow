@@ -3,18 +3,16 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from secrets import token_hex
 from threading import Barrier
-from typing import Annotated
 
 import jwt
 import pytest
 from alembic.config import Config
-from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, select, update
 from sqlalchemy.orm import Session
 
 from app.auth.config import AuthSettings
-from app.auth.dependencies import get_auth_settings, get_db, require_roles
+from app.auth.dependencies import get_auth_settings, get_db
 from app.auth.limits import record_attempt
 from app.auth.models import RefreshSession
 from app.auth.passwords import password_hash
@@ -264,16 +262,8 @@ def test_protected_routes_apply_current_database_role(
     configured_auth: tuple[Engine, AuthSettings],
 ) -> None:
     engine, _ = configured_auth
-    protected = FastAPI()
-    protected.dependency_overrides.update(app.dependency_overrides)
-
-    @protected.get("/restricted")
-    def restricted(
-        _: Annotated[User, Depends(require_roles(Role.MASTER, Role.ADMIN))],
-    ) -> dict[str, bool]:
-        return {"allowed": True}
-
-    with TestClient(app, base_url=ORIGIN) as client, TestClient(protected) as direct:
+    endpoint = f"{AUTH_PATH}/admin-access"
+    with TestClient(app, base_url=ORIGIN) as client:
         email = "role@example.org"
         password = create_account(client, email)
         reply = client.post(
@@ -282,18 +272,18 @@ def test_protected_routes_apply_current_database_role(
             headers=ORIGIN_HEADER,
         )
         headers = bearer(reply.json()["access_token"])
-        assert direct.get("/restricted").status_code == 401
-        assert direct.get("/restricted", headers=headers).status_code == 403
+        assert client.get(endpoint).status_code == 401
+        assert client.get(endpoint, headers=headers).status_code == 403
 
         with engine.begin() as connection:
             connection.execute(update(User).values(role=Role.ADMIN))
-        assert direct.get("/restricted", headers=headers).status_code == 200
+        assert client.get(endpoint, headers=headers).status_code == 204
 
         with engine.begin() as connection:
             connection.execute(
                 update(RefreshSession).values(expires_at=datetime.now(UTC))
             )
-        assert direct.get("/restricted", headers=headers).status_code == 401
+        assert client.get(endpoint, headers=headers).status_code == 401
         assert (
             client.post(f"{AUTH_PATH}/refresh", headers=ORIGIN_HEADER).status_code
             == 401

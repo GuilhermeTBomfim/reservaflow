@@ -40,9 +40,13 @@ Cada IP e e-mail tem seu próprio contador. O limite padrão de login é de 10 t
 
 ### Recuperação de senha
 
-Em desenvolvimento, o backend envia as mensagens de recuperação ao Mailpit. Para testar antes da integração das telas, abra o Swagger, use `POST /api/auth/password-recovery` com o e-mail de uma conta ativa e abra a mensagem no Mailpit. Use o valor `token` do fragmento do link como entrada de `POST /api/auth/password-reset`, com a nova senha de pelo menos oito caracteres. O link expira em uma hora. Uma redefinição bem-sucedida invalida os demais links e revoga as sessões daquela conta.
+Em desenvolvimento, crie uma conta em `/cadastro` e escolha **Esqueci minha senha** em `/entrar`. Abra a mensagem no Mailpit e use o link para definir uma senha de pelo menos oito caracteres. O link expira em uma hora. Uma redefinição bem-sucedida invalida os demais links e revoga as sessões daquela conta.
 
 Configure `RESERVAFLOW_PUBLIC_URL` com a origem da interface para gerar os links. O Compose usa `mailpit:1025` para SMTP local. Para outro servidor, configure `RESERVAFLOW_SMTP_HOST`, `RESERVAFLOW_SMTP_PORT`, `RESERVAFLOW_SMTP_FROM` e `RESERVAFLOW_SMTP_SECURITY` (`starttls` ou `tls`). Se o servidor exigir autenticação, injete `RESERVAFLOW_SMTP_USERNAME` e `RESERVAFLOW_SMTP_PASSWORD` no ambiente do backend.
+
+### Sessão no navegador
+
+`/app` exige uma sessão ativa. `/admin` também exige perfil master ou administrador, validado no servidor por `GET /api/auth/admin-access`. A interface restaura a sessão a partir do cookie HttpOnly e guarda o access token em memória. Requisições concorrentes aguardam a mesma renovação. Leituras interrompidas por um 401 podem ser repetidas após a renovação, e escritas exigem novo envio explícito em caso de erro. O logout limpa o estado e o cache privados e revoga a sessão no servidor.
 
 ## Validação
 
