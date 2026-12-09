@@ -10,6 +10,8 @@ import {
   useSession,
 } from "@/features/auth/session";
 
+import { ProfileForm } from "./profile-form";
+
 const roleLabel = {
   master: "Master",
   admin: "Administrador",
@@ -50,6 +52,7 @@ export function AccountPage() {
             <LogOut aria-hidden="true" className="size-4" /> Sair
           </button>
         </Card>
+        <ProfileForm key={user.id} user={user} />
       </div>
     </AppShell>
   );

@@ -6,15 +6,16 @@ e permanecem nos totais informados pelo Codex. Um modelo ou contador ausente apa
 
 | Agrupamento | Entrada | Entrada em cache | Saída | Raciocínio | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Total geral | 57475156* | 56802816* | 171639* | 47535* | 57646795* |
+| Total geral | 61619145* | 60855168* | 196258* | 52051* | 61815403* |
 | Etapa correction | 14575966 | 14543872 | 14912 | 4474 | 14590878 |
-| Etapa implementation | 24981727 | 24769152 | 85026 | 24252 | 25066753 |
+| Etapa implementation | 29125716* | 28821504* | 109645* | 28768* | 29235361* |
 | Etapa planning | 512642 | 479616 | 13314 | 1415 | 525956 |
 | Etapa preparation | 11571649 | 11472128 | 51901 | 14930 | 11623550 |
 | Etapa review | 5833172* | 5538048* | 6486* | 2464* | 5839658* |
-| Modelo gpt-6.2-sol | 57475156* | 56802816* | 171639* | 47535* | 57646795* |
+| Modelo gpt-6.2-sol | 61619145* | 60855168* | 196258* | 52051* | 61815403* |
 | Sprint 00 | 12084291 | 11951744 | 65215 | 16345 | 12149506 |
 | Sprint 01 | 45390865* | 44851072* | 106424* | 31190* | 45497289* |
+| Sprint 02 | 4143989* | 4052352* | 24619* | 4516* | 4168608* |
 
 ## Execuções
 
@@ -30,3 +31,5 @@ e permanecem nos totais informados pelo Codex. Um modelo ou contador ausente apa
 - `01a2574b-ae36-7292-b3a3-661d454c7ccc` · review · gpt-6.2-sol · completed · início 2026-12-08T20:15:07.331000+00:00 · duração 25857 ms.
 - `01a25823-60f2-73c1-8bde-249f32450c9f` · review · gpt-6.2-sol · completed · início 2026-12-09T00:10:43.335000+00:00 · duração 28497 ms.
 - `01a25825-b5c4-79c3-b265-5156cdfd9d77` · review · gpt-6.2-sol · in_progress · início 2026-12-09T00:13:16.114000+00:00 · duração n/d ms. Medição parcial, disponível antes do encerramento do turno. Metadados indisponíveis: ended_at, duration_ms.
+- `01a2582c-b46e-7083-9e9f-24135a5cbb55` · implementation · gpt-6.2-sol · in_progress · início 2026-12-09T00:20:54.528000+00:00 · duração n/d ms. Medição parcial, disponível antes do encerramento do turno. Metadados indisponíveis: ended_at, duration_ms.
+- `01a25833-3ed1-7ec3-9649-5c1f84761718` · implementation · gpt-6.2-sol · in_progress · início 2026-12-09T00:28:03.160000+00:00 · duração n/d ms. Medição parcial, disponível antes do encerramento do turno. Metadados indisponíveis: ended_at, duration_ms.

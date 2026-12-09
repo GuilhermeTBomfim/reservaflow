@@ -89,3 +89,9 @@ Versione apenas [os registros sanitizados e o relatório](.AI/metrics/REPORT.md)
 Na área administrativa, o master encontra **Administradores** para buscar, filtrar por situação, cadastrar com senha inicial e editar nome, sobrenome e e-mail. A desativação preserva o cadastro e revoga as sessões. O e-mail permanece único inclusive quando a conta está inativa.
 
 A API usa `GET` e `POST /api/admin/administrators`, `PUT /api/admin/administrators/{id}` e `POST /api/admin/administrators/{id}/deactivate`. A listagem aceita `search`, `active`, `page` e `page_size`, e devolve os registros e o total filtrado. Todas essas operações exigem uma sessão ativa de master e se aplicam a contas de administrador.
+
+### Perfil
+
+Em **Minha conta**, qualquer pessoa autenticada pode editar o próprio nome, sobrenome, e-mail e senha. Alterar o e-mail ou definir uma senha nova exige confirmar a senha atual. O formulário serve aos três perfis e mantém o papel de acesso da conta.
+
+`PUT /api/users/me` identifica a conta pela sessão Bearer. O corpo recebe `name`, `last_name`, `email` e, quando necessário, `current_password` e `new_password`.

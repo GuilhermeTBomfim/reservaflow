@@ -378,7 +378,7 @@
     "id": "USR-201",
     "title": "Perfil compartilhado entre master, admin e colaborador",
     "description": "Perfil compartilhado entre master, admin e colaborador. Depende de AUTH-104.",
-    "status": "pending",
+    "status": "in_review",
     "priority": "high",
     "dependencies": [
       "AUTH-104"
@@ -398,12 +398,29 @@
       "Formulário e operações reaproveitados na Sprint 3."
     ],
     "progress": {
-      "description": "",
-      "completed_steps": [],
-      "pending_steps": [],
-      "modified_files": [],
+      "description": "Perfil compartilhado implementado e validado. Aguardando revisão humana.",
+      "completed_steps": [
+        "Criação de PUT /api/users/me vinculado à sessão, com confirmação da senha atual para mudanças de credenciais.",
+        "Integração do formulário em Minha conta e atualização do usuário em memória.",
+        "Adição de testes para os três papéis, persistência, senha atual e jornada de navegador.",
+        "Validado o perfil dos três papéis e a invalidação de links de recuperação anteriores quando e-mail ou senha são alterados."
+      ],
+      "pending_steps": [
+        "Aguardar aprovação ou feedback humano."
+      ],
+      "modified_files": [
+        "README.md",
+        "backend/app/main.py",
+        "backend/app/users/profile.py",
+        "backend/app/users/routes.py",
+        "backend/app/users/schemas.py",
+        "backend/tests/test_auth.py",
+        "frontend/e2e/profile.spec.ts",
+        "frontend/src/features/account/account-page.tsx",
+        "frontend/src/features/account/profile-form.tsx"
+      ],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-09T00:37:15.992708+00:00"
     },
     "validation": {
       "commands": [
@@ -413,8 +430,65 @@
         "make lint-frontend",
         "make test-frontend"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T00:37:15.992708+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript concluíram sem erros.",
+          "result": "passed",
+          "date": "2026-12-09T00:37:15.992708+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T00:37:15.992708+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 passaram. 16 testes de integração executados separadamente no ambiente PostgreSQL.",
+          "result": "passed",
+          "date": "2026-12-09T00:37:15.992708+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T00:37:15.992708+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes Vitest passaram.",
+          "result": "passed",
+          "date": "2026-12-09T00:37:15.992708+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-09T00:37:15.992708+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-e2e",
+          "output": "18 testes backend com PostgreSQL e 10 jornadas Playwright passaram. Perfil validado pelo navegador a 390, 768 e 1440 px.",
+          "result": "passed",
+          "date": "2026-12-09T00:37:15.992708+00:00",
+          "error_summary": ""
+        }
+      ]
     },
     "review": {
       "status": "pending",

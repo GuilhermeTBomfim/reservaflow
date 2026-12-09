@@ -3,8 +3,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response
 
-from app.auth.dependencies import Database, require_roles
-from app.auth.sessions import EmailAlreadyUsed
+from app.auth.dependencies import CurrentUser, Database, require_roles, unauthorized
+from app.auth.schemas import UserResponse
+from app.auth.sessions import EmailAlreadyUsed, InvalidSession
 from app.users.administration import (
     AccountNotFound,
     create_administrator,
@@ -13,11 +14,13 @@ from app.users.administration import (
     list_administrators,
 )
 from app.users.identity import Role
+from app.users.profile import CurrentPasswordRequired, update_profile
 from app.users.schemas import (
     AdministratorCreate,
     AdministratorPage,
     AdministratorResponse,
     IdentityInput,
+    ProfileUpdate,
 )
 
 administrators = APIRouter(
@@ -88,3 +91,40 @@ def deactivate(user_id: AccountId, db: Database) -> AdministratorResponse:
     except AccountNotFound:
         raise HTTPException(404, "Administrador não encontrado.") from None
     return AdministratorResponse.model_validate(user)
+
+
+profile = APIRouter(prefix="/api/users", tags=["Perfil"])
+
+
+@profile.put("/me")
+def edit_profile(
+    payload: ProfileUpdate, response: Response, db: Database, user: CurrentUser
+) -> UserResponse:
+    try:
+        updated = update_profile(
+            db,
+            user.id,
+            name=payload.name,
+            last_name=payload.last_name,
+            email=payload.email,
+            current_password=(
+                payload.current_password.get_secret_value()
+                if payload.current_password is not None
+                else None
+            ),
+            new_password=(
+                payload.new_password.get_secret_value()
+                if payload.new_password is not None
+                else None
+            ),
+            now=datetime.now(UTC),
+        )
+    except CurrentPasswordRequired:
+        raise HTTPException(403, "Informe a senha atual correta.") from None
+    except EmailAlreadyUsed:
+        raise HTTPException(409, "E-mail já cadastrado.") from None
+    except InvalidSession:
+        raise unauthorized() from None
+
+    response.headers["Cache-Control"] = "no-store"
+    return UserResponse.model_validate(updated)

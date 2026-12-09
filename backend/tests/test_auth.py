@@ -16,6 +16,7 @@ from app.auth.dependencies import get_auth_settings, get_db
 from app.auth.limits import record_attempt
 from app.auth.models import RefreshSession
 from app.auth.passwords import password_hash
+from app.auth.recovery import issue_reset_token
 from app.auth.routes import AUTH_PATH, REFRESH_COOKIE
 from app.auth.tokens import (
     ACCESS_TTL,
@@ -499,3 +500,140 @@ def test_master_manages_administrators_and_revokes_access(
             db.scalars(select(RefreshSession).where(RefreshSession.user_id == admin_id))
         )
         assert sessions and all(session.revoked_at is not None for session in sessions)
+
+
+@pytest.mark.parametrize("role", list(Role))
+def test_users_edit_only_their_own_profile_with_current_password(
+    configured_auth: tuple[Engine, AuthSettings], role: Role
+) -> None:
+    engine, _ = configured_auth
+    old_password, new_password = token_hex(16), token_hex(16)
+    original_email = "perfil@example.org"
+    with Session(engine) as db:
+        with db.begin():
+            user = User(
+                name="Perfil",
+                last_name="Teste",
+                email=original_email,
+                role=role,
+                password_hash=password_hash.hash(old_password),
+            )
+            db.add(user)
+            db.add(
+                User(
+                    name="Outro",
+                    last_name="Cadastro",
+                    email="inativo@example.org",
+                    role=Role.COLLABORATOR,
+                    is_active=False,
+                    password_hash=password_hash.hash(token_hex(16)),
+                )
+            )
+        recovery_token = issue_reset_token(db, original_email, datetime.now(UTC))
+    assert recovery_token is not None
+
+    with TestClient(app, base_url=ORIGIN) as client:
+        login = client.post(
+            f"{AUTH_PATH}/login",
+            headers=ORIGIN_HEADER,
+            json={"email": original_email, "password": old_password},
+        )
+        assert login.status_code == 200
+        headers = bearer(login.json()["access_token"])
+        path = "/api/users/me"
+        identity = {
+            "name": " Nome ",
+            "last_name": " Atualizado ",
+            "email": " Perfil@Example.org ",
+        }
+        assert client.put(path, json=identity).status_code == 401
+        for extra in ({"role": "master"}, {"id": 1}, {"is_active": False}):
+            assert (
+                client.put(
+                    path, headers=headers, json={**identity, **extra}
+                ).status_code
+                == 422
+            )
+        changed_name = client.put(path, headers=headers, json=identity)
+        assert changed_name.status_code == 200
+        assert changed_name.headers["Cache-Control"] == "no-store"
+        assert changed_name.json() == {
+            "id": changed_name.json()["id"],
+            "name": "Nome",
+            "last_name": "Atualizado",
+            "email": original_email,
+            "role": role.value,
+        }
+
+        changed_email = {**identity, "email": "novo@example.org", "name": "Outro nome"}
+        for patch in (
+            changed_email,
+            {**identity, "new_password": new_password},
+            {**changed_email, "current_password": token_hex(16)},
+        ):
+            assert client.put(path, headers=headers, json=patch).status_code == 403
+        assert (
+            client.get(f"{AUTH_PATH}/me", headers=headers).json() == changed_name.json()
+        )
+        assert (
+            client.put(
+                path,
+                headers=headers,
+                json={
+                    **identity,
+                    "email": "inativo@example.org",
+                    "current_password": old_password,
+                },
+            ).status_code
+            == 409
+        )
+
+        email_response = client.put(
+            path,
+            headers=headers,
+            json={**changed_email, "current_password": old_password},
+        )
+        assert (
+            email_response.status_code == 200
+            and email_response.json()["email"] == "novo@example.org"
+        )
+        assert email_response.json()["role"] == role.value
+        assert (
+            client.post(
+                f"{AUTH_PATH}/password-reset",
+                json={"token": recovery_token, "password": token_hex(16)},
+            ).status_code
+            == 400
+        )
+
+        password_response = client.put(
+            path,
+            headers=headers,
+            json={
+                **changed_email,
+                "current_password": old_password,
+                "new_password": new_password,
+            },
+        )
+        assert password_response.status_code == 200
+        assert password_response.json() == email_response.json()
+        for email, password in (
+            (original_email, old_password),
+            ("novo@example.org", old_password),
+        ):
+            assert (
+                client.post(
+                    f"{AUTH_PATH}/login",
+                    headers=ORIGIN_HEADER,
+                    json={"email": email, "password": password},
+                ).status_code
+                == 401
+            )
+        assert (
+            client.post(
+                f"{AUTH_PATH}/login",
+                headers=ORIGIN_HEADER,
+                json={"email": "novo@example.org", "password": new_password},
+            ).status_code
+            == 200
+        )

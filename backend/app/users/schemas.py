@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, SecretStr
 
 from app.auth.schemas import Email, Name, NewPassword, UserResponse
 
@@ -22,3 +22,8 @@ class AdministratorResponse(UserResponse):
 class AdministratorPage(BaseModel):
     items: list[AdministratorResponse]
     total: int
+
+
+class ProfileUpdate(IdentityInput):
+    current_password: SecretStr | None = None
+    new_password: NewPassword | None = None
