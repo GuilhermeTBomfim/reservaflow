@@ -1,11 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { DateField, displayDate, parseDate } from "@/components/ui/date-field";
 import { TimeSlotGrid } from "./time-slot-grid";
-import { DialogFooter, FormDialog } from "@/components/ui/form-dialog";
+import { FormDialog } from "@/components/ui/form-dialog";
 import { InputField } from "@/components/ui/input-field";
 import { api, responseStatus } from "@/features/auth/session";
 import {
@@ -141,6 +141,7 @@ export function BookingForm({
   }
 
   const busy = mutation.isPending;
+  const formId = useId();
   return (
     <FormDialog
       title="Nova reserva"
@@ -148,8 +149,37 @@ export function BookingForm({
       busy={busy}
       onClose={onClose}
       className="w-[min(760px,calc(100%-2rem))]"
+      footer={
+        <>
+          <button
+            type="button"
+            className="list-button"
+            disabled={busy}
+            onClick={onClose}
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            form={formId}
+            className="primary-button"
+            disabled={
+              busy ||
+              availability.isFetching ||
+              !canQuery ||
+              !chosen ||
+              availability.isError ||
+              !active.some(({ id }) => String(id) === person) ||
+              !formSchema.shape.purpose.safeParse(purpose).success
+            }
+          >
+            {busy ? "Salvando…" : "Criar reserva"}
+          </button>
+        </>
+      }
     >
       <form
+        id={formId}
         className="grid gap-4"
         noValidate
         onSubmit={handleSubmit((values) => {
@@ -410,31 +440,6 @@ export function BookingForm({
             {apiMessage(mutation.error, "Não foi possível criar a reserva.")}
           </p>
         )}
-        <DialogFooter>
-          <button
-            type="button"
-            className="list-button"
-            disabled={busy}
-            onClick={onClose}
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            className="primary-button"
-            disabled={
-              busy ||
-              availability.isFetching ||
-              !canQuery ||
-              !chosen ||
-              availability.isError ||
-              !active.some(({ id }) => String(id) === person) ||
-              !formSchema.shape.purpose.safeParse(purpose).success
-            }
-          >
-            {busy ? "Salvando…" : "Criar reserva"}
-          </button>
-        </DialogFooter>
       </form>
     </FormDialog>
   );

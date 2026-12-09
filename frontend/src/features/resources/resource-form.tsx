@@ -115,7 +115,7 @@ export function ResourceForm({
     <FormProvider {...form}>
       <form
         noValidate
-        className="grid gap-4"
+        className="grid gap-6"
         onSubmit={(event) => void handleSubmit(submit)(event)}
       >
         <fieldset
@@ -352,7 +352,7 @@ export function ResourceForm({
             {error}
           </p>
         )}
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="form-actions">
           <button
             type="button"
             className="list-button"

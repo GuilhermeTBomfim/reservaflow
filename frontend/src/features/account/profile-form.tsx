@@ -94,7 +94,7 @@ export function ProfileForm({ user }: { user: SessionUser }) {
       </h2>
       <form
         noValidate
-        className="grid gap-4"
+        className="grid gap-6"
         onSubmit={handleSubmit((values) => mutation.mutate(values))}
       >
         <fieldset
@@ -166,13 +166,15 @@ export function ProfileForm({ user }: { user: SessionUser }) {
             Perfil atualizado.
           </p>
         )}
-        <button
-          type="submit"
-          className="primary-button justify-self-end"
-          disabled={mutation.isPending}
-        >
-          {mutation.isPending ? "Salvando…" : "Salvar perfil"}
-        </button>
+        <div className="form-actions">
+          <button
+            type="submit"
+            className="primary-button"
+            disabled={mutation.isPending}
+          >
+            {mutation.isPending ? "Salvando…" : "Salvar perfil"}
+          </button>
+        </div>
       </form>
     </Card>
   );

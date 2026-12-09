@@ -178,6 +178,7 @@ export function RegisterPage() {
     >
       <AuthForm
         label="Criar conta"
+        separateActions
         pending={form.formState.isSubmitting}
         error={form.formState.errors.root?.message}
         onSubmit={form.handleSubmit(async (values) => {
@@ -298,6 +299,7 @@ export function ResetPage() {
       {token && /^[A-Za-z0-9_-]{43}$/.test(token) ? (
         <AuthForm
           label="Salvar nova senha"
+          separateActions
           pending={form.formState.isSubmitting}
           error={form.formState.errors.root?.message}
           onSubmit={form.handleSubmit(async ({ password: replacement }) => {

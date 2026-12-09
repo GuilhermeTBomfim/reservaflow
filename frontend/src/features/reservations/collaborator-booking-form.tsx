@@ -149,7 +149,7 @@ export function CollaboratorBookingForm({
   const purposeId = useId();
   return (
     <form className="grid min-w-0 gap-5" noValidate onSubmit={submit}>
-      <fieldset disabled={mutation.isPending} className="grid min-w-0 gap-5">
+      <fieldset disabled={mutation.isPending} className="grid min-w-0 gap-6">
         <h2
           id="availability-title"
           className="flex items-center gap-2 font-semibold"
@@ -295,7 +295,7 @@ export function CollaboratorBookingForm({
             </p>
           </div>
         )}
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="form-actions">
           <button
             type="submit"
             className="primary-button"

@@ -24,7 +24,7 @@
       "Executar validação acumulada e registrar verificação visual e limitações."
     ],
     "progress": {
-      "description": "Rodapé dos modais de cadastro e edição separado do corpo e validado. Aguardando nova revisão humana.",
+      "description": "Padrão de separação aplicado aos demais formulários. Validações completas e capturas atualizadas. Aguardando revisão humana.",
       "completed_steps": [
         "Conferidas instruções, especificação, planejamento anterior, base Git e referências disponíveis.",
         "Atualizados tokens, campos, modais, navegação por perfil, autenticação e perfil.",
@@ -35,7 +35,8 @@
         "Executadas as validações completas no estado final e verificadas as jornadas por perfil.",
         "Geradas e comparadas 42 capturas usando dados de teste da API em um ambiente Compose descartável.",
         "Atendido o feedback de revisão sobre afastar o rodapé dos modais. Adicionados 12 px de margem superior e retirado o recuo inferior que deslocava o rodapé. Capturas verificadas.",
-        "Atendida a especificação do feedback para os cadastros e edições. O rodapé fica abaixo do corpo rolável, com 24 px após os campos e textos de ajuda em Novo administrador e Editar administrador."
+        "Atendida a especificação do feedback para os cadastros e edições. O rodapé fica abaixo do corpo rolável, com 24 px após os campos e textos de ajuda em Novo administrador e Editar administrador.",
+        "Atendido o feedback sobre as demais telas. Seção de ações separada na criação e edição de recursos, no perfil, na criação da conta, na redefinição de senha e na reserva e no reagendamento do colaborador. Ações fixas abaixo do corpo rolável na nova reserva administrativa."
       ],
       "pending_steps": [
         "Aguardar nova revisão humana da task e da Sprint 6."
@@ -96,7 +97,7 @@
         "scripts/validate_sprints.py"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T16:52:30.655380-03:00"
+      "last_updated_at": "2026-12-09T16:59:28.048125-03:00"
     },
     "validation": {
       "commands": [
@@ -173,6 +174,27 @@
           "result": "passed",
           "date": "2026-12-09T16:52:30.655380-03:00",
           "error_summary": null
+        },
+        {
+          "command": "Validação visual em Chromium com Compose isolado",
+          "output": "Os formulários em página passaram na primeira captura. O localizador do corpo rolável da reserva administrativa ainda procurava um ancestral do rodapé. A captura foi repetida usando o formulário como referência.",
+          "result": "failed",
+          "date": "2026-12-09T16:59:28.048125-03:00",
+          "error_summary": "Localizador de medição incompatível com a nova posição do rodapé."
+        },
+        {
+          "command": "make validate",
+          "output": "Lint, tipagem, formatação, 10 testes locais, 7 Vitest, 47 testes integrados, 13 jornadas Chromium, retomada do scheduler e builds Vite e Docker aprovados.",
+          "result": "passed",
+          "date": "2026-12-09T16:59:28.048125-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "Validação visual em Chromium com Compose isolado",
+          "output": "Confirmados 24 px antes das ações nos formulários de conta, senha, perfil, nova reserva do colaborador, reagendamento e cadastro e edição de recursos em 1440 e 390 px. Conferida a nova reserva administrativa com rodapé fora do corpo rolável. Atualizadas 42 capturas de referência.",
+          "result": "passed",
+          "date": "2026-12-09T16:59:28.048125-03:00",
+          "error_summary": null
         }
       ]
     },
@@ -184,6 +206,9 @@
         },
         {
           "pedido": "O problema do modal está sendo nos cadastros e edição. As imagens mostram o rodapé encostado no e-mail em Editar administrador e no texto de ajuda da senha em Novo administrador."
+        },
+        {
+          "pedido": "Ainda tem outras páginas de cadastros e edição que precisam da correção."
         }
       ]
     }

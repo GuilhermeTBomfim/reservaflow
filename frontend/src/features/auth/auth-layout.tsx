@@ -66,12 +66,14 @@ export function AuthForm({
   pending,
   error,
   label,
+  separateActions = false,
   onSubmit,
   children,
 }: {
   pending: boolean;
   error?: string;
   label: string;
+  separateActions?: boolean;
   onSubmit: FormEventHandler<HTMLFormElement>;
   children: ReactNode;
 }) {
@@ -87,15 +89,17 @@ export function AuthForm({
             {error}
           </p>
         )}
-        <button type="submit" className="primary-button min-h-11">
-          {pending && (
-            <LoaderCircle
-              aria-hidden="true"
-              className="size-4 motion-safe:animate-spin"
-            />
-          )}
-          {pending ? "Enviando…" : label}
-        </button>
+        <div className={separateActions ? "form-actions mt-2" : undefined}>
+          <button type="submit" className="primary-button min-h-11 w-full">
+            {pending && (
+              <LoaderCircle
+                aria-hidden="true"
+                className="size-4 motion-safe:animate-spin"
+              />
+            )}
+            {pending ? "Enviando…" : label}
+          </button>
+        </div>
       </fieldset>
     </form>
   );

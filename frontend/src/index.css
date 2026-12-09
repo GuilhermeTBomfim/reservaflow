@@ -78,6 +78,10 @@
     @apply bg-danger hover:bg-red-800 inline-flex min-h-10 items-center justify-center gap-2 rounded-[9px] px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50;
   }
 
+  .form-actions {
+    @apply border-border flex flex-wrap justify-end gap-2 border-t pt-3;
+  }
+
   .page-card {
     @apply bg-card border-border rounded-[14px] border shadow-[0_2px_5px_rgba(15,23,42,.03)];
   }
