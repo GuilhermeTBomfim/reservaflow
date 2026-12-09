@@ -57,3 +57,5 @@ Utilize as referências como orientação, respeitando as tecnologias, regras de
 - Após modificar um arquivo JSON de sprint, execute make validate-sprints. Não prossiga caso a estrutura ou as dependências das tasks estejam inconsistentes.
 - Durante a implementação, execute prioritariamente as validações relacionadas à task atual. Execute a suíte completa de validações ao concluir cada sprint. Consulte apenas os arquivos, especificações, documentações e Skills necessários para a atividade em execução, evitando leituras repetitivas e desnecessárias.
 - Ao modificar uma implementação anteriormente validada, atualize validation.passed para null e execute novamente as validações obrigatórias. Preserve o histórico dos resultados em validation.results. Uma aprovação anterior não substitui a validação e a revisão da implementação atual.
+- Todo feedback fornecido por humano durante a implementação ou revisão deverá ser registrado nos respectivos arquivos json e das tasks afetadas
+- Atualizar o status review da  sprint e das tasks sempre quando houver o feedback humano.
