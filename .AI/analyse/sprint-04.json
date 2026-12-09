@@ -1,0 +1,130 @@
+[
+  {
+    "id": "JOB-401",
+    "title": "Finalizador transacional e cron a cada minuto no scheduler do Compose",
+    "description": "Finalizador transacional e cron a cada minuto no scheduler do Compose. Depende de RES-201 e da aprovação da Sprint 3.",
+    "status": "in_review",
+    "priority": "high",
+    "dependencies": [
+      "RES-201"
+    ],
+    "skills": [
+      "project-architecture",
+      "supabase-postgres-best-practices",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Processo separado da API e derivado da mesma imagem/configuração.",
+      "Atualiza reserved para finished se end_at <= NOW() e grava updated_at, em transação.",
+      "Reexecução é idempotente e recupera vencidas após interrupção.",
+      "Preserva canceladas e reservas ainda em curso.",
+      "Logs sanitizados registram quantidade atualizada e erros.",
+      "Testar execução repetida, fronteira do horário, retomada e falhas transacionais.",
+      "A solução usa cron e PostgreSQL conforme a stack aprovada.",
+      "Verificar a retomada do scheduler após reinício no Compose."
+    ],
+    "progress": {
+      "description": "JOB-401 implementada e validada em Compose isolado. Sprint 4 pronta para revisão humana.",
+      "completed_steps": [
+        "Auditoria prévia confirmou o contêiner ocioso e duas reservas vencidas ainda em reserved no PostgreSQL local.",
+        "Configurado cron a cada minuto no serviço existente, com a imagem do backend e dependência direta do PostgreSQL.",
+        "Implementada atualização transacional com NOW(), logs sanitizados e testes de fronteira, reexecução, rollback e reinício.",
+        "Corrigidas as primeiras falhas de lint e inclusão do crontab no contexto do build.",
+        "Confirmado end_at = NOW(), atualização de updated_at, reexecução com zero alterações e preservação de canceladas, concluídas e em andamento.",
+        "Confirmados rollback de toda a atualização e sucesso na reexecução depois de falha transacional, com erro sanitizado.",
+        "Confirmados disparos de cron em minutos consecutivos e recuperação de duas reservas no PostgreSQL após reiniciar o scheduler com a API parada.",
+        "Executada a suíte completa com Node 22.22.0, incluindo builds Vite e Docker."
+      ],
+      "pending_steps": [
+        "Aguardar aprovação humana de JOB-401 e da Sprint 4.",
+        "Após aprovação, concluir os registros da Sprint 4, atualizar métricas do turno encerrado e integrar a branch conforme o fluxo aprovado."
+      ],
+      "modified_files": [
+        ".AI/analyse/sprint-04.json",
+        "README.md",
+        "backend/.dockerignore",
+        "backend/Dockerfile",
+        "backend/app/reservations/finalize.py",
+        "backend/scheduler.crontab",
+        "backend/tests/test_reservation_finalization.py",
+        "docker-compose.yml",
+        "scripts/test_stack.sh",
+        ".AI/metrics/REPORT.md",
+        ".AI/metrics/token-usage.jsonl"
+      ],
+      "blockers": [],
+      "last_updated_at": "2026-12-09T14:24:26-03:00"
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make test-e2e"
+      ],
+      "passed": true,
+      "results": [
+        {
+          "command": "make lint-backend",
+          "output": "Ruff sinalizou um import não utilizado no teste.",
+          "result": "failed",
+          "date": "2026-12-09T14:20:28-03:00",
+          "error_summary": "F401 corrigido."
+        },
+        {
+          "command": "make test-e2e",
+          "output": "Build do backend não encontrou scheduler.crontab no contexto.",
+          "result": "failed",
+          "date": "2026-12-09T14:20:28-03:00",
+          "error_summary": "Lista de inclusão de backend/.dockerignore corrigida."
+        },
+        {
+          "command": "make validate",
+          "output": "A primeira execução usou Node 18 do PATH e parou no Vitest.",
+          "result": "failed",
+          "date": "2026-12-09T14:21:07-03:00",
+          "error_summary": "ERR_REQUIRE_ESM nos workers. A execução seguinte usou Node 22.22.0 indicado no README."
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript passaram.",
+          "result": "passed",
+          "date": "2026-12-09T14:24:26-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff passou.",
+          "result": "passed",
+          "date": "2026-12-09T14:24:26-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes locais passaram. Validações com PostgreSQL e Compose executadas em make test-e2e.",
+          "result": "passed",
+          "date": "2026-12-09T14:24:26-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-e2e",
+          "output": "41 testes da rodada de backend, 13 jornadas Chromium e o teste de reinício do scheduler passaram. O cron atualizou duas reservas vencidas com a API parada e preservou os demais registros.",
+          "result": "passed",
+          "date": "2026-12-09T14:24:26-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make validate",
+          "output": "5 sprints e 20 tasks válidas. Lint, formatação, tipagem, 8 testes locais de backend, 7 Vitest, integração via Compose e builds Vite e Docker passaram.",
+          "result": "passed",
+          "date": "2026-12-09T14:24:26-03:00",
+          "error_summary": null
+        }
+      ]
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  }
+]

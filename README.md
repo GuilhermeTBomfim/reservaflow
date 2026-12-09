@@ -142,7 +142,7 @@ Master e administrador podem consultar a disponibilidade e gerenciar reservas pe
 
 A data da disponibilidade é interpretada em America/Bahia. Início e fim são instantes com fuso explícito. O início deve estar alinhado à abertura do dia e o período inteiro deve caber na janela. O período inclui o início e exclui o fim, permitindo reservas adjacentes. O PostgreSQL usa uma restrição GiST com `btree_gist` para rejeitar sobreposições com HTTP 409. A migração usa o usuário configurado para o banco. Quando a extensão precisar ser criada, esse usuário deve ter o privilégio `CREATE` no banco.
 
-O cancelamento registra autoria e instante, preserva o histórico e libera o horário. O campo `display_status` indica andamento e conclusão conforme o tempo, inclusive antes do job da Sprint 4. Mudanças de política ou horário que invalidem reservas futuras e tentativas de desativar um recurso com reservas futuras ou em andamento retornam HTTP 409.
+O cancelamento registra autoria e instante, preserva o histórico e libera o horário. O campo `display_status` indica andamento e conclusão conforme o tempo, inclusive no intervalo entre o fim da reserva e a próxima execução do scheduler. Mudanças de política ou horário que invalidem reservas futuras e tentativas de desativar um recurso com reservas futuras ou em andamento retornam HTTP 409.
 
 
 ### Tela de reservas administrativas
@@ -167,4 +167,10 @@ A API usa `GET` e `POST /api/reservations` para listar e criar, `GET` e `PUT /ap
 
 ## Painel do colaborador
 
-No menu **Meu painel**, o colaborador consulta as contagens das próprias reservas futuras, concluídas e canceladas, além da próxima reserva e de até cinco reservas recentes. Um período encerrado já conta como concluído antes da execução do job da Sprint 4. A ação **Reservar** abre o catálogo, e **Minha conta** dá acesso ao mesmo formulário de perfil usado pelos demais perfis. O endpoint autenticado do painel é `GET /api/dashboard`.
+No menu **Meu painel**, o colaborador consulta as contagens das próprias reservas futuras, concluídas e canceladas, além da próxima reserva e de até cinco reservas recentes. Um período encerrado já conta como concluído na consulta do painel. A ação **Reservar** abre o catálogo, e **Minha conta** dá acesso ao mesmo formulário de perfil usado pelos demais perfis. O endpoint autenticado do painel é `GET /api/dashboard`.
+
+## Finalização automática de reservas
+
+`make dev` inicia o serviço `scheduler`, que compartilha a imagem do backend e acessa o PostgreSQL diretamente. Aplique as migrações com `make migrate`. A cada minuto, o cron executa uma transação que muda reservas `reserved` com `end_at <= NOW()` para `finished` e atualiza `updated_at`. A próxima execução depois de uma interrupção processa as reservas acumuladas. Canceladas, concluídas e reservas cujo horário de término ainda não chegou são preservadas.
+
+Use `docker compose logs scheduler` para consultar a quantidade atualizada em cada execução e o tipo de erro em caso de falha. `make test-e2e` também reinicia o scheduler com a API parada em um Compose isolado e verifica os estados no PostgreSQL.

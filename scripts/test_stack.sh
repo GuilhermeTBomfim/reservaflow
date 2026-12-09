@@ -60,11 +60,11 @@ PY
 
 postgres_address=$(compose port postgres 5432)
 mailpit_address=$(compose port mailpit 8025)
+export RESERVAFLOW_DB_HOST=127.0.0.1 RESERVAFLOW_DB_PORT="${postgres_address##*:}"
+export RESERVAFLOW_DB_NAME=reservaflow RESERVAFLOW_DB_USER=reservaflow
+export RESERVAFLOW_DB_PASSWORD=reservaflow_local
 RESERVAFLOW_TEST_POSTGRES=1 \
     RESERVAFLOW_TEST_STACK_URL="http://$backend_address" RESERVAFLOW_TEST_MAILPIT_URL="http://$mailpit_address" \
-    RESERVAFLOW_DB_HOST=127.0.0.1 RESERVAFLOW_DB_PORT="${postgres_address##*:}" \
-    RESERVAFLOW_DB_NAME=reservaflow RESERVAFLOW_DB_USER=reservaflow \
-    RESERVAFLOW_DB_PASSWORD=reservaflow_local \
     "${UV:-uv}" run --project backend --locked python -m pytest backend/tests
 export RESERVAFLOW_E2E_URL="http://$address"
 export RESERVAFLOW_E2E_MAILPIT_URL="http://$mailpit_address"
@@ -80,3 +80,6 @@ export RESERVAFLOW_E2E_MASTER_PASSWORD="$(python3 -c 'from secrets import token_
         backend python -m app.auth.bootstrap
 )
 npm --prefix frontend run test:e2e
+RESERVAFLOW_TEST_SCHEDULER_PROJECT="$project" \
+    "${UV:-uv}" run --project backend --locked python -m pytest \
+    backend/tests/test_reservation_finalization.py::test_scheduler_recovers_in_compose

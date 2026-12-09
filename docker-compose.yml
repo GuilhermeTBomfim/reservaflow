@@ -79,10 +79,11 @@ services:
   scheduler:
     image: reservaflow-backend:${COMPOSE_PROJECT_NAME:-reservaflow}
     pull_policy: never
-    command: ["sleep", "infinity"]
+    command: ["supercronic", "/app/scheduler.crontab"]
     environment: *backend-environment
+    restart: unless-stopped
     depends_on:
-      backend:
+      postgres:
         condition: service_healthy
 
 volumes:
