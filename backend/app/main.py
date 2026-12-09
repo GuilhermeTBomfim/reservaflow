@@ -8,6 +8,9 @@ from pydantic import BaseModel
 from app.auth.routes import router as auth_router
 from app.categories.routes import router as categories_router
 from app.dashboard.routes import router as dashboard_router
+from app.reservations.collaborator_routes import (
+    router as collaborator_reservations_router,
+)
 from app.reservations.routes import router as reservations_router
 from app.resources.catalog_routes import router as catalog_router
 from app.resources.routes import router as resources_router
@@ -26,6 +29,7 @@ app.include_router(categories_router)
 app.include_router(resources_router)
 app.include_router(catalog_router)
 app.include_router(reservations_router)
+app.include_router(collaborator_reservations_router)
 app.include_router(dashboard_router)
 app.include_router(profile)
 

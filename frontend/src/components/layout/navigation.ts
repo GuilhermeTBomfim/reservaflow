@@ -28,6 +28,12 @@ const catalogNavigation: NavigationItem = {
   icon: MapPinHouse,
 };
 
+const ownReservations: NavigationItem = {
+  to: "/app/reservas",
+  label: "Minhas reservas",
+  icon: CalendarDays,
+};
+
 const adminHome: NavigationItem = {
   to: "/admin",
   label: "Área administrativa",
@@ -57,7 +63,8 @@ export function managementLinks(role: Role | undefined): NavigationItem[] {
 export function applicationNavigation(
   role: Role | undefined,
 ): NavigationItem[] {
-  if (role === "collaborator") return [accountNavigation, catalogNavigation];
+  if (role === "collaborator")
+    return [accountNavigation, catalogNavigation, ownReservations];
   const management = managementLinks(role);
   return management.length
     ? [accountNavigation, adminHome, ...management]

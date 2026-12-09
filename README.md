@@ -144,4 +144,10 @@ A **Área administrativa** mostra recursos e colaboradores ativos, reservas de h
 
 No menu **Catálogo de recursos**, o colaborador consulta recursos ativos e pode combinar nome, categoria e disponibilidade. O filtro de disponibilidade usa dia e horário de início na Bahia. Com a duração em branco, verifica a duração mínima de cada recurso.
 
-Em **Ver horários**, escolha o dia e uma duração permitida para consultar os intervalos disponíveis. Horários passados e intervalos ocupados já ficam fora da seleção. A API do colaborador oferece listagens paginadas em `GET /api/catalog/resources` e `GET /api/catalog/categories`, detalhe em `GET /api/catalog/resources/{id}` e horários em `GET /api/catalog/availability`.
+Em **Ver horários**, escolha o dia, a duração e um intervalo disponível, informe a finalidade e selecione **Reservar**. Horários passados e intervalos ocupados já ficam fora da seleção. A API do colaborador oferece listagens paginadas em `GET /api/catalog/resources` e `GET /api/catalog/categories`, detalhe em `GET /api/catalog/resources/{id}` e horários em `GET /api/catalog/availability`.
+
+## Minhas reservas
+
+O menu **Minhas reservas** mostra o histórico da conta. Abra uma reserva para consultar o período, a finalidade e a situação. Nas reservas futuras, **Reagendar** permite escolher um novo intervalo para o mesmo recurso e **Cancelar reserva** libera o horário após confirmação. Se o intervalo for ocupado durante o reagendamento, o horário anterior é preservado e a disponibilidade é atualizada.
+
+A API usa `GET` e `POST /api/reservations` para listar e criar, `GET` e `PUT /api/reservations/{id}` para consultar e reagendar, `GET /api/reservations/{id}/availability` para consultar alternativas e `POST /api/reservations/{id}/cancel` para cancelar. O usuário vem da sessão. Uma reserva de outra conta retorna HTTP 404.

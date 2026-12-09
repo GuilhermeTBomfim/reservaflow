@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
-test("colaborador filtra o catálogo e seleciona um horário disponível", async ({
+test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   page,
   request,
   baseURL,
@@ -114,4 +114,70 @@ test("colaborador filtra o catálogo e seleciona um horário disponível", async
   );
   await page.getByRole("link", { name: "Voltar ao catálogo" }).click();
   await expect(page.getByLabel("Horário de início")).toHaveValue("09:00");
+  await page.getByRole("link", { name: `Ver horários de ${name}` }).click();
+
+  const book = page.getByRole("button", { name: "Reservar", exact: true });
+  await page.getByText("09:00–10:00", { exact: true }).click();
+  await book.click();
+  await expect(page.getByRole("alert")).toHaveText("Informe a finalidade.");
+  await page.getByLabel(/^Finalidade/).fill("Reunião da equipe");
+
+  const { id: resourceId } = (await resource.json()) as { id: number };
+  const { id: collaboratorId } = (await collaborator.json()) as { id: number };
+  const blockSlot = (start: string, end: string) =>
+    request.post("/api/admin/reservations", {
+      headers,
+      data: {
+        user_id: collaboratorId,
+        resource_id: resourceId,
+        start_at: `${date}T${start}:00-03:00`,
+        end_at: `${date}T${end}:00-03:00`,
+        purpose: "Bloqueio de teste",
+      },
+    });
+  expect((await blockSlot("09:00", "10:00")).status()).toBe(201);
+  await book.click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "O recurso já está reservado nesse período.",
+  );
+  await expect(page.getByRole("radio", { name: "09:00–10:00" })).toHaveCount(0);
+  await expect(page.getByLabel(/^Finalidade/)).toHaveValue("Reunião da equipe");
+  await page.getByText("10:00–11:00", { exact: true }).click();
+  await book.click();
+  await expect(page.getByRole("status")).toHaveText("Reserva criada.");
+  await expect(
+    page.getByRole("heading", { name: "Detalhe da reserva" }),
+  ).toBeVisible();
+  const reservationUrl = page.url();
+  await page.getByRole("button", { name: "Reagendar" }).click();
+  await expect(page.getByRole("radio", { name: "10:00–11:00" })).toBeVisible();
+  await page.getByText("11:00–12:00", { exact: true }).click();
+  expect((await blockSlot("11:00", "12:00")).status()).toBe(201);
+  const save = page.getByRole("button", { name: "Salvar novo horário" });
+  await save.click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "O recurso já está reservado nesse período.",
+  );
+  await expect(page.getByRole("radio", { name: "11:00–12:00" })).toHaveCount(0);
+  await expect(
+    page.locator("dd").filter({ hasText: "10:00–11:00" }),
+  ).toBeVisible();
+  await page.getByLabel("Duração (minutos)").fill("30");
+  await page.getByText("10:30–11:00", { exact: true }).click();
+  await save.click();
+  await expect(page).toHaveURL(reservationUrl);
+  await expect(page.getByRole("status")).toHaveText("Reserva reagendada.");
+  await expect(
+    page.locator("dd").filter({ hasText: "10:30–11:00" }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Cancelar reserva", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Confirmar cancelamento" }).click();
+  await expect(page.getByRole("status")).toHaveText("Reserva cancelada.");
+  await page.getByRole("link", { name: "Voltar às minhas reservas" }).click();
+  const row = page.getByRole("row").filter({ hasText: "Reunião da equipe" });
+  await expect(row).toContainText("Cancelada");
+  await expect(row).toContainText("10:30–11:00");
 });

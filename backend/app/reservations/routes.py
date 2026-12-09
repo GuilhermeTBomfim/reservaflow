@@ -43,16 +43,11 @@ router = APIRouter(
 )
 
 
-class ReservationInput(BaseModel):
+class PeriodInput(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    resource_id: BodyId
-    user_id: BodyId
     start_at: AwareDatetime
     end_at: AwareDatetime
-    purpose: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)
-    ]
 
     @field_validator("start_at", "end_at", mode="before")
     @classmethod
@@ -74,6 +69,17 @@ class ReservationInput(BaseModel):
         if self.start_at >= self.end_at:
             raise ValueError("O início precisa ser anterior ao fim.")
         return self
+
+
+class BookingInput(PeriodInput):
+    resource_id: BodyId
+    purpose: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1000)
+    ]
+
+
+class ReservationInput(BookingInput):
+    user_id: BodyId
 
 
 def utc_timestamp(value: datetime) -> datetime:
@@ -146,6 +152,16 @@ def availability(
     except BookingPolicyViolation as error:
         raise HTTPException(422, str(error)) from None
 
+    return availability_response(response, resource_id, day, duration_minutes, slots)
+
+
+def availability_response(
+    response: Response,
+    resource_id: int,
+    day: date,
+    duration_minutes: int,
+    slots: list[Period],
+) -> AvailabilityResponse:
     response.headers["Cache-Control"] = "no-store"
     return AvailabilityResponse(
         resource_id=resource_id,
@@ -179,11 +195,17 @@ def index(
 def create(
     payload: ReservationInput, db: Database, actor: CurrentUser
 ) -> ReservationResponse:
+    return create_for(db, actor.id, payload.user_id, payload)
+
+
+def create_for(
+    db: Database, actor_id: int, user_id: int, payload: BookingInput
+) -> ReservationResponse:
     try:
         reservation, resource_name = create_reservation(
             db,
-            actor_id=actor.id,
-            user_id=payload.user_id,
+            actor_id=actor_id,
+            user_id=user_id,
             resource_id=payload.resource_id,
             period=Period(payload.start_at, payload.end_at),
             purpose=payload.purpose,
@@ -203,8 +225,16 @@ def create(
 def cancel(
     reservation_id: ReservationId, db: Database, actor: CurrentUser
 ) -> ReservationResponse:
+    return cancel_for(db, reservation_id, actor.id)
+
+
+def cancel_for(
+    db: Database, reservation_id: int, actor_id: int, *, owner_id: int | None = None
+) -> ReservationResponse:
     try:
-        reservation, resource_name = cancel_reservation(db, reservation_id, actor.id)
+        reservation, resource_name = cancel_reservation(
+            db, reservation_id, actor_id, owner_id=owner_id
+        )
     except ReservationNotFound:
         raise HTTPException(404, "Reserva não encontrada.") from None
     except CancellationClosed:

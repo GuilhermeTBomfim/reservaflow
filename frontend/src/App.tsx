@@ -8,6 +8,10 @@ import { AccessDenied, RequireSession } from "@/features/auth/guards";
 import { CatalogPage } from "@/features/catalog/catalog-page";
 import { CatalogDetail } from "@/features/catalog/catalog-detail";
 import { CategoriesPage } from "@/features/categories/categories-page";
+import {
+  OwnReservationsPage,
+  OwnReservationDetail,
+} from "@/features/reservations/own-reservations-page";
 import { AdminReservationsPage } from "@/features/reservations/admin-reservations-page";
 import { ResourcesPage } from "@/features/resources/resources-page";
 import { HomePage } from "@/features/home/home-page";
@@ -82,6 +86,22 @@ export function App() {
           element={
             <RequireSession roles={["collaborator"]}>
               <CatalogDetail />
+            </RequireSession>
+          }
+        />
+        <Route
+          path="/app/reservas"
+          element={
+            <RequireSession roles={["collaborator"]}>
+              <OwnReservationsPage />
+            </RequireSession>
+          }
+        />
+        <Route
+          path="/app/reservas/:reservationId"
+          element={
+            <RequireSession roles={["collaborator"]}>
+              <OwnReservationDetail />
             </RequireSession>
           }
         />

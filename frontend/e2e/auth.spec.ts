@@ -55,6 +55,7 @@ test("cadastro, login, guarda de rota e logout em sessão real", async ({
   await expect(menu.getByRole("link")).toHaveText([
     "Minha conta",
     "Catálogo de recursos",
+    "Minhas reservas",
   ]);
   const accessToken = (await login.json()).access_token as string;
   expect(await page.context().cookies()).toEqual(

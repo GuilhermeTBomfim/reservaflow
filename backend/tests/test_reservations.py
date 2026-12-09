@@ -554,3 +554,91 @@ def test_collaborator_catalog_filters_before_paginating(scenario: Scenario) -> N
         ).status_code
         == 404
     )
+
+
+def test_collaborator_manages_only_own_reservations_and_conflict_rolls_back(
+    scenario: Scenario, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client = scenario.client
+    mine = "/api/reservations"
+    headers = scenario.credentials["collaborator"]
+    data = scenario.booking(moment(9, 15), moment(9, 45))
+    forged = {**data, "user_id": scenario.users["other"]}
+    assert client.post(mine, headers=headers, json=forged).status_code == 422
+    del data["user_id"]
+    assert (
+        client.post(mine, headers=headers, json={**data, "purpose": " "}).status_code
+        == 422
+    )
+    created = client.post(mine, headers=headers, json=data)
+    assert created.status_code == 201
+    original = created.json()
+    path = f"{mine}/{original['id']}"
+    assert (
+        original["user_id"] == original["created_by"] == scenario.users["collaborator"]
+    )
+    assert original["purpose"] == "Reunião da equipe"
+
+    occupied = scenario.booking(moment(10, 15), moment(10, 45), person="other")
+    other = client.post(PATH, headers=scenario.admin, json=occupied)
+    assert other.status_code == 201
+    foreign = f"{mine}/{other.json()['id']}"
+    assert client.get(mine, headers=headers).json()["items"] == [original]
+    assert client.get(mine, headers=scenario.admin).status_code == 403
+    assert client.get(foreign, headers=headers).status_code == 404
+    assert client.post(f"{foreign}/cancel", headers=headers).status_code == 404
+
+    params = {"date": DAY, "duration_minutes": 30}
+    assert (
+        client.get(
+            f"{foreign}/availability", headers=headers, params=params
+        ).status_code
+        == 404
+    )
+    alternatives = slot_starts(
+        client.get(f"{path}/availability", headers=headers, params=params)
+    )
+    assert moment(9, 15) in alternatives
+    assert moment(10, 15) not in alternatives
+
+    conflicting_period = {key: occupied[key] for key in ("start_at", "end_at")}
+    assert (
+        client.put(foreign, headers=headers, json=conflicting_period).status_code == 404
+    )
+    assert client.put(path, headers=headers, json=conflicting_period).status_code == 409
+    assert client.get(path, headers=headers).json() == original
+    with Session(scenario.engine) as db:
+        reservation = db.get(Reservation, original["id"])
+        assert reservation is not None
+        assert reservation.start_at == moment(9, 15)
+        assert reservation.end_at == moment(9, 45)
+
+    new_time = {
+        "start_at": moment(10, 45).isoformat(),
+        "end_at": moment(11, 15).isoformat(),
+    }
+    off_grid = {**new_time, "start_at": moment(10, 40).isoformat()}
+    assert client.put(path, headers=headers, json=off_grid).status_code == 422
+    changed = client.put(path, headers=headers, json=new_time)
+    assert changed.status_code == 200
+    assert changed.json()["id"] == original["id"]
+    assert changed.json()["created_by"] == original["created_by"]
+    assert changed.json()["purpose"] == original["purpose"]
+    assert moment(9, 15) in slot_starts(scenario.availability())
+    assert moment(10, 45) not in slot_starts(scenario.availability())
+
+    canceled = client.post(f"{path}/cancel", headers=headers)
+    assert canceled.status_code == 200
+    assert canceled.json()["display_status"] == "canceled"
+    assert canceled.json()["canceled_by"] == scenario.users["collaborator"]
+    assert moment(10, 45) in slot_starts(scenario.availability())
+    assert client.get(mine, headers=headers).json()["items"] == [canceled.json()]
+
+    started = scenario.booking(moment(11, 15), moment(11, 45))
+    del started["user_id"]
+    scheduled = client.post(mine, headers=headers, json=started)
+    assert scheduled.status_code == 201
+    active = f"{mine}/{scheduled.json()['id']}"
+    monkeypatch.setattr(policy, "utc_now", lambda: moment(11, 15))
+    assert client.put(active, headers=headers, json=new_time).status_code == 409
+    assert client.post(f"{active}/cancel", headers=headers).status_code == 409

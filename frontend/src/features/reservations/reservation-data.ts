@@ -60,8 +60,8 @@ const inputDateFormat = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
-export function bookingDate() {
-  return inputDateFormat.format(new Date());
+export function bookingDate(value = new Date()) {
+  return inputDateFormat.format(value);
 }
 
 export function slotTime(slot: Slot) {

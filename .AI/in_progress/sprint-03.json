@@ -23,7 +23,7 @@
       "Detalhe permite escolher dia, duração e slot, e apresenta indisponibilidade com estados acessíveis."
     ],
     "progress": {
-      "description": "Catálogo e detalhe do colaborador validados e disponíveis para revisão humana. A aprovação de COL-301 habilita COL-302. O arquivo permanece em in_progress enquanto houver tasks pendentes.",
+      "description": "Feedback resolvido no Compose local. Frontend e backend foram reconstruídos sem recriar o banco. O bundle servido inclui o item do menu e a API anuncia o catálogo. Aguardando nova decisão humana.",
       "completed_steps": [
         "Implementado catálogo paginado e restrito a recursos ativos, com filtros combináveis e política compartilhada de disponibilidade.",
         "Adicionado detalhe com seleção de dia, duração e horário e estados acessíveis.",
@@ -31,10 +31,12 @@
         "Incluída cobertura de leitura autenticada da imagem e ocultação após desativar o recurso; ajustada a jornada de autenticação para conferir o novo item de menu do colaborador.",
         "Validado o catálogo com PostgreSQL real, inclusive paginação após aplicar disponibilidade, adjacência de intervalos, controle de acesso e imagens.",
         "Validada a jornada em Chromium com filtros, seleção por teclado e checagem de largura em 390, 768 e 1440 px.",
-        "Registrada medição sanitizada parcial da execução em andamento."
+        "Registrada medição sanitizada parcial da execução em andamento.",
+        "Feedback do menu atendido. Imagens locais anteriores à Sprint 3 substituídas e o catálogo confirmado no bundle e na API servidos em 127.0.0.1:5173.",
+        "Menu do bundle servido pelo Compose confirmado em Chromium desktop e celular; autenticação real e navegação confirmadas em ambiente descartável."
       ],
       "pending_steps": [
-        "Aguardar a revisão humana de COL-301. Após aprovação, iniciar COL-302."
+        "Aguardar validação humana após a correção do ambiente local."
       ],
       "modified_files": [
         ".AI/in_progress/sprint-03.json",
@@ -60,7 +62,7 @@
         "scripts/test_stack.sh"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T12:17:06-03:00"
+      "last_updated_at": "2026-12-09T12:36:33-03:00"
     },
     "validation": {
       "commands": [
@@ -155,19 +157,35 @@
           "result": "passed",
           "date": "2026-12-09T12:17:06-03:00",
           "error_summary": null
+        },
+        {
+          "command": "docker compose up -d --build --wait frontend backend scheduler",
+          "output": "Serviços locais saudáveis. Bundle servido inclui Catálogo de recursos e /app/recursos; OpenAPI servido inclui /api/catalog/resources.",
+          "result": "passed",
+          "date": "2026-12-09T12:30:35-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "docker compose up -d --build --wait frontend backend scheduler",
+          "output": "Serviços locais saudáveis e banco existente preservado. OpenAPI inclui catálogo e operações próprias; Chromium confirmou o menu em desktop e celular com sessão simulada. Fluxo com autenticação real validado pela suíte isolada.",
+          "result": "passed",
+          "date": "2026-12-09T12:36:33-03:00",
+          "error_summary": null
         }
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "changes_requested",
+      "feedback": [
+        "O catálogo não aparece no menu do colaborador. Corrigir e prosseguir para COL-302 antes da validação humana das tasks já feitas na Sprint 3."
+      ]
     }
   },
   {
     "id": "COL-302",
     "title": "Criação própria, minha lista, reagendamento e cancelamento",
     "description": "Criação própria, minha lista, reagendamento e cancelamento. Depende de COL-301 e RES-201.",
-    "status": "pending",
+    "status": "in_review",
     "priority": "critical",
     "dependencies": [
       "COL-301",
@@ -190,12 +208,40 @@
       "Agenda, lista e detalhe refletem a mutação ou o 409."
     ],
     "progress": {
-      "description": "",
-      "completed_steps": [],
-      "pending_steps": [],
-      "modified_files": [],
+      "description": "COL-302 validada e disponível no ambiente local para revisão humana. COL-303 aguarda a aprovação de COL-302.",
+      "completed_steps": [
+        "Criação e leituras limitadas ao colaborador da sessão, com rejeição de reserva de terceiros.",
+        "Reagendamento no mesmo recurso, com bloqueio transacional e preservação do período anterior em conflito.",
+        "Interface com finalidade obrigatória, histórico, detalhe, ações de reservas futuras e atualização de consultas em mutações ou HTTP 409.",
+        "Validados em PostgreSQL a propriedade, o rollback de conflitos e os estados de cancelamento; em Chromium, a criação, os HTTP 409, o reagendamento e o histórico após cancelar.",
+        "Atualizado o Compose local e conferidos os menus e endpoints servidos.",
+        "Registradas as métricas sanitizadas das execuções."
+      ],
+      "pending_steps": [
+        "Aguardar a validação humana de COL-301 e COL-302. COL-303 depende da aprovação de COL-302."
+      ],
+      "modified_files": [
+        ".AI/in_progress/sprint-03.json",
+        ".AI/metrics/REPORT.md",
+        ".AI/metrics/token-usage.jsonl",
+        "README.md",
+        "backend/app/main.py",
+        "backend/app/reservations/collaborator_routes.py",
+        "backend/app/reservations/routes.py",
+        "backend/app/reservations/service.py",
+        "backend/tests/test_reservations.py",
+        "frontend/e2e/auth.spec.ts",
+        "frontend/e2e/catalog.spec.ts",
+        "frontend/src/App.tsx",
+        "frontend/src/components/layout/navigation.ts",
+        "frontend/src/features/catalog/catalog-detail.tsx",
+        "frontend/src/features/reservations/collaborator-booking-form.tsx",
+        "frontend/src/features/reservations/own-reservation-data.ts",
+        "frontend/src/features/reservations/own-reservations-page.tsx",
+        "frontend/src/features/reservations/reservation-data.ts"
+      ],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-09T12:36:33-03:00"
     },
     "validation": {
       "commands": [
@@ -206,8 +252,72 @@
         "make test-frontend",
         "make test-e2e"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make typecheck",
+          "output": "Mypy sem erros em 63 arquivos e TypeScript aprovado.",
+          "result": "passed",
+          "date": "2026-12-09T12:36:08-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff aprovado.",
+          "result": "passed",
+          "date": "2026-12-09T12:36:08-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint aprovado.",
+          "result": "passed",
+          "date": "2026-12-09T12:36:08-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier aprovados.",
+          "result": "passed",
+          "date": "2026-12-09T12:36:08-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram no modo local; 33 requerem a stack isolada.",
+          "result": "passed",
+          "date": "2026-12-09T12:36:08-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes passaram em Node 22.22.0.",
+          "result": "passed",
+          "date": "2026-12-09T12:36:08-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-e2e",
+          "output": "35 testes de backend passaram com PostgreSQL e 13 jornadas Playwright passaram no Compose descartável.",
+          "result": "passed",
+          "date": "2026-12-09T12:36:08-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "docker compose up -d --build --wait frontend backend scheduler",
+          "output": "Serviços locais saudáveis e banco existente preservado. OpenAPI inclui catálogo e operações próprias; Chromium confirmou o menu em desktop e celular com sessão simulada. Fluxo com autenticação real validado pela suíte isolada.",
+          "result": "passed",
+          "date": "2026-12-09T12:36:33-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T12:36:33-03:00",
+          "error_summary": null
+        }
+      ]
     },
     "review": {
       "status": "pending",
