@@ -17,6 +17,11 @@ from pydantic import (
 
 from app.auth.dependencies import Database, require_roles
 from app.auth.schemas import Name
+from app.reservations.policy import WeeklyWindow
+from app.reservations.service import (
+    ResourceHasFutureReservations,
+    ResourceHasOpenReservations,
+)
 from app.resources.images import (
     MAX_BASE64_LENGTH,
     InvalidResourceImage,
@@ -27,7 +32,6 @@ from app.resources.service import (
     ResourceCategoryNotFound,
     ResourceData,
     ResourceNotFound,
-    WeeklyWindow,
     deactivate_resource,
     get_resource_image,
     list_resources,
@@ -238,6 +242,10 @@ def _save(
         raise HTTPException(404, "Categoria não encontrada.") from None
     except ResourceCategoryInactive:
         raise HTTPException(409, "Selecione uma categoria ativa.") from None
+    except ResourceHasFutureReservations:
+        raise HTTPException(
+            409, "A alteração invalida reservas futuras do recurso."
+        ) from None
     return ResourceResponse.model_validate(resource)
 
 
@@ -259,6 +267,10 @@ def deactivate(resource_id: ResourceId, db: Database) -> ResourceResponse:
         resource = deactivate_resource(db, resource_id)
     except ResourceNotFound:
         raise HTTPException(404, "Recurso não encontrado.") from None
+    except ResourceHasOpenReservations:
+        raise HTTPException(
+            409, "O recurso tem reservas futuras ou em andamento."
+        ) from None
     return ResourceResponse.model_validate(resource)
 
 

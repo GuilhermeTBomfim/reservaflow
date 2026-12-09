@@ -48,10 +48,11 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
   const menu = page.getByRole("navigation", { name: "Navegação principal" });
   const main = page.getByRole("main");
   const categoryName = `Salas ${randomUUID()}`;
+  const headers = {
+    Authorization: `Bearer ${(await login.json()).access_token as string}`,
+  };
   const category = await page.request.post("/api/admin/categories", {
-    headers: {
-      Authorization: `Bearer ${(await login.json()).access_token as string}`,
-    },
+    headers,
     data: { name: categoryName },
   });
   expect(category.status()).toBe(201);
@@ -176,7 +177,16 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
     await expect(
       dialog.getByLabel("Início de Terça-feira", { exact: true }),
     ).toHaveCount(0);
-    await save.click();
+    const [savedResource] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          new URL(response.url()).pathname === "/api/admin/resources" &&
+          response.request().method() === "POST",
+      ),
+      save.click(),
+    ]);
+    expect(savedResource.status()).toBe(201);
+    const { id: resourceId } = (await savedResource.json()) as { id: number };
     await expect(dialog).toHaveCount(0);
 
     await main.getByRole("searchbox").fill(name);
@@ -200,8 +210,65 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
     await expect(storedImage).toHaveJSProperty("naturalWidth", 3);
     await edit.getByRole("button", { name: "Cancelar" }).click();
 
+    const collaborator = await page.request.post("/api/admin/collaborators", {
+      headers,
+      data: {
+        name: "Pessoa",
+        last_name: "Teste",
+        email: `colaborador-${randomUUID()}@example.org`,
+        password: randomUUID(),
+      },
+    });
+    expect(collaborator.status()).toBe(201);
+    const { id: collaboratorId } = (await collaborator.json()) as {
+      id: number;
+    };
+    const monday = new Date();
+    monday.setUTCDate(
+      monday.getUTCDate() + ((8 - monday.getUTCDay()) % 7 || 7),
+    );
+    const availability = await page.request.get(
+      "/api/admin/reservations/availability",
+      {
+        headers,
+        params: {
+          resource_id: resourceId,
+          date: monday.toISOString().slice(0, 10),
+          duration_minutes: 30,
+        },
+      },
+    );
+    expect(availability.status()).toBe(200);
+    const { slots } = (await availability.json()) as {
+      slots: { start_at: string; end_at: string }[];
+    };
+    expect(slots.length).toBeGreaterThan(0);
+    const reservation = await page.request.post("/api/admin/reservations", {
+      headers,
+      data: {
+        ...slots[0],
+        resource_id: resourceId,
+        user_id: collaboratorId,
+        purpose: "Verificar proteção de recurso",
+      },
+    });
+    expect(reservation.status()).toBe(201);
+    const { id: reservationId } = (await reservation.json()) as { id: number };
+
     await row.getByRole("button", { name: `Desativar ${name}` }).click();
-    await page.getByRole("button", { name: "Confirmar desativação" }).click();
+    const deactivate = page.getByRole("button", {
+      name: "Confirmar desativação",
+    });
+    await deactivate.click();
+    await expect(page.getByRole("alert")).toHaveText(
+      "O recurso tem reservas futuras ou em andamento.",
+    );
+    const canceled = await page.request.post(
+      `/api/admin/reservations/${reservationId}/cancel`,
+      { headers },
+    );
+    expect(canceled.status()).toBe(200);
+    await deactivate.click();
     await expect(row).toContainText("Inativo");
   });
 });

@@ -1023,7 +1023,7 @@
     "id": "RES-201",
     "title": "Núcleo compartilhado, migrations, disponibilidade e escrita administrativa",
     "description": "Núcleo compartilhado, migrations, disponibilidade e escrita administrativa. Depende de ADM-202 e ADM-204.",
-    "status": "in_progress",
+    "status": "in_review",
     "priority": "critical",
     "dependencies": [
       "ADM-202",
@@ -1049,16 +1049,37 @@
       "Verificar permissões para criar btree_gist com o usuário de migration e testar a integridade em PostgreSQL real."
     ],
     "progress": {
-      "description": "ADM-202 e ADM-204 aprovadas. Iniciar o núcleo de reservas, a API administrativa e as proteções transacionais.",
-      "completed_steps": [],
-      "pending_steps": [
-        "Criar migration GiST e política compartilhada.",
-        "Integrar as escritas, a disponibilidade e os guardas de recursos.",
-        "Validar com PostgreSQL real e executar a regressão."
+      "description": "Núcleo e API administrativa validados e disponíveis no ambiente local. Aguardando aprovação humana de RES-201.",
+      "completed_steps": [
+        "Criada migration da tabela reservations, estados, autoria e exclusão GiST semiaberta.",
+        "Política de duração, janela e alinhamento compartilhada entre listagem de horários, criação e edição de recursos.",
+        "Escritas usam bloqueio recurso → colaborador ou reserva, conforme a operação.",
+        "Respostas normalizadas em UTC e disponibilidade validada por data em America/Bahia.",
+        "Concorrência validada com requisições independentes: uma reserva gravada e HTTP 409 na concorrente.",
+        "Validados cancelamento, histórico de colaborador desativado e guardas que impedem invalidar reservas futuras ou desativar recursos com reservas abertas.",
+        "Migração e API aplicadas e conferidas no Compose local."
       ],
-      "modified_files": [],
+      "pending_steps": [
+        "Aguardar aprovação ou feedback humano. A aprovação libera ADM-205 e DASH-201."
+      ],
+      "modified_files": [
+        "backend/app/main.py",
+        "backend/app/reservations/__init__.py",
+        "backend/app/reservations/models.py",
+        "backend/app/reservations/policy.py",
+        "backend/app/reservations/routes.py",
+        "backend/app/reservations/service.py",
+        "backend/app/resources/routes.py",
+        "backend/app/resources/service.py",
+        "backend/migrations/versions/0006_reservations.py",
+        "backend/tests/test_identity.py",
+        "README.md",
+        "backend/tests/test_reservations.py",
+        "frontend/e2e/navigation.spec.ts",
+        "frontend/src/features/resources/resources-page.tsx"
+      ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T05:29:13.079067+00:00"
+      "last_updated_at": "2026-12-09T05:38:57.061908+00:00"
     },
     "validation": {
       "commands": [
@@ -1067,8 +1088,79 @@
         "make test-backend",
         "make test-e2e"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make test-e2e (primeira execução)",
+          "output": "Migração executada, e 30 testes passaram em PostgreSQL. Um teste encontrou diferentes serializações do mesmo instante na criação e na listagem.",
+          "result": "failed",
+          "date": "2026-12-09T05:36:13.156622+00:00",
+          "error_summary": "As respostas de criação, listagem, cancelamento e disponibilidade agora serializam instantes em UTC."
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T05:38:57.061908+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-09T05:38:57.061908+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T05:38:57.061908+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram. 30 integrações executadas no PostgreSQL pelo make test-e2e.",
+          "result": "passed",
+          "date": "2026-12-09T05:38:57.061908+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T05:38:57.061908+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes Vitest passaram.",
+          "result": "passed",
+          "date": "2026-12-09T05:38:57.061908+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-09T05:38:57.061908+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-e2e",
+          "output": "32 testes backend com PostgreSQL e 12 jornadas Playwright passaram. Verificadas a reversão e reaplicação, concorrência de reservas, serialização com edição ou desativação, autoria, histórico por colaborador e limites de horário.",
+          "result": "passed",
+          "date": "2026-12-09T05:38:57.061908+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make dev && make migrate; smoke PostgreSQL e HTTP local",
+          "output": "Usuário reservaflow tinha CREATE, instalou btree_gist e aplicou a migration 0006. A restrição GiST [início,fim) estava validada. Master consultou histórico com HTTP 200 e o OpenAPI expôs disponibilidade, criação e cancelamento.",
+          "result": "passed",
+          "date": "2026-12-09T05:38:57.061908+00:00",
+          "error_summary": ""
+        }
+      ]
     },
     "review": {
       "status": "pending",

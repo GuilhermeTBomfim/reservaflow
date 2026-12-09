@@ -1,20 +1,19 @@
 from dataclasses import dataclass
-from datetime import UTC, datetime, time
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.categories.models import Category
+from app.reservations.policy import BookingPolicy, WeeklyWindow
+from app.reservations.service import (
+    current_policy,
+    ensure_future_reservations_fit,
+    ensure_resource_can_deactivate,
+)
 from app.resources.images import ResourceImage
 from app.resources.models import Resource, ResourceAvailability
-
-
-@dataclass(frozen=True)
-class WeeklyWindow:
-    day_of_week: int
-    start_time: time
-    end_time: time
 
 
 @dataclass(frozen=True)
@@ -116,6 +115,16 @@ def save_resource(
         ):
             raise ResourceCategoryInactive
 
+        if resource_id is not None:
+            proposed = BookingPolicy.from_minutes(
+                data.min_booking_minutes,
+                data.max_booking_minutes,
+                data.slot_interval_minutes,
+                sorted(data.availability, key=lambda window: window.day_of_week),
+            )
+            if proposed != current_policy(resource):
+                ensure_future_reservations_fit(db, resource_id, proposed)
+
         resource.category = category
         resource.name = data.name
         resource.location = data.location
@@ -145,7 +154,9 @@ def deactivate_resource(db: Session, resource_id: int) -> Resource:
         resource = db.get(Resource, resource_id, with_for_update=True)
         if resource is None:
             raise ResourceNotFound
-        resource.is_active = False
+        if resource.is_active:
+            ensure_resource_can_deactivate(db, resource_id)
+            resource.is_active = False
     return resource
 
 

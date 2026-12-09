@@ -114,4 +114,19 @@ A API usa `/api/admin/categories`, com busca, filtro de situação, paginação 
 
 Master e administrador gerenciam **Recursos** pelo menu. O cadastro exige nome, localização, categoria ativa, capacidade inteira positiva e um arquivo JPEG, PNG ou WebP de até 4 MB. A imagem aparece no formulário assim que o arquivo é selecionado. Ao editar, é possível manter a imagem atual ou escolher outra. A política exige durações positivas múltiplas do intervalo de início. Marque os dias da semana para preencher os horários individualmente ou aplicar a mesma janela aos dias marcados. Cada janela deve começar e terminar no mesmo dia, no fuso America/Bahia.
 
-A API `/api/admin/resources` permite listar com busca, categoria e situação, cadastrar, editar e desativar recursos. A API aceita o arquivo em Base64 no campo `image_upload`. O PostgreSQL guarda a imagem com o recurso, e a leitura do arquivo enviado exige uma sessão de master ou administrador. A tabela `resource_availability` armazena uma janela por dia. As alterações de vínculo são coordenadas com a desativação de categorias por bloqueio transacional. As regras que consultam reservas futuras ou em andamento entram em `RES-201`.
+A API `/api/admin/resources` permite listar com busca, categoria e situação, cadastrar, editar e desativar recursos. A API aceita o arquivo em Base64 no campo `image_upload`. O PostgreSQL guarda a imagem com o recurso, e a leitura do arquivo enviado exige uma sessão de master ou administrador. A tabela `resource_availability` armazena uma janela por dia. As alterações de vínculo são coordenadas com a desativação de categorias por bloqueio transacional. A edição da política e a desativação aplicam as regras de proteção de reservas descritas abaixo.
+
+### Núcleo de reservas administrativas
+
+Master e administrador podem consultar a disponibilidade e gerenciar reservas pela API. A consulta por colaborador inclui o histórico da conta desativada. Novas reservas exigem colaborador e recurso ativos. O backend aplica a mesma política de duração e horários em todas as escritas.
+
+| Operação | Endpoint |
+| --- | --- |
+| Disponibilidade | `GET /api/admin/reservations/availability` com `resource_id`, `date` e `duration_minutes` |
+| Histórico por colaborador | `GET /api/admin/reservations` com `user_id` e paginação opcional |
+| Criar reserva | `POST /api/admin/reservations` com `user_id`, `resource_id`, `start_at`, `end_at` e `purpose` |
+| Cancelar antes do início | `POST /api/admin/reservations/{id}/cancel` |
+
+A data da disponibilidade é interpretada em America/Bahia. Início e fim são instantes com fuso explícito. O início deve estar alinhado à abertura do dia e o período inteiro deve caber na janela. O período inclui o início e exclui o fim, permitindo reservas adjacentes. O PostgreSQL usa uma restrição GiST com `btree_gist` para rejeitar sobreposições com HTTP 409. A migração usa o usuário configurado para o banco. Quando a extensão precisar ser criada, esse usuário deve ter o privilégio `CREATE` no banco.
+
+O cancelamento registra autoria e instante, preserva o histórico e libera o horário. O campo `display_status` indica andamento e conclusão conforme o tempo, inclusive antes do job da Sprint 4. Mudanças de política ou horário que invalidem reservas futuras e tentativas de desativar um recurso com reservas futuras ou em andamento retornam HTTP 409.

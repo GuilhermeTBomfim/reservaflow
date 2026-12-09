@@ -45,6 +45,7 @@ def test_migrate_reverse_and_reapply(identity_db: tuple[Engine, Config]) -> None
         "categories",
         "resources",
         "resource_availability",
+        "reservations",
     }
     assert set(inspect(engine).get_table_names()) == tables
     command.downgrade(config, "base")

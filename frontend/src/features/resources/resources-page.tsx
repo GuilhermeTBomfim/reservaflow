@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Image, Plus } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
@@ -180,9 +181,14 @@ export function ResourcesPage() {
   if (responseStatus(resources.error) === 403)
     return <Navigate to="/acesso-negado" replace />;
   const statusCode = responseStatus(mutation.error);
+  const detail = isAxiosError<{ detail?: unknown }>(mutation.error)
+    ? mutation.error.response?.data?.detail
+    : undefined;
   const error = mutation.isError
     ? statusCode === 409
-      ? "Selecione uma categoria ativa."
+      ? typeof detail === "string"
+        ? detail
+        : "O estado do recurso mudou. Atualize a lista e tente novamente."
       : statusCode === 404
         ? "O recurso ou a categoria não está mais disponível. Atualize a lista."
         : "Não foi possível salvar o recurso. Verifique os campos e tente novamente."
