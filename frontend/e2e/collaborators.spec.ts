@@ -35,8 +35,24 @@ test("administrador gerencia colaboradores no padrão compartilhado", async ({
   await page.getByLabel("E-mail").fill(adminEmail);
   await page.getByLabel("Senha").fill(adminPassword);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await page.getByRole("link", { name: "Área administrativa" }).click();
-  await page.getByRole("link", { name: "Colaboradores" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Área administrativa" })
+    .click();
+  const menu = page.getByRole("navigation", { name: "Navegação principal" });
+  await expect(menu.getByRole("link", { name: "Administradores" })).toHaveCount(
+    0,
+  );
+  await expect(menu.getByRole("link", { name: "Categorias" })).toBeVisible();
+  const adminArea = page.getByRole("main");
+  await expect(
+    adminArea.getByRole("link", { name: "Categorias" }),
+  ).toBeVisible();
+  await expect(
+    adminArea.getByRole("link", { name: "Administradores" }),
+  ).toHaveCount(0);
+
+  await menu.getByRole("link", { name: "Colaboradores" }).click();
   await page.getByRole("button", { name: "Novo colaborador" }).click();
   const dialog = page.getByRole("dialog");
   const collaboratorEmail = `colaborador-${randomUUID()}@example.org`;

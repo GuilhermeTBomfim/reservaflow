@@ -51,6 +51,8 @@ test("cadastro, login, guarda de rota e logout em sessão real", async ({
     page.getByRole("heading", { name: "Minha conta" }),
   ).toBeVisible();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
+  const menu = page.getByRole("navigation", { name: "Navegação principal" });
+  await expect(menu.getByRole("link")).toHaveText(["Minha conta"]);
   const accessToken = (await login.json()).access_token as string;
   expect(await page.context().cookies()).toEqual(
     expect.arrayContaining([
@@ -172,28 +174,4 @@ test("formulário é navegável por teclado no tablet", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     768,
   );
-});
-
-test("master acessa a área administrativa com validação real da API", async ({
-  page,
-}) => {
-  const email = process.env.RESERVAFLOW_E2E_MASTER_EMAIL;
-  const password = process.env.RESERVAFLOW_E2E_MASTER_PASSWORD;
-  if (!email || !password) throw new Error("Conta master de teste ausente.");
-  await page.goto("/admin");
-  await expect(page).toHaveURL("/");
-  await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Senha").fill(password);
-  const [grant] = await Promise.all([
-    page.waitForResponse((reply) =>
-      reply.url().endsWith("/api/auth/admin-access"),
-    ),
-    page.getByRole("button", { name: "Entrar", exact: true }).click(),
-  ]);
-  expect(grant.status()).toBe(204);
-  await expect(page).toHaveURL(/\/admin$/);
-  await expect(
-    page.getByRole("heading", { name: "Área administrativa" }),
-  ).toBeVisible();
-  await expect(page.getByRole("link", { name: "Minha conta" })).toBeVisible();
 });

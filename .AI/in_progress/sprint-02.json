@@ -3,7 +3,7 @@
     "id": "ADM-201",
     "title": "Listagem e gestão de administradores pelo master",
     "description": "Listagem e gestão de administradores pelo master. Depende de AUTH-104.",
-    "status": "finished",
+    "status": "in_review",
     "priority": "high",
     "dependencies": [
       "AUTH-104"
@@ -24,7 +24,7 @@
       "Primeira listagem estabelece tabela, formulário, filtros, busca, paginação e estados reutilizáveis."
     ],
     "progress": {
-      "description": "Aprovação humana preservada. Contratos e permissões de administradores revalidados após compartilhar a gestão de contas.",
+      "description": "Feedback de navegação atendido e validado no Compose local. Aguardando nova revisão humana.",
       "completed_steps": [
         "API restrita ao master com paginação, busca, filtros, criação, edição e desativação transacional.",
         "Interface com tabela, filtros na URL, formulário e confirmação de desativação.",
@@ -32,9 +32,12 @@
         "Corrigido o foco inicial do diálogo e revalidadas a navegação por teclado, a listagem responsiva e a jornada de administração.",
         "Aprovação humana registrada conforme mensagem do desenvolvedor.",
         "Conta master provisionada no Compose local para testes manuais. A reexecução preservou a conta existente.",
-        "Revalidação do fluxo de administradores após extração do padrão comum para ADM-202."
+        "Revalidação do fluxo de administradores após extração do padrão comum para ADM-202.",
+        "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada."
       ],
-      "pending_steps": [],
+      "pending_steps": [
+        "Aguardar nova aprovação ou feedback humano."
+      ],
       "modified_files": [
         "README.md",
         "backend/app/main.py",
@@ -50,10 +53,14 @@
         "frontend/src/features/account/identity-fields.ts",
         "frontend/src/features/administrators/administrator-form.tsx",
         "frontend/src/features/administrators/administrators-page.tsx",
-        "frontend/src/index.css"
+        "frontend/src/index.css",
+        "frontend/src/components/layout/app-shell.tsx",
+        "frontend/src/components/layout/navigation.ts",
+        "frontend/e2e/navigation.spec.ts",
+        "frontend/src/features/user-management/managed-users-page.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T00:51:35.670678+00:00"
+      "last_updated_at": "2026-12-09T01:08:48.206288+00:00"
     },
     "validation": {
       "commands": [
@@ -197,17 +204,99 @@
           "result": "passed",
           "date": "2026-12-09T00:51:35.670678+00:00",
           "error_summary": ""
+        },
+        {
+          "command": "Playwright em 127.0.0.1:5173, cenário a 1440 px antes da correção",
+          "output": "O master autenticou, mas o teste falhou porque Área administrativa estava ausente da Navegação principal.",
+          "result": "failed",
+          "date": "2026-12-09T01:06:08.325558+00:00",
+          "error_summary": "A barra lateral mostrava somente Início. Os destinos de gestão estavam nos links internos da área administrativa."
+        },
+        {
+          "command": "make test-e2e (primeira execução após a correção)",
+          "output": "Os cenários novos de menu passaram. Logins adicionais consumiram o limite compartilhado do ambiente E2E e afetaram cenários de autenticação.",
+          "result": "failed",
+          "date": "2026-12-09T01:07:52.029740+00:00",
+          "error_summary": "A cobertura do menu em desktop e celular foi integrada ao cenário existente de autenticação do master e reutiliza uma sessão. O limite permaneceu configurado como antes."
+        },
+        {
+          "command": "Playwright navigation.spec.ts em 127.0.0.1:5173",
+          "output": "Validação com master existente passou. A sessão percorreu todos os links e conferiu o conteúdo a 1440 e 390 px.",
+          "result": "passed",
+          "date": "2026-12-09T01:07:52.029740+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram. 19 integrações executadas separadamente com PostgreSQL.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes passaram.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-e2e",
+          "output": "21 testes backend com PostgreSQL e 12 testes Playwright passaram, incluindo login, recuperação, restrições por papel e navegação por menu em desktop e celular.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
         }
       ]
     },
     "review": {
-      "status": "approved",
+      "status": "changes_requested",
       "feedback": [
         {
           "decisao": "Aprovação explícita do desenvolvedor nesta revisão.",
           "ressalva": "O desenvolvedor vai testar após o provisionamento da conta master. Eventuais problemas encontrados poderão reabrir a task.",
           "solicitacao": "Antecipar e executar uma seed da conta master no ambiente local para os testes.",
           "data": "2026-12-09T00:47:13.316660+00:00"
+        },
+        {
+          "pedido": "Master só vê Início na barra lateral após entrar; a área administrativa não oferece um caminho claro. Corrigir o menu e validar no navegador o conteúdo das páginas acessadas.",
+          "reproducao": "No Compose local, Chromium mostrou somente Início no menu pós-login. As três telas estavam acessíveis por links dentro da página de área administrativa.",
+          "data": "2026-12-09T01:03:55.882930+00:00"
         }
       ]
     }
@@ -237,15 +326,16 @@
       "RBAC impede escalada de privilégio e o e-mail continua único entre ativos e inativos."
     ],
     "progress": {
-      "description": "Gestão de colaboradores implementada e validada. Aguardando revisão humana.",
+      "description": "Feedback de navegação atendido e validado no Compose local. Aguardando nova revisão humana.",
       "completed_steps": [
         "Gestão de colaboradores disponível para master e admin com busca e filtros.",
         "Operações limitadas ao papel da rota, com desativação e revogação transacionais.",
         "Testes de API e navegador adicionados.",
-        "Validada a autorização de master/admin, a revogação de access e refresh e a unicidade de e-mail no PostgreSQL."
+        "Validada a autorização de master/admin, a revogação de access e refresh e a unicidade de e-mail no PostgreSQL.",
+        "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada."
       ],
       "pending_steps": [
-        "Aguardar aprovação ou feedback humano.",
+        "Aguardar nova aprovação ou feedback humano.",
         "Validar rejeição de colaborador inativo e preservação de reservas na integração com RES-201."
       ],
       "modified_files": [
@@ -259,10 +349,13 @@
         "frontend/src/App.tsx",
         "frontend/src/features/account/account-page.tsx",
         "frontend/src/features/user-management/managed-user-form.tsx",
-        "frontend/src/features/user-management/managed-users-page.tsx"
+        "frontend/src/features/user-management/managed-users-page.tsx",
+        "frontend/src/components/layout/app-shell.tsx",
+        "frontend/src/components/layout/navigation.ts",
+        "frontend/e2e/navigation.spec.ts"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T00:51:35.670678+00:00"
+      "last_updated_at": "2026-12-09T01:08:48.206288+00:00"
     },
     "validation": {
       "commands": [
@@ -329,12 +422,95 @@
           "result": "passed",
           "date": "2026-12-09T00:51:35.670678+00:00",
           "error_summary": ""
+        },
+        {
+          "command": "Playwright em 127.0.0.1:5173, cenário a 1440 px antes da correção",
+          "output": "O master autenticou, mas o teste falhou porque Área administrativa estava ausente da Navegação principal.",
+          "result": "failed",
+          "date": "2026-12-09T01:06:08.325558+00:00",
+          "error_summary": "A barra lateral mostrava somente Início. Os destinos de gestão estavam nos links internos da área administrativa."
+        },
+        {
+          "command": "make test-e2e (primeira execução após a correção)",
+          "output": "Os cenários novos de menu passaram. Logins adicionais consumiram o limite compartilhado do ambiente E2E e afetaram cenários de autenticação.",
+          "result": "failed",
+          "date": "2026-12-09T01:07:52.029740+00:00",
+          "error_summary": "A cobertura do menu em desktop e celular foi integrada ao cenário existente de autenticação do master e reutiliza uma sessão. O limite permaneceu configurado como antes."
+        },
+        {
+          "command": "Playwright navigation.spec.ts em 127.0.0.1:5173",
+          "output": "Validação com master existente passou. A sessão percorreu todos os links e conferiu o conteúdo a 1440 e 390 px.",
+          "result": "passed",
+          "date": "2026-12-09T01:07:52.029740+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram. 19 integrações executadas separadamente com PostgreSQL.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes passaram.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-e2e",
+          "output": "21 testes backend com PostgreSQL e 12 testes Playwright passaram, incluindo login, recuperação, restrições por papel e navegação por menu em desktop e celular.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
         }
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "changes_requested",
+      "feedback": [
+        {
+          "pedido": "Master só vê Início na barra lateral após entrar; a área administrativa não oferece um caminho claro. Corrigir o menu e validar no navegador o conteúdo das páginas acessadas.",
+          "reproducao": "No Compose local, Chromium mostrou somente Início no menu pós-login. As três telas estavam acessíveis por links dentro da página de área administrativa.",
+          "data": "2026-12-09T01:03:55.882930+00:00"
+        }
+      ]
     }
   },
   {
@@ -362,16 +538,17 @@
       "Normalizar o nome com trim e comparação sem distinguir maiúsculas e minúsculas, preservando acentos."
     ],
     "progress": {
-      "description": "Categorias implementadas e validadas. A instância local está atualizada. Aguardando revisão humana.",
+      "description": "Feedback de navegação atendido e validado no Compose local. Aguardando nova revisão humana.",
       "completed_steps": [
         "Nomes validados com trim, comparação sem distinção de caixa e acentos preservados.",
         "Desativação transacional consulta recursos ativos após bloquear a categoria.",
         "A tabela de recursos foi antecipada para validar a integridade dos vínculos; operações de recursos e horários seguem em ADM-204.",
         "Adicionadas validações HTTP e browser, incluindo reversão e reaplicação da migration.",
-        "Migração aplicada na instância local preservando a conta master. Acesso às três listagens confirmado."
+        "Migração aplicada na instância local preservando a conta master. Acesso às três listagens confirmado.",
+        "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada."
       ],
       "pending_steps": [
-        "Aguardar aprovação ou feedback humano.",
+        "Aguardar nova aprovação ou feedback humano.",
         "Revalidar a proteção ao integrar criação, alteração e ativação de recursos em ADM-204."
       ],
       "modified_files": [
@@ -390,10 +567,13 @@
         "frontend/src/App.tsx",
         "frontend/src/features/account/account-page.tsx",
         "frontend/src/features/categories/categories-page.tsx",
-        "frontend/src/features/categories/category-form.tsx"
+        "frontend/src/features/categories/category-form.tsx",
+        "frontend/src/components/layout/app-shell.tsx",
+        "frontend/src/components/layout/navigation.ts",
+        "frontend/e2e/navigation.spec.ts"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T00:56:07.561943+00:00"
+      "last_updated_at": "2026-12-09T01:08:48.206288+00:00"
     },
     "validation": {
       "commands": [
@@ -481,12 +661,95 @@
           "result": "passed",
           "date": "2026-12-09T00:56:07.561943+00:00",
           "error_summary": ""
+        },
+        {
+          "command": "Playwright em 127.0.0.1:5173, cenário a 1440 px antes da correção",
+          "output": "O master autenticou, mas o teste falhou porque Área administrativa estava ausente da Navegação principal.",
+          "result": "failed",
+          "date": "2026-12-09T01:06:08.325558+00:00",
+          "error_summary": "A barra lateral mostrava somente Início. Os destinos de gestão estavam nos links internos da área administrativa."
+        },
+        {
+          "command": "make test-e2e (primeira execução após a correção)",
+          "output": "Os cenários novos de menu passaram. Logins adicionais consumiram o limite compartilhado do ambiente E2E e afetaram cenários de autenticação.",
+          "result": "failed",
+          "date": "2026-12-09T01:07:52.029740+00:00",
+          "error_summary": "A cobertura do menu em desktop e celular foi integrada ao cenário existente de autenticação do master e reutiliza uma sessão. O limite permaneceu configurado como antes."
+        },
+        {
+          "command": "Playwright navigation.spec.ts em 127.0.0.1:5173",
+          "output": "Validação com master existente passou. A sessão percorreu todos os links e conferiu o conteúdo a 1440 e 390 px.",
+          "result": "passed",
+          "date": "2026-12-09T01:07:52.029740+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram. 19 integrações executadas separadamente com PostgreSQL.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes passaram.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-e2e",
+          "output": "21 testes backend com PostgreSQL e 12 testes Playwright passaram, incluindo login, recuperação, restrições por papel e navegação por menu em desktop e celular.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
         }
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "changes_requested",
+      "feedback": [
+        {
+          "pedido": "Master só vê Início na barra lateral após entrar; a área administrativa não oferece um caminho claro. Corrigir o menu e validar no navegador o conteúdo das páginas acessadas.",
+          "reproducao": "No Compose local, Chromium mostrou somente Início no menu pós-login. As três telas estavam acessíveis por links dentro da página de área administrativa.",
+          "data": "2026-12-09T01:03:55.882930+00:00"
+        }
+      ]
     }
   },
   {
@@ -637,7 +900,7 @@
     "id": "USR-201",
     "title": "Perfil compartilhado entre master, admin e colaborador",
     "description": "Perfil compartilhado entre master, admin e colaborador. Depende de AUTH-104.",
-    "status": "finished",
+    "status": "in_review",
     "priority": "high",
     "dependencies": [
       "AUTH-104"
@@ -657,16 +920,19 @@
       "Formulário e operações reaproveitados na Sprint 3."
     ],
     "progress": {
-      "description": "Aprovada pelo desenvolvedor. Testes manuais pelo desenvolvedor após a seed local, com reabertura em caso de feedback.",
+      "description": "Feedback de navegação atendido e validado no Compose local. Aguardando nova revisão humana.",
       "completed_steps": [
         "Criação de PUT /api/users/me vinculado à sessão, com confirmação da senha atual para mudanças de credenciais.",
         "Integração do formulário em Minha conta e atualização do usuário em memória.",
         "Adição de testes para os três papéis, persistência, senha atual e jornada de navegador.",
         "Validado o perfil dos três papéis e a invalidação de links de recuperação anteriores quando e-mail ou senha são alterados.",
         "Aprovação humana registrada conforme mensagem do desenvolvedor.",
-        "Conta master provisionada no Compose local para testes manuais. A reexecução preservou a conta existente."
+        "Conta master provisionada no Compose local para testes manuais. A reexecução preservou a conta existente.",
+        "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada."
       ],
-      "pending_steps": [],
+      "pending_steps": [
+        "Aguardar nova aprovação ou feedback humano."
+      ],
       "modified_files": [
         "README.md",
         "backend/app/main.py",
@@ -676,10 +942,14 @@
         "backend/tests/test_auth.py",
         "frontend/e2e/profile.spec.ts",
         "frontend/src/features/account/account-page.tsx",
-        "frontend/src/features/account/profile-form.tsx"
+        "frontend/src/features/account/profile-form.tsx",
+        "frontend/src/components/layout/app-shell.tsx",
+        "frontend/src/components/layout/navigation.ts",
+        "frontend/e2e/navigation.spec.ts",
+        "frontend/e2e/auth.spec.ts"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T00:48:15.552414+00:00"
+      "last_updated_at": "2026-12-09T01:08:48.206288+00:00"
     },
     "validation": {
       "commands": [
@@ -746,17 +1016,99 @@
           "result": "passed",
           "date": "2026-12-09T00:37:15.992708+00:00",
           "error_summary": ""
+        },
+        {
+          "command": "Playwright em 127.0.0.1:5173, cenário a 1440 px antes da correção",
+          "output": "O master autenticou, mas o teste falhou porque Área administrativa estava ausente da Navegação principal.",
+          "result": "failed",
+          "date": "2026-12-09T01:06:08.325558+00:00",
+          "error_summary": "A barra lateral mostrava somente Início. Os destinos de gestão estavam nos links internos da área administrativa."
+        },
+        {
+          "command": "make test-e2e (primeira execução após a correção)",
+          "output": "Os cenários novos de menu passaram. Logins adicionais consumiram o limite compartilhado do ambiente E2E e afetaram cenários de autenticação.",
+          "result": "failed",
+          "date": "2026-12-09T01:07:52.029740+00:00",
+          "error_summary": "A cobertura do menu em desktop e celular foi integrada ao cenário existente de autenticação do master e reutiliza uma sessão. O limite permaneceu configurado como antes."
+        },
+        {
+          "command": "Playwright navigation.spec.ts em 127.0.0.1:5173",
+          "output": "Validação com master existente passou. A sessão percorreu todos os links e conferiu o conteúdo a 1440 e 390 px.",
+          "result": "passed",
+          "date": "2026-12-09T01:07:52.029740+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram. 19 integrações executadas separadamente com PostgreSQL.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes passaram.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-e2e",
+          "output": "21 testes backend com PostgreSQL e 12 testes Playwright passaram, incluindo login, recuperação, restrições por papel e navegação por menu em desktop e celular.",
+          "result": "passed",
+          "date": "2026-12-09T01:08:48.206288+00:00",
+          "error_summary": ""
         }
       ]
     },
     "review": {
-      "status": "approved",
+      "status": "changes_requested",
       "feedback": [
         {
           "decisao": "Aprovação explícita do desenvolvedor nesta revisão.",
           "ressalva": "O desenvolvedor vai testar após o provisionamento da conta master. Eventuais problemas encontrados poderão reabrir a task.",
           "solicitacao": "Antecipar e executar uma seed da conta master no ambiente local para os testes.",
           "data": "2026-12-09T00:47:13.316660+00:00"
+        },
+        {
+          "pedido": "Master só vê Início na barra lateral após entrar; a área administrativa não oferece um caminho claro. Corrigir o menu e validar no navegador o conteúdo das páginas acessadas.",
+          "reproducao": "No Compose local, Chromium mostrou somente Início no menu pós-login. As três telas estavam acessíveis por links dentro da página de área administrativa.",
+          "data": "2026-12-09T01:03:55.882930+00:00"
         }
       ]
     }

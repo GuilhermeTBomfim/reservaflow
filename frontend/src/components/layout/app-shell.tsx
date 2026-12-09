@@ -1,7 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   CalendarDays,
-  House,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -10,6 +9,11 @@ import {
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, NavLink } from "react-router";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import {
+  applicationNavigation,
+  type NavigationItem,
+} from "@/components/layout/navigation";
+import { useSession } from "@/features/auth/session";
 import { cn } from "@/lib/utils";
 
 const iconButton =
@@ -31,33 +35,41 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
 }
 
 function Navigation({
-  item,
+  items,
   collapsed = false,
   onNavigate,
 }: {
-  item: { to: string; label: string };
+  items: NavigationItem[];
   collapsed?: boolean;
   onNavigate?: () => void;
 }) {
   return (
     <nav aria-label="Navegação principal" className="px-3 py-5">
-      <NavLink
-        to={item.to}
-        end
-        onClick={onNavigate}
-        aria-label={item.label}
-        title={collapsed ? item.label : undefined}
-        className={({ isActive }) =>
-          cn(
-            "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium",
-            isActive ? "bg-accent text-accent-foreground" : "hover:bg-accent",
-            collapsed && "justify-center px-0",
-          )
-        }
-      >
-        <House aria-hidden="true" className="size-[18px] shrink-0" />
-        {!collapsed && <span>{item.label}</span>}
-      </NavLink>
+      <ul className="grid gap-1">
+        {items.map(({ to, label, icon: Icon }) => (
+          <li key={to}>
+            <NavLink
+              to={to}
+              end
+              onClick={onNavigate}
+              aria-label={label}
+              title={collapsed ? label : undefined}
+              className={({ isActive }) =>
+                cn(
+                  "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium",
+                  isActive
+                    ? "bg-accent text-accent-foreground"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                  collapsed && "justify-center px-0",
+                )
+              }
+            >
+              <Icon aria-hidden="true" className="size-[18px] shrink-0" />
+              {!collapsed && <span>{label}</span>}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }
@@ -65,12 +77,14 @@ function Navigation({
 export function AppShell({
   currentPage,
   children,
-  navigation = { to: "/app", label: "Início" },
+  navigation,
 }: {
   currentPage: string;
   children: ReactNode;
-  navigation?: { to: string; label: string };
+  navigation?: NavigationItem[];
 }) {
+  const role = useSession((state) => state.user?.role);
+  const items = navigation ?? applicationNavigation(role);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -110,7 +124,7 @@ export function AppShell({
         >
           <Brand collapsed={collapsed} />
         </div>
-        <Navigation item={navigation} collapsed={collapsed} />
+        <Navigation items={items} collapsed={collapsed} />
       </aside>
 
       <div className="min-w-0 flex-1">
@@ -158,7 +172,7 @@ export function AppShell({
                   </span>
                 </div>
                 <Navigation
-                  item={navigation}
+                  items={items}
                   onNavigate={() => setMobileOpen(false)}
                 />
               </Dialog.Content>

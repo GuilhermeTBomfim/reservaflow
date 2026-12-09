@@ -1,0 +1,54 @@
+import {
+  CircleUserRound,
+  LayoutGrid,
+  ShieldCheck,
+  Tags,
+  UsersRound,
+  type LucideIcon,
+} from "lucide-react";
+import type { Role } from "@/features/auth/session";
+
+export type NavigationItem = {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+};
+
+export const accountNavigation: NavigationItem = {
+  to: "/app",
+  label: "Minha conta",
+  icon: CircleUserRound,
+};
+
+const adminHome: NavigationItem = {
+  to: "/admin",
+  label: "Área administrativa",
+  icon: LayoutGrid,
+};
+
+const administratorNavigation: NavigationItem = {
+  to: "/admin/administradores",
+  label: "Administradores",
+  icon: ShieldCheck,
+};
+
+const managementNavigation: NavigationItem[] = [
+  { to: "/admin/colaboradores", label: "Colaboradores", icon: UsersRound },
+  { to: "/admin/categorias", label: "Categorias", icon: Tags },
+];
+
+export function managementLinks(role: Role | undefined): NavigationItem[] {
+  if (role === "master")
+    return [administratorNavigation, ...managementNavigation];
+  if (role === "admin") return managementNavigation;
+  return [];
+}
+
+export function applicationNavigation(
+  role: Role | undefined,
+): NavigationItem[] {
+  const management = managementLinks(role);
+  return management.length
+    ? [accountNavigation, adminHome, ...management]
+    : [accountNavigation];
+}

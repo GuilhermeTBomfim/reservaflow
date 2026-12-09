@@ -86,6 +86,8 @@ Versione apenas [os registros sanitizados e o relatório](.AI/metrics/REPORT.md)
 
 ## Funcionalidades
 
+O menu principal oferece acesso a **Minha conta**. Master e administrador também encontram **Área administrativa**, **Colaboradores** e **Categorias**. O link **Administradores** é exclusivo do master. Os mesmos destinos estão disponíveis pelo menu lateral no desktop e pelo botão **Abrir menu** no celular.
+
 ### Gestão de administradores
 
 Na área administrativa, o master encontra **Administradores** para buscar, filtrar por situação, cadastrar com senha inicial e editar nome, sobrenome e e-mail. A desativação preserva o cadastro e revoga as sessões. O e-mail permanece único inclusive quando a conta está inativa.

@@ -1,3 +1,4 @@
+import { Activity } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { AppShell } from "@/components/layout/app-shell";
@@ -44,7 +45,9 @@ export function App() {
           element={
             <AppShell
               currentPage="Diagnóstico"
-              navigation={{ to: "/status", label: "Diagnóstico" }}
+              navigation={[
+                { to: "/status", label: "Diagnóstico", icon: Activity },
+              ]}
             >
               <HomePage />
             </AppShell>

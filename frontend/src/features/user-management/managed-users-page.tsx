@@ -166,10 +166,7 @@ export function ManagedUsersPage({
   const result = users.data;
 
   return (
-    <AppShell
-      currentPage={title}
-      navigation={{ to: "/admin", label: "Área administrativa" }}
-    >
+    <AppShell currentPage={title}>
       <div className="grid gap-5">
         <Link to="/admin" className="text-primary w-fit text-sm underline">
           Voltar para a área administrativa

@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, LogOut } from "lucide-react";
+import { ArrowUpRight, ChevronRight, LogOut } from "lucide-react";
 import { Link, Navigate } from "react-router";
 import { AppShell } from "@/components/layout/app-shell";
+import { managementLinks } from "@/components/layout/navigation";
 import { Card } from "@/components/ui/card";
 import {
   api,
@@ -72,11 +73,11 @@ export function AdminPage() {
     return <Navigate to="/acesso-negado" replace />;
   return (
     <AppShell currentPage="Área administrativa">
-      <div className="grid max-w-lg gap-5">
+      <div className="grid gap-5">
         <h1 className="text-3xl font-semibold tracking-tight">
           Área administrativa
         </h1>
-        {access.isFetching && <p role="status">Verificando acesso…</p>}
+        {access.isPending && <p role="status">Verificando acesso…</p>}
         {access.isError && (
           <div role="alert" className="grid gap-2">
             <p>Não foi possível verificar a permissão.</p>
@@ -89,32 +90,31 @@ export function AdminPage() {
             </button>
           </div>
         )}
-        {access.isSuccess && !access.isFetching && (
-          <div className="grid gap-3">
-            {user?.role === "master" && (
-              <Link
-                to="/admin/administradores"
-                className="text-primary w-fit underline"
-              >
-                Administradores
-              </Link>
-            )}
-            <Link
-              to="/admin/colaboradores"
-              className="text-primary w-fit underline"
-            >
-              Colaboradores
-            </Link>
-            <Link
-              to="/admin/categorias"
-              className="text-primary w-fit underline"
-            >
-              Categorias
-            </Link>
+        {access.isSuccess && (
+          <>
+            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {managementLinks(user?.role).map(({ to, label, icon: Icon }) => (
+                <li key={to}>
+                  <Link
+                    to={to}
+                    className="border-border bg-card hover:border-primary flex min-h-20 items-center gap-3 rounded-xl border p-4 font-medium shadow-sm"
+                  >
+                    <span className="bg-accent text-primary grid size-10 shrink-0 place-items-center rounded-lg">
+                      <Icon aria-hidden="true" className="size-5" />
+                    </span>
+                    <span className="min-w-0 flex-1">{label}</span>
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="text-muted-foreground size-4 shrink-0"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <Link to="/app" className="text-primary w-fit underline">
               Minha conta
             </Link>
-          </div>
+          </>
         )}
       </div>
     </AppShell>

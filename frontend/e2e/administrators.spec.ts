@@ -14,8 +14,14 @@ test("master cadastra, edita, filtra e desativa administradores", async ({
   await page.getByLabel("E-mail").fill(masterEmail);
   await page.getByLabel("Senha").fill(masterPassword);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await page.getByRole("link", { name: "Área administrativa" }).click();
-  await page.getByRole("link", { name: "Administradores" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Área administrativa" })
+    .click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: "Administradores" })
+    .click();
 
   const create = page.getByRole("button", { name: "Novo administrador" });
   await create.click();

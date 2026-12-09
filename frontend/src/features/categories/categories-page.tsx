@@ -137,10 +137,7 @@ export function CategoriesPage() {
   const result = categories.data;
 
   return (
-    <AppShell
-      currentPage="Categorias"
-      navigation={{ to: "/admin", label: "Área administrativa" }}
-    >
+    <AppShell currentPage="Categorias">
       <div className="grid gap-5">
         <Link to="/admin" className="text-primary w-fit text-sm underline">
           Voltar para a área administrativa
