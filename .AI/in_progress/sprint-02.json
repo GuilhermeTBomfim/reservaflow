@@ -770,7 +770,7 @@
     "id": "ADM-204",
     "title": "Recursos, política e horários semanais",
     "description": "Recursos, política e horários semanais. Depende de ADM-203.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "high",
     "dependencies": [
       "ADM-203"
@@ -792,7 +792,7 @@
       "Os guardas que consultam reservas são entregues em RES-201 e são obrigatórios para o fechamento da Sprint 2."
     ],
     "progress": {
-      "description": "Upload com prévia imediata validado. Aguardando nova aprovação humana de ADM-204.",
+      "description": "Revisão aprovada pelo desenvolvedor.",
       "completed_steps": [
         "Persistência de uma janela por dia com chaves estrangeiras e constraints.",
         "API protegida por papel com validação de imagem, capacidade, duração e horários.",
@@ -803,11 +803,11 @@
         "Jornada de recursos, layout responsivo e acesso pelo master no Compose local verificados.",
         "Campo de arquivo com prévia local imediata e imagem persistida exibida na edição.",
         "Imagem validada pelo conteúdo e vinculada ao recurso no PostgreSQL. Edições sem arquivo preservam a imagem.",
-        "Feedback de upload atendido. Prévia local, persistência e preservação ao editar validadas; Compose local atualizado."
+        "Feedback de upload atendido. Prévia local, persistência e preservação ao editar validadas; Compose local atualizado.",
+        "Registrada a aprovação humana da revisão com upload e prévia."
       ],
       "pending_steps": [
-        "Aguardar nova aprovação ou feedback humano.",
-        "Implementar em RES-201 os guardas que consultam reservas futuras ou em andamento, conforme planejamento."
+        "Implementar em RES-201 os guardas que consultam reservas futuras ou em andamento."
       ],
       "modified_files": [
         "backend/app/main.py",
@@ -836,7 +836,7 @@
         "frontend/src/features/resources/resource-image.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T05:22:37.344910+00:00"
+      "last_updated_at": "2026-12-09T05:29:13.079067+00:00"
     },
     "validation": {
       "commands": [
@@ -1005,11 +1005,16 @@
       ]
     },
     "review": {
-      "status": "changes_requested",
+      "status": "approved",
       "feedback": [
         {
           "pedido": "Trocar o campo de URL ou caminho da imagem no cadastro de recursos por um upload e mostrar a imagem assim que for selecionada.",
           "data": "2026-12-09T01:34:07.580092+00:00"
+        },
+        {
+          "decisao": "Aprovada a revisão atual de ADM-204 após a correção de upload e prévia.",
+          "referencia": "Confirmação explícita do desenvolvedor referente ao commit 5e43411.",
+          "data": "2026-12-09T05:29:13.079067+00:00"
         }
       ]
     }
@@ -1018,7 +1023,7 @@
     "id": "RES-201",
     "title": "Núcleo compartilhado, migrations, disponibilidade e escrita administrativa",
     "description": "Núcleo compartilhado, migrations, disponibilidade e escrita administrativa. Depende de ADM-202 e ADM-204.",
-    "status": "pending",
+    "status": "in_progress",
     "priority": "critical",
     "dependencies": [
       "ADM-202",
@@ -1044,12 +1049,16 @@
       "Verificar permissões para criar btree_gist com o usuário de migration e testar a integridade em PostgreSQL real."
     ],
     "progress": {
-      "description": "",
+      "description": "ADM-202 e ADM-204 aprovadas. Iniciar o núcleo de reservas, a API administrativa e as proteções transacionais.",
       "completed_steps": [],
-      "pending_steps": [],
+      "pending_steps": [
+        "Criar migration GiST e política compartilhada.",
+        "Integrar as escritas, a disponibilidade e os guardas de recursos.",
+        "Validar com PostgreSQL real e executar a regressão."
+      ],
       "modified_files": [],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-09T05:29:13.079067+00:00"
     },
     "validation": {
       "commands": [
