@@ -3,7 +3,7 @@
     "id": "UI-601",
     "title": "Redesign do ReservaFlow",
     "description": "Implementar o escopo visual e funcional solicitado com prototipo.html e telas/ sobre as rotas e contratos atuais.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "high",
     "dependencies": [],
     "skills": [
@@ -24,7 +24,7 @@
       "Executar validação acumulada e registrar verificação visual e limitações."
     ],
     "progress": {
-      "description": "Atualização do frontend local concluída. A instância da porta 5173 serve os arquivos da versão validada, e a sprint aguarda revisão humana.",
+      "description": "Sprint 6 concluída com aprovação humana e validação de fechamento. Branch pronta para integração por fast-forward à main local.",
       "completed_steps": [
         "Conferidas instruções, especificação, planejamento anterior, base Git e referências disponíveis.",
         "Atualizados tokens, campos, modais, navegação por perfil, autenticação e perfil.",
@@ -37,13 +37,13 @@
         "Atendido o feedback de revisão sobre afastar o rodapé dos modais. Adicionados 12 px de margem superior e retirado o recuo inferior que deslocava o rodapé. Capturas verificadas.",
         "Atendida a especificação do feedback para os cadastros e edições. O rodapé fica abaixo do corpo rolável, com 24 px após os campos e textos de ajuda em Novo administrador e Editar administrador.",
         "Atendido o feedback sobre as demais telas. Seção de ações separada na criação e edição de recursos, no perfil, na criação da conta, na redefinição de senha e na reserva e no reagendamento do colaborador. Ações fixas abaixo do corpo rolável na nova reserva administrativa.",
-        "Atendido o feedback sobre a persistência do problema na instância local. O frontend executava uma imagem antiga. Recriado apenas esse contêiner com o build validado e verificado o cadastro público em Chromium."
+        "Atendido o feedback sobre a persistência do problema na instância local. O frontend executava uma imagem antiga. Recriado apenas esse contêiner com o build validado e verificado o cadastro público em Chromium.",
+        "Registrada a aprovação humana do redesign e a autorização para integrar a Sprint 6 à main.",
+        "Executada e aprovada a suíte completa de fechamento sobre a versão aprovada do redesign."
       ],
-      "pending_steps": [
-        "Aguardar nova revisão humana da task e da Sprint 6."
-      ],
+      "pending_steps": [],
       "modified_files": [
-        ".AI/analyse/sprint-06.json",
+        ".AI/finished/sprint-06.json",
         ".AI/metrics/REPORT.md",
         ".AI/metrics/token-usage.jsonl",
         ".AI/planning/SPRINT-06.md",
@@ -98,7 +98,7 @@
         "scripts/validate_sprints.py"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T17:02:48.762891-03:00"
+      "last_updated_at": "2026-12-09T17:07:22.528439-03:00"
     },
     "validation": {
       "commands": [
@@ -203,11 +203,18 @@
           "result": "passed",
           "date": "2026-12-09T17:02:48.762891-03:00",
           "error_summary": null
+        },
+        {
+          "command": "make validate",
+          "output": "Validação de fechamento aprovada. 6 sprints e 21 tasks válidas, lint, tipagem, formatação, 10 testes locais, 7 Vitest, 47 testes integrados, 13 jornadas Chromium, retomada do scheduler e builds Vite e Docker.",
+          "result": "passed",
+          "date": "2026-12-09T17:07:22.528439-03:00",
+          "error_summary": null
         }
       ]
     },
     "review": {
-      "status": "changes_requested",
+      "status": "approved",
       "feedback": [
         {
           "pedido": "Só falta apenas um ajuste, que é afastar o footer do body do modal."
@@ -220,6 +227,10 @@
         },
         {
           "pedido": "O rodapé ainda continua colado com os campos de cadastro e edição. Isso ocorre em todos os formulários."
+        },
+        {
+          "decisao": "Redesign aprovado pelo desenvolvedor, com autorização para mesclar a Sprint 6 na main.",
+          "data": "2026-12-09T17:04:48.784711-03:00"
         }
       ]
     }

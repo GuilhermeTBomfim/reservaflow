@@ -6,20 +6,20 @@ e permanecem nos totais informados pelo Codex. Um modelo ou contador ausente apa
 
 | Agrupamento | Entrada | Entrada em cache | Saída | Raciocínio | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Total geral | 229235413* | 226783488* | 585696* | 168207* | 229821109* |
+| Total geral | 233368664* | 230902656* | 592400* | 171594* | 233961064* |
 | Etapa correction | 66845271* | 66017792* | 105074* | 36616* | 66950345* |
 | Etapa implementation | 132075974* | 130988032* | 390212* | 108550* | 132466186* |
 | Etapa planning | 512642 | 479616 | 13314 | 1415 | 525956 |
 | Etapa preparation | 11571649 | 11472128 | 51901 | 14930 | 11623550 |
-| Etapa review | 18229877* | 17825920* | 25195* | 6696* | 18255072* |
-| Modelo gpt-6.2-sol | 229235413* | 226783488* | 585696* | 168207* | 229821109* |
+| Etapa review | 22363128* | 21945088* | 31899* | 10083* | 22395027* |
+| Modelo gpt-6.2-sol | 233368664* | 230902656* | 592400* | 171594* | 233961064* |
 | Sprint 00 | 12084291 | 11951744 | 65215 | 16345 | 12149506 |
 | Sprint 01 | 45390865* | 44851072* | 106424* | 31190* | 45497289* |
 | Sprint 02 | 72645725* | 71906304* | 192029* | 60511* | 72837754* |
 | Sprint 03 | 40830363* | 40531328* | 88485* | 20661* | 40918848* |
 | Sprint 04 | 7099196 | 6999424 | 22481 | 6158 | 7121677 |
 | Sprint 05 | 13417244* | 13338112* | 32235* | 12871* | 13449479* |
-| Sprint 06 | 37767729* | 37205504* | 78827* | 20471* | 37846556* |
+| Sprint 06 | 41900980* | 41324672* | 85531* | 23858* | 41986511* |
 
 ## Execuções
 
@@ -63,3 +63,4 @@ e permanecem nos totais informados pelo Codex. Um modelo ou contador ausente apa
 - `01a25c59-67ce-7c10-b74b-b969bf982c3a` · correction · gpt-6.2-sol · in_progress · início 2026-12-09T19:48:12.886000+00:00 · duração n/d ms. Medição parcial, disponível antes do encerramento do turno. Metadados indisponíveis: ended_at, duration_ms.
 - `01a25c5f-610a-7d52-b4d9-15c26d9cc497` · correction · gpt-6.2-sol · in_progress · início 2026-12-09T19:54:44.369000+00:00 · duração n/d ms. Medição parcial, disponível antes do encerramento do turno. Metadados indisponíveis: ended_at, duration_ms.
 - `01a25c64-e0e3-76d1-a110-3a24c0795d71` · correction · gpt-6.2-sol · in_progress · início 2026-12-09T20:00:44.780000+00:00 · duração n/d ms. Medição parcial, disponível antes do encerramento do turno. Metadados indisponíveis: ended_at, duration_ms.
+- `01a25c67-eae5-7872-a8f7-678d3275fe1a` · review · gpt-6.2-sol · in_progress · início 2026-12-09T20:04:03.949000+00:00 · duração n/d ms. Medição parcial, disponível antes do encerramento do turno. Metadados indisponíveis: ended_at, duration_ms.
