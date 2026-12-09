@@ -49,6 +49,8 @@ Informe uma senha local de pelo menos oito caracteres quando o terminal aguardar
 
 A carga inicial cria cinco categorias, vinte recursos e setenta reservas, com datas relativas à primeira execução em America/Bahia. Reexecutar `make seed` preserva os registros, inclusive após a virada do dia. O comando recusa bancos fora do destino demo e conflitos com dados de outro conjunto. A carga é explícita e separada de `make dev` e `make migrate`.
 
+Para conferir a carga, execute `make seed` duas vezes antes de remover a senha do ambiente. A segunda execução deve informar que a carga foi preservada. Entre como master, administrador e colaborador. Confira a área administrativa com os dois primeiros perfis e os 20 recursos do catálogo com o colaborador. Para conferir a recuperação, siga o [fluxo no Mailpit](#recuperação-de-senha).
+
 ### API de autenticação
 
 A interface e a API são publicadas no mesmo domínio. O proxy deve preservar `/api` no encaminhamento para o backend. Em desenvolvimento, o Vite já encaminha esse caminho ao FastAPI.
@@ -118,6 +120,8 @@ uv run --project backend --locked python scripts/token_metrics.py collect \
 Versione apenas [os registros sanitizados e o relatório](.AI/metrics/REPORT.md). Os logs originais do Codex permanecem na máquina que executou o agente.
 
 ## Funcionalidades
+
+O [guia de arquitetura e módulos](docs/architecture.md) mapeia as fronteiras da API e as regras compartilhadas entre os fluxos abaixo.
 
 O menu principal oferece acesso a **Minha conta**. Master e administrador também encontram **Área administrativa**, **Colaboradores**, **Categorias**, **Recursos** e **Reservas**. O link **Administradores** é exclusivo do master. Os mesmos destinos estão disponíveis pelo menu lateral no desktop e pelo botão **Abrir menu** no celular.
 

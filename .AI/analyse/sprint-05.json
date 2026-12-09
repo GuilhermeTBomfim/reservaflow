@@ -3,7 +3,7 @@
     "id": "SEED-501",
     "title": "Seed determinístico, idempotente e local, executado por `make seed`",
     "description": "Seed determinístico, idempotente e local, executado por `make seed`. Depende de JOB-401.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "high",
     "dependencies": [
       "JOB-401"
@@ -25,7 +25,7 @@
       "Usar uma âncora da primeira carga no conjunto demo. Abortar se os identificadores colidirem com registros externos ao conjunto."
     ],
     "progress": {
-      "description": "SEED-501 implementada e validada. A Sprint 5 está em andamento e DEL-501 depende da aprovação de SEED-501.",
+      "description": "SEED-501 aprovada no checkpoint da Sprint 5 e concluída, liberando DEL-501.",
       "completed_steps": [
         "Conferidos planejamento, critérios e fluxo de provisionamento existente.",
         "Implementado make seed com destino demo explícito, senha recebida do ambiente e transação compartilhada com o provisionamento do master.",
@@ -33,11 +33,10 @@
         "Confirmadas duas execuções simultâneas, reexecução na virada do dia sem alterações, convergência com bootstrap nas duas ordens e recusa de conflitos sem escritas.",
         "Verificados o rollback após gravação parcial simulada, a política de todas as reservas e os totais em banco descartável.",
         "Executados make migrate e make seed duas vezes em Compose exclusivo. Confirmados 1 master, 1 admin, 10 colaboradores, 5 categorias, 20 recursos, 40 reservas concluídas, 20 futuras e 10 canceladas. A reexecução preservou os registros.",
-        "Verificados login dos três perfis e catálogo com 20 recursos usando a API real."
+        "Verificados login dos três perfis e catálogo com 20 recursos usando a API real.",
+        "Registrada a aprovação humana apresentada após a revisão de SEED-501."
       ],
-      "pending_steps": [
-        "Aguardar aprovação humana de SEED-501 para iniciar DEL-501."
-      ],
+      "pending_steps": [],
       "modified_files": [
         ".AI/in_progress/sprint-05.json",
         "Makefile",
@@ -49,7 +48,7 @@
         ".AI/metrics/token-usage.jsonl"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T14:47:13-03:00"
+      "last_updated_at": "2026-12-09T15:14:45-03:00"
     },
     "validation": {
       "commands": [
@@ -98,15 +97,20 @@
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "approved",
+      "feedback": [
+        {
+          "decisao": "Aprovado a sprint 5, pode finalizar respeitando o planejamento aprovado, as depêndencias, as prioridades, os critêrios de aceitação e o fluxo de revisão e aprovação humana, baseado nos documentos AGENTS.md e PROMPT.md",
+          "data": "2026-12-09T15:14:45-03:00"
+        }
+      ]
     }
   },
   {
     "id": "DEL-501",
     "title": "Validação, documentação, métricas e entrega Git",
     "description": "Validação, documentação, métricas e entrega Git. Depende de SEED-501.",
-    "status": "pending",
+    "status": "in_review",
     "priority": "high",
     "dependencies": [
       "SEED-501"
@@ -122,19 +126,65 @@
       "Consolidar métricas reais e registrar a entrega em Git após a revisão, com atualização do relatório depois que a última execução do agente encerrar."
     ],
     "progress": {
-      "description": "",
-      "completed_steps": [],
-      "pending_steps": [],
-      "modified_files": [],
+      "description": "DEL-501 validada em checkout limpo e enviada à revisão humana. A Sprint 5 está em análise final.",
+      "completed_steps": [
+        "Conferida a base aprovada da Sprint 4 e os critérios de entrega da Sprint 5.",
+        "Documentados módulos, endpoints e regras de consistência. Conferidas 13 entradas no OpenAPI e validados os links locais.",
+        "Reimportadas as métricas definitivas da execução de SEED-501.",
+        "Instaladas dependências pelos locks e Chromium em checkout descartável, sem reaproveitar o ambiente local.",
+        "Executada make validate com Python 3.12.3, Node 22.22.0, Compose isolado e PostgreSQL em tmpfs.",
+        "Verificados banco vazio após make migrate, carga inicial e reexecução com os mesmos registros, login dos três perfis e catálogo com 20 recursos em projeto demo descartável.",
+        "Gerado relatório sanitizado com execuções encerradas consolidadas e medição parcial do turno corrente."
+      ],
+      "pending_steps": [
+        "Receber a revisão humana da DEL-501 após a apresentação das evidências.",
+        "Consolidar a medição definitiva do turno após seu encerramento e registrar o fechamento autorizado em Git."
+      ],
+      "modified_files": [
+        ".AI/analyse/sprint-05.json",
+        ".AI/metrics/REPORT.md",
+        ".AI/metrics/token-usage.jsonl",
+        "README.md",
+        "docs/architecture.md"
+      ],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-09T15:19:50-03:00"
     },
     "validation": {
       "commands": [
         "make validate"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make setup",
+          "output": "Ambiente limpo preparado a partir dos locks com Python 3.12.3 e Node 22.22.0. Chromium instalado no diretório descartável.",
+          "result": "passed",
+          "date": "2026-12-09T15:19:50-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make validate",
+          "output": "5 sprints e 20 tasks válidas. Lint, tipagem, formatação, 10 testes locais de backend, 7 Vitest, 47 testes de backend em Compose, 13 jornadas Chromium, teste de reinício do scheduler e builds Vite e Docker passaram.",
+          "result": "passed",
+          "date": "2026-12-09T15:19:50-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make migrate e duas execuções de make seed",
+          "output": "Banco demo novo e vazio antes da carga. Contagens verificadas no PostgreSQL: 1 master, 1 admin, 10 colaboradores, 5 categorias, 20 recursos, 40 reservas concluídas, 20 futuras e 10 canceladas. Identidade e conteúdo dos registros preservados na reexecução. Login real nos três perfis e catálogo com 20 recursos.",
+          "result": "passed",
+          "date": "2026-12-09T15:19:50-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "Conferência do guia contra o OpenAPI",
+          "output": "13 entradas documentadas correspondem às rotas ou aos prefixos da API. Links locais do README e do guia conferidos.",
+          "result": "passed",
+          "date": "2026-12-09T15:19:50-03:00",
+          "error_summary": null
+        }
+      ]
     },
     "review": {
       "status": "pending",
