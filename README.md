@@ -151,3 +151,7 @@ Em **Ver horários**, escolha o dia, a duração e um intervalo disponível, inf
 O menu **Minhas reservas** mostra o histórico da conta. Abra uma reserva para consultar o período, a finalidade e a situação. Nas reservas futuras, **Reagendar** permite escolher um novo intervalo para o mesmo recurso e **Cancelar reserva** libera o horário após confirmação. Se o intervalo for ocupado durante o reagendamento, o horário anterior é preservado e a disponibilidade é atualizada.
 
 A API usa `GET` e `POST /api/reservations` para listar e criar, `GET` e `PUT /api/reservations/{id}` para consultar e reagendar, `GET /api/reservations/{id}/availability` para consultar alternativas e `POST /api/reservations/{id}/cancel` para cancelar. O usuário vem da sessão. Uma reserva de outra conta retorna HTTP 404.
+
+## Painel do colaborador
+
+No menu **Meu painel**, o colaborador consulta as contagens das próprias reservas futuras, concluídas e canceladas, além da próxima reserva e de até cinco reservas recentes. Um período encerrado já conta como concluído antes da execução do job da Sprint 4. A ação **Reservar** abre o catálogo, e **Minha conta** dá acesso ao mesmo formulário de perfil usado pelos demais perfis. O endpoint autenticado do painel é `GET /api/dashboard`.

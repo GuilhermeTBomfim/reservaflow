@@ -68,9 +68,20 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   await page.getByLabel("E-mail").fill(collaboratorEmail);
   await page.getByLabel("Senha").fill(collaboratorPassword);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  const menu = page.getByRole("navigation", { name: "Navegação principal" });
+  await menu.getByRole("link", { name: "Meu painel" }).click();
+  const metrics = page.getByLabel("Indicadores de reservas");
+  await expect(metrics.locator("dd")).toHaveText(["0", "0", "0"]);
+  await expect(page.getByText("Nenhuma reserva futura.")).toBeVisible();
+  await expect(page.getByText("Nenhuma reserva recente.")).toBeVisible();
+  await menu.getByRole("link", { name: "Minha conta" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Editar perfil" }),
+  ).toBeVisible();
+  await menu.getByRole("link", { name: "Meu painel" }).click();
   await page
-    .getByRole("navigation", { name: "Navegação principal" })
-    .getByRole("link", { name: "Catálogo de recursos" })
+    .getByRole("main")
+    .getByRole("link", { name: "Reservar", exact: true })
     .click();
 
   const apply = page.getByRole("button", { name: "Aplicar filtros" });
@@ -180,4 +191,18 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   const row = page.getByRole("row").filter({ hasText: "Reunião da equipe" });
   await expect(row).toContainText("Cancelada");
   await expect(row).toContainText("10:30–11:00");
+  await menu.getByRole("link", { name: "Meu painel" }).click();
+  await expect(metrics.locator("dd")).toHaveText(["2", "0", "1"]);
+  await expect(
+    page.getByRole("region", { name: "Próxima reserva", exact: true }),
+  ).toContainText("09:00–10:00");
+  await expect(
+    page.getByRole("region", { name: "Reservas recentes" }),
+  ).toContainText("Cancelada");
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
 });

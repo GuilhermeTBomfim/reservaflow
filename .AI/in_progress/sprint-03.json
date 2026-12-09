@@ -335,7 +335,7 @@
     "id": "COL-303",
     "title": "Dashboard do colaborador e acesso ao perfil",
     "description": "Dashboard do colaborador e acesso ao perfil. Depende de COL-302 e USR-201.",
-    "status": "in_progress",
+    "status": "in_review",
     "priority": "medium",
     "dependencies": [
       "COL-302",
@@ -356,14 +356,36 @@
       "Gráfico mensal é opcional na especificação e fica fora da entrega prevista."
     ],
     "progress": {
-      "description": "Dashboard iniciado com COL-302 e USR-201 aprovadas. A navegação dará acesso ao painel e ao perfil comum.",
-      "completed_steps": [],
-      "pending_steps": [
-        "Implementar e validar as consultas e o dashboard do colaborador."
+      "description": "Dashboard validado e servido pelo Compose local em /app/painel. Aguarda aprovação humana. COL-304 depende dessa aprovação.",
+      "completed_steps": [
+        "Implementada consulta de indicadores e reservas próprias no snapshot do PostgreSQL.",
+        "Adicionado Meu painel à navegação do colaborador, com ação Reservar e acesso ao formulário comum em Minha conta.",
+        "Verificadas contagens reais, separação por titular, limites de horário, estados sem reservas, acesso ao perfil e atualização dos indicadores após mutação.",
+        "Testada a jornada do colaborador com autenticação real e sem overflow em celular, tablet e desktop no Compose descartável.",
+        "Atualizado o Compose local preservando o banco; confirmados API autenticada e painel servido em Chromium com sessão e dados simulados.",
+        "Registradas as métricas sanitizadas."
       ],
-      "modified_files": [],
+      "pending_steps": [
+        "Aguardar aprovação humana de COL-303 para iniciar COL-304."
+      ],
+      "modified_files": [
+        ".AI/in_progress/sprint-03.json",
+        ".AI/metrics/REPORT.md",
+        ".AI/metrics/token-usage.jsonl",
+        "README.md",
+        "backend/app/dashboard/routes.py",
+        "backend/app/dashboard/schemas.py",
+        "backend/app/dashboard/service.py",
+        "backend/app/main.py",
+        "backend/tests/test_dashboard.py",
+        "frontend/e2e/auth.spec.ts",
+        "frontend/e2e/catalog.spec.ts",
+        "frontend/src/App.tsx",
+        "frontend/src/components/layout/navigation.ts",
+        "frontend/src/features/dashboard/collaborator-dashboard.tsx"
+      ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T12:42:24-03:00"
+      "last_updated_at": "2026-12-09T12:47:03-03:00"
     },
     "validation": {
       "commands": [
@@ -373,8 +395,72 @@
         "make lint-frontend",
         "make test-frontend"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make typecheck",
+          "output": "Mypy sem erros em 63 arquivos e TypeScript aprovado.",
+          "result": "passed",
+          "date": "2026-12-09T12:47:03-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff aprovado.",
+          "result": "passed",
+          "date": "2026-12-09T12:47:03-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint aprovado.",
+          "result": "passed",
+          "date": "2026-12-09T12:47:03-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier aprovados.",
+          "result": "passed",
+          "date": "2026-12-09T12:47:03-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 aprovados no modo local; 34 casos executados na suíte isolada.",
+          "result": "passed",
+          "date": "2026-12-09T12:47:03-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes em 3 arquivos passaram com Node 22.22.0.",
+          "result": "passed",
+          "date": "2026-12-09T12:47:03-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-e2e",
+          "output": "36 testes de backend passaram com PostgreSQL e 13 jornadas Playwright passaram no Compose descartável.",
+          "result": "passed",
+          "date": "2026-12-09T12:47:03-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "docker compose up -d --build --wait frontend backend scheduler",
+          "output": "Serviços saudáveis. API do painel responde 401 sem sessão e o bundle foi conferido em Chromium com dados e sessão simulados.",
+          "result": "passed",
+          "date": "2026-12-09T12:47:03-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T12:47:03-03:00",
+          "error_summary": null
+        }
+      ]
     },
     "review": {
       "status": "pending",

@@ -30,3 +30,23 @@ class DashboardResponse(BaseModel):
     metrics: DashboardMetrics
     daily_reservations: list[DailyReservations]
     upcoming: list[UpcomingReservation]
+
+
+class CollaboratorMetrics(BaseModel):
+    upcoming: int
+    finished: int
+    canceled: int
+
+
+class CollaboratorReservation(BaseModel):
+    id: int
+    resource_name: str
+    start_at: datetime
+    end_at: datetime
+    display_status: ReservationDisplayStatus
+
+
+class CollaboratorDashboardResponse(BaseModel):
+    metrics: CollaboratorMetrics
+    next_reservation: CollaboratorReservation | None
+    recent: list[CollaboratorReservation]

@@ -5,6 +5,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { AccountPage, AdminPage } from "@/features/account/account-page";
 import { ManagedUsersPage } from "@/features/user-management/managed-users-page";
 import { AccessDenied, RequireSession } from "@/features/auth/guards";
+import { CollaboratorDashboard } from "@/features/dashboard/collaborator-dashboard";
 import { CatalogPage } from "@/features/catalog/catalog-page";
 import { CatalogDetail } from "@/features/catalog/catalog-detail";
 import { CategoriesPage } from "@/features/categories/categories-page";
@@ -70,6 +71,14 @@ export function App() {
           element={
             <RequireSession>
               <AccountPage />
+            </RequireSession>
+          }
+        />
+        <Route
+          path="/app/painel"
+          element={
+            <RequireSession roles={["collaborator"]}>
+              <CollaboratorDashboard />
             </RequireSession>
           }
         />

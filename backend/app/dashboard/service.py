@@ -1,9 +1,12 @@
 from datetime import UTC, date, datetime, time, timedelta
 
-from sqlalchemy import Date, cast, func, select
+from sqlalchemy import Date, and_, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.dashboard.schemas import (
+    CollaboratorDashboardResponse,
+    CollaboratorMetrics,
+    CollaboratorReservation,
     DailyReservations,
     DashboardMetrics,
     DashboardResponse,
@@ -111,3 +114,69 @@ def admin_dashboard(db: Session) -> DashboardResponse:
         ],
         upcoming=reservations,
     )
+
+
+def collaborator_dashboard(db: Session, user_id: int) -> CollaboratorDashboardResponse:
+    now = policy.utc_now()
+    upcoming = and_(
+        Reservation.status == ReservationStatus.RESERVED, Reservation.start_at > now
+    )
+    canceled = Reservation.status == ReservationStatus.CANCELED
+    finished = and_(
+        ~canceled,
+        or_(
+            Reservation.status == ReservationStatus.FINISHED, Reservation.end_at <= now
+        ),
+    )
+    own_reservations = (
+        select(Reservation, Resource.name)
+        .join(Resource, Resource.id == Reservation.resource_id)
+        .where(Reservation.user_id == user_id)
+    )
+
+    def summarize(record: Reservation, name: str) -> CollaboratorReservation:
+        return CollaboratorReservation(
+            id=record.id,
+            resource_name=name,
+            start_at=record.start_at.astimezone(UTC),
+            end_at=record.end_at.astimezone(UTC),
+            display_status=policy.display_status(record.status, record.period, now),
+        )
+
+    with db.begin():
+        db.connection(execution_options={"isolation_level": "REPEATABLE READ"})
+        metrics = (
+            db.execute(
+                select(
+                    func.count().filter(upcoming).label("upcoming"),
+                    func.count().filter(finished).label("finished"),
+                    func.count().filter(canceled).label("canceled"),
+                )
+                .select_from(Reservation)
+                .where(Reservation.user_id == user_id)
+            )
+            .mappings()
+            .one()
+        )
+        next_row = (
+            db.execute(
+                own_reservations.where(upcoming)
+                .order_by(Reservation.start_at, Reservation.id)
+                .limit(1)
+            )
+            .tuples()
+            .one_or_none()
+        )
+        recent = db.execute(
+            own_reservations.where(~upcoming)
+            .order_by(
+                func.coalesce(Reservation.canceled_at, Reservation.start_at).desc(),
+                Reservation.id.desc(),
+            )
+            .limit(5)
+        ).tuples()
+        return CollaboratorDashboardResponse(
+            metrics=CollaboratorMetrics.model_validate(metrics),
+            next_reservation=summarize(*next_row) if next_row else None,
+            recent=[summarize(row, name) for row, name in recent],
+        )

@@ -53,6 +53,7 @@ test("cadastro, login, guarda de rota e logout em sessão real", async ({
   await expect(page.getByText(email, { exact: true })).toBeVisible();
   const menu = page.getByRole("navigation", { name: "Navegação principal" });
   await expect(menu.getByRole("link")).toHaveText([
+    "Meu painel",
     "Minha conta",
     "Catálogo de recursos",
     "Minhas reservas",

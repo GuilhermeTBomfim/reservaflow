@@ -22,6 +22,12 @@ export const accountNavigation: NavigationItem = {
   icon: CircleUserRound,
 };
 
+const collaboratorDashboard: NavigationItem = {
+  to: "/app/painel",
+  label: "Meu painel",
+  icon: LayoutGrid,
+};
+
 const catalogNavigation: NavigationItem = {
   to: "/app/recursos",
   label: "Catálogo de recursos",
@@ -64,7 +70,12 @@ export function applicationNavigation(
   role: Role | undefined,
 ): NavigationItem[] {
   if (role === "collaborator")
-    return [accountNavigation, catalogNavigation, ownReservations];
+    return [
+      collaboratorDashboard,
+      accountNavigation,
+      catalogNavigation,
+      ownReservations,
+    ];
   const management = managementLinks(role);
   return management.length
     ? [accountNavigation, adminHome, ...management]
