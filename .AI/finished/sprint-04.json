@@ -3,7 +3,7 @@
     "id": "JOB-401",
     "title": "Finalizador transacional e cron a cada minuto no scheduler do Compose",
     "description": "Finalizador transacional e cron a cada minuto no scheduler do Compose. Depende de RES-201 e da aprovação da Sprint 3.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "high",
     "dependencies": [
       "RES-201"
@@ -24,7 +24,7 @@
       "Verificar a retomada do scheduler após reinício no Compose."
     ],
     "progress": {
-      "description": "JOB-401 implementada e validada em Compose isolado. Sprint 4 pronta para revisão humana.",
+      "description": "Sprint 4 aprovada pelo desenvolvedor e encerrada após a validação completa.",
       "completed_steps": [
         "Auditoria prévia confirmou o contêiner ocioso e duas reservas vencidas ainda em reserved no PostgreSQL local.",
         "Configurado cron a cada minuto no serviço existente, com a imagem do backend e dependência direta do PostgreSQL.",
@@ -33,14 +33,13 @@
         "Confirmado end_at = NOW(), atualização de updated_at, reexecução com zero alterações e preservação de canceladas, concluídas e em andamento.",
         "Confirmados rollback de toda a atualização e sucesso na reexecução depois de falha transacional, com erro sanitizado.",
         "Confirmados disparos de cron em minutos consecutivos e recuperação de duas reservas no PostgreSQL após reiniciar o scheduler com a API parada.",
-        "Executada a suíte completa com Node 22.22.0, incluindo builds Vite e Docker."
+        "Executada a suíte completa com Node 22.22.0, incluindo builds Vite e Docker.",
+        "Registradas a aprovação humana e a autorização explícita de integração à main.",
+        "Validado o fechamento com a suíte completa e consolidada a medição do turno de implementação."
       ],
-      "pending_steps": [
-        "Aguardar aprovação humana de JOB-401 e da Sprint 4.",
-        "Após aprovação, concluir os registros da Sprint 4, atualizar métricas do turno encerrado e integrar a branch conforme o fluxo aprovado."
-      ],
+      "pending_steps": [],
       "modified_files": [
-        ".AI/analyse/sprint-04.json",
+        ".AI/finished/sprint-04.json",
         "README.md",
         "backend/.dockerignore",
         "backend/Dockerfile",
@@ -50,10 +49,11 @@
         "docker-compose.yml",
         "scripts/test_stack.sh",
         ".AI/metrics/REPORT.md",
-        ".AI/metrics/token-usage.jsonl"
+        ".AI/metrics/token-usage.jsonl",
+        ".AI/planning/SPRINT-04.md"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T14:24:26-03:00"
+      "last_updated_at": "2026-12-09T14:32:27-03:00"
     },
     "validation": {
       "commands": [
@@ -119,12 +119,24 @@
           "result": "passed",
           "date": "2026-12-09T14:24:26-03:00",
           "error_summary": null
+        },
+        {
+          "command": "make validate",
+          "output": "Lint, formatação, tipagem, 8 testes locais de backend, 7 Vitest, 41 testes de backend em Compose, 13 jornadas Chromium e o teste de reinício do scheduler passaram. Os builds Vite e Docker passaram. O cron retomou a finalização no PostgreSQL com a API parada.",
+          "result": "passed",
+          "date": "2026-12-09T14:32:27-03:00",
+          "error_summary": null
         }
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "approved",
+      "feedback": [
+        {
+          "decisao": "Aprovada a task JOB-401, pode finalizar a sprint 4 e mergear com a main",
+          "data": "2026-12-09T14:29:52-03:00"
+        }
+      ]
     }
   }
 ]
