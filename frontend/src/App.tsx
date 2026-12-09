@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import { AppShell } from "@/components/layout/app-shell";
 import { AccountPage, AdminPage } from "@/features/account/account-page";
-import { AdministratorsPage } from "@/features/administrators/administrators-page";
+import { ManagedUsersPage } from "@/features/user-management/managed-users-page";
 import { AccessDenied, RequireSession } from "@/features/auth/guards";
 import { HomePage } from "@/features/home/home-page";
 
@@ -73,7 +73,15 @@ export function App() {
           path="/admin/administradores"
           element={
             <RequireSession roles={["master"]}>
-              <AdministratorsPage />
+              <ManagedUsersPage key="administrator" type="administrator" />
+            </RequireSession>
+          }
+        />
+        <Route
+          path="/admin/colaboradores"
+          element={
+            <RequireSession roles={["master", "admin"]}>
+              <ManagedUsersPage key="collaborator" type="collaborator" />
             </RequireSession>
           }
         />

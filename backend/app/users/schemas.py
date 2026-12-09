@@ -11,16 +11,16 @@ class IdentityInput(BaseModel):
     email: Email
 
 
-class AdministratorCreate(IdentityInput):
+class ManagedUserCreate(IdentityInput):
     password: NewPassword
 
 
-class AdministratorResponse(UserResponse):
+class ManagedUserResponse(UserResponse):
     is_active: bool
 
 
-class AdministratorPage(BaseModel):
-    items: list[AdministratorResponse]
+class ManagedUserPage(BaseModel):
+    items: list[ManagedUserResponse]
     total: int
 
 

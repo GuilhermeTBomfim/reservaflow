@@ -16,10 +16,16 @@ class AccountNotFound(Exception):
     pass
 
 
-def list_administrators(
-    db: Session, *, search: str, active: bool | None, page: int, page_size: int
+def list_managed_users(
+    db: Session,
+    *,
+    role: Role,
+    search: str,
+    active: bool | None,
+    page: int,
+    page_size: int,
 ) -> tuple[list[User], int]:
-    filters = [User.role == Role.ADMIN]
+    filters = [User.role == role]
     if search:
         filters.append(
             or_(
@@ -43,8 +49,8 @@ def list_administrators(
         return list(users), total or 0
 
 
-def create_administrator(
-    db: Session, *, name: str, last_name: str, email: str, password: str
+def create_managed_user(
+    db: Session, *, role: Role, name: str, last_name: str, email: str, password: str
 ) -> User:
     hashed = password_hash.hash(password)
     with db.begin():
@@ -55,7 +61,7 @@ def create_administrator(
                 last_name=last_name,
                 email=email,
                 password_hash=hashed,
-                role=Role.ADMIN,
+                role=role,
             )
             .on_conflict_do_nothing(index_elements=[User.email])
             .returning(User)
@@ -70,14 +76,14 @@ def is_duplicate_email(error: IntegrityError) -> bool:
     return getattr(diagnostic, "constraint_name", None) == "uq_users_email"
 
 
-def edit_administrator(
-    db: Session, user_id: int, *, name: str, last_name: str, email: str
+def edit_managed_user(
+    db: Session, user_id: int, *, role: Role, name: str, last_name: str, email: str
 ) -> User:
     try:
         with db.begin():
             user = db.scalar(
                 update(User)
-                .where(User.id == user_id, User.role == Role.ADMIN)
+                .where(User.id == user_id, User.role == role)
                 .values(name=name, last_name=last_name, email=email)
                 .returning(User)
             )
@@ -90,12 +96,12 @@ def edit_administrator(
     return user
 
 
-def deactivate_administrator(db: Session, user_id: int, now: datetime) -> User:
+def deactivate_managed_user(
+    db: Session, user_id: int, now: datetime, *, role: Role
+) -> User:
     with db.begin():
         user = db.scalar(
-            select(User)
-            .where(User.id == user_id, User.role == Role.ADMIN)
-            .with_for_update()
+            select(User).where(User.id == user_id, User.role == role).with_for_update()
         )
         if user is None:
             raise AccountNotFound

@@ -8,12 +8,12 @@ import {
 } from "@/features/account/identity-fields";
 import type { SessionUser } from "@/features/auth/session";
 
-const administratorSchema = identitySchema.extend({
+const managedUserSchema = identitySchema.extend({
   password: z.string(),
 });
-export type AdministratorFields = z.infer<typeof administratorSchema>;
+export type ManagedUserFields = z.infer<typeof managedUserSchema>;
 
-export function AdministratorForm({
+export function ManagedUserForm({
   user,
   busy,
   error,
@@ -23,18 +23,18 @@ export function AdministratorForm({
   user?: SessionUser;
   busy: boolean;
   error?: string;
-  onSubmit: (values: AdministratorFields) => void;
+  onSubmit: (values: ManagedUserFields) => void;
   onCancel: () => void;
 }) {
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<AdministratorFields>({
+  } = useForm<ManagedUserFields>({
     resolver: zodResolver(
       user
-        ? administratorSchema
-        : administratorSchema.extend({ password: newPasswordSchema }),
+        ? managedUserSchema
+        : managedUserSchema.extend({ password: newPasswordSchema }),
     ),
     defaultValues: {
       name: user?.name ?? "",

@@ -12,36 +12,51 @@ import {
   useSession,
   type SessionUser,
 } from "@/features/auth/session";
-import {
-  AdministratorForm,
-  type AdministratorFields,
-} from "./administrator-form";
+import { ManagedUserForm, type ManagedUserFields } from "./managed-user-form";
 
-type Administrator = SessionUser & { is_active: boolean };
-type AdministratorList = { items: Administrator[]; total: number };
+type ManagedUser = SessionUser & { is_active: boolean };
+type ManagedUserList = { items: ManagedUser[]; total: number };
 type Action =
-  { type: "create" } | { type: "edit" | "deactivate"; user: Administrator };
-type Change = { action: Action; values?: AdministratorFields };
+  { type: "create" } | { type: "edit" | "deactivate"; user: ManagedUser };
+type Change = { action: Action; values?: ManagedUserFields };
 
-const endpoint = "/admin/administrators";
+const accountTypes = {
+  administrator: {
+    endpoint: "/admin/administrators",
+    singular: "administrador",
+    title: "Administradores",
+  },
+  collaborator: {
+    endpoint: "/admin/collaborators",
+    singular: "colaborador",
+    title: "Colaboradores",
+  },
+};
 const pageSize = 20;
 
-async function saveAdministrator({ action, values }: Change) {
+async function saveManagedUser(endpoint: string, { action, values }: Change) {
   if (action.type === "deactivate") {
     return (
-      await api.post<Administrator>(`${endpoint}/${action.user.id}/deactivate`)
+      await api.post<ManagedUser>(`${endpoint}/${action.user.id}/deactivate`)
     ).data;
   }
-  if (!values) throw new Error("Dados do administrador ausentes.");
+  if (!values) throw new Error("Dados da conta ausentes.");
   const { password, ...identity } = values;
   const response =
     action.type === "create"
-      ? await api.post<Administrator>(endpoint, { ...identity, password })
-      : await api.put<Administrator>(`${endpoint}/${action.user.id}`, identity);
+      ? await api.post<ManagedUser>(endpoint, { ...identity, password })
+      : await api.put<ManagedUser>(`${endpoint}/${action.user.id}`, identity);
   return response.data;
 }
 
-export function AdministratorsPage() {
+export function ManagedUsersPage({
+  type,
+}: {
+  type: keyof typeof accountTypes;
+}) {
+  const { endpoint, singular, title } = accountTypes[type];
+  const plural = title.toLowerCase();
+  const accountLabel = singular[0].toUpperCase() + singular.slice(1);
   const [params, setParams] = useSearchParams();
   const [action, setAction] = useState<Action>();
   const [message, setMessage] = useState("");
@@ -49,7 +64,7 @@ export function AdministratorsPage() {
   const heading = useRef<HTMLHeadingElement>(null);
   const userId = useSession((state) => state.user?.id);
   const client = useQueryClient();
-  const key = ["private", userId, "administrators"];
+  const key = ["private", userId, endpoint];
   const search = (params.get("search") ?? "").slice(0, 255);
   const status = params.get("status");
   const pageParam = Number(params.get("page"));
@@ -57,11 +72,11 @@ export function AdministratorsPage() {
     Number.isInteger(pageParam) && pageParam >= 1 && pageParam <= 2_147_483_647
       ? pageParam
       : 1;
-  const administrators = useQuery({
+  const users = useQuery({
     queryKey: [...key, search, status, page],
     queryFn: async ({ signal }) =>
       (
-        await api.get<AdministratorList>(endpoint, {
+        await api.get<ManagedUserList>(endpoint, {
           signal,
           params: {
             search,
@@ -90,9 +105,9 @@ export function AdministratorsPage() {
   }
 
   const mutation = useMutation({
-    mutationFn: saveAdministrator,
+    mutationFn: (change: Change) => saveManagedUser(endpoint, change),
     onSuccess(updated, { action: completed }) {
-      client.setQueriesData<AdministratorList>(
+      client.setQueriesData<ManagedUserList>(
         { queryKey: key },
         (list) =>
           list && {
@@ -105,10 +120,10 @@ export function AdministratorsPage() {
       void client.invalidateQueries({ queryKey: key });
       setMessage(
         completed.type === "deactivate"
-          ? "Administrador desativado."
+          ? `${accountLabel} desativado.`
           : completed.type === "create"
-            ? "Administrador cadastrado."
-            : "Administrador atualizado.",
+            ? `${accountLabel} cadastrado.`
+            : `${accountLabel} atualizado.`,
       );
       closeDialog();
     },
@@ -139,7 +154,7 @@ export function AdministratorsPage() {
     setParams(updated);
   }
 
-  if (responseStatus(administrators.error) === 403) {
+  if (responseStatus(users.error) === 403) {
     return <Navigate to="/acesso-negado" replace />;
   }
 
@@ -148,11 +163,11 @@ export function AdministratorsPage() {
       ? "Já existe uma conta com esse e-mail."
       : "Não foi possível salvar. Verifique os dados e tente novamente."
     : undefined;
-  const result = administrators.data;
+  const result = users.data;
 
   return (
     <AppShell
-      currentPage="Administradores"
+      currentPage={title}
       navigation={{ to: "/admin", label: "Área administrativa" }}
     >
       <div className="grid gap-5">
@@ -165,7 +180,7 @@ export function AdministratorsPage() {
             tabIndex={-1}
             className="text-3xl font-semibold tracking-tight"
           >
-            Administradores
+            {title}
           </h1>
           <button
             type="button"
@@ -174,12 +189,12 @@ export function AdministratorsPage() {
               openDialog({ type: "create" }, event.currentTarget)
             }
           >
-            <Plus aria-hidden="true" className="size-4" /> Novo administrador
+            <Plus aria-hidden="true" className="size-4" /> Novo {singular}
           </button>
         </div>
         <section
           className="bg-card border-border min-w-0 rounded-xl border"
-          aria-label="Lista de administradores"
+          aria-label={`Lista de ${plural}`}
         >
           <form
             key={JSON.stringify([search, status])}
@@ -211,25 +226,25 @@ export function AdministratorsPage() {
               Aplicar filtros
             </button>
           </form>
-          {administrators.isPending && (
+          {users.isPending && (
             <div role="status" className="px-4 pb-4">
-              <p>Carregando administradores…</p>
+              <p>Carregando {plural}…</p>
               <div
                 aria-hidden="true"
                 className="bg-accent mt-3 h-12 animate-pulse rounded-lg motion-reduce:animate-none"
               />
             </div>
           )}
-          {administrators.isError && (
+          {users.isError && (
             <div
               role="alert"
               className="grid justify-items-start gap-2 px-4 pb-4"
             >
-              <p>Não foi possível carregar os administradores.</p>
+              <p>Não foi possível carregar os {plural}.</p>
               <button
                 className="list-button"
                 type="button"
-                onClick={() => void administrators.refetch()}
+                onClick={() => void users.refetch()}
               >
                 Tentar novamente
               </button>
@@ -239,7 +254,7 @@ export function AdministratorsPage() {
             <>
               {result.items.length ? (
                 <DataTable
-                  label="Administradores cadastrados"
+                  label={`${title} cadastrados`}
                   rows={result.items}
                   columns={[
                     {
@@ -304,7 +319,7 @@ export function AdministratorsPage() {
                 />
               ) : (
                 <p className="text-muted-foreground border-border border-t px-4 py-6">
-                  Nenhum administrador encontrado nesta página.
+                  Nenhum {singular} encontrado nesta página.
                 </p>
               )}
               {(result.total > pageSize || page > 1) && (
@@ -330,10 +345,10 @@ export function AdministratorsPage() {
           onClose={closeDialog}
           title={
             action.type === "create"
-              ? "Novo administrador"
+              ? `Novo ${singular}`
               : action.type === "edit"
-                ? "Editar administrador"
-                : "Desativar administrador"
+                ? `Editar ${singular}`
+                : `Desativar ${singular}`
           }
           description={
             action.type === "deactivate"
@@ -370,7 +385,7 @@ export function AdministratorsPage() {
               </div>
             </div>
           ) : (
-            <AdministratorForm
+            <ManagedUserForm
               user={action.type === "edit" ? action.user : undefined}
               busy={mutation.isPending}
               error={error}

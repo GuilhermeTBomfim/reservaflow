@@ -95,3 +95,7 @@ A API usa `GET` e `POST /api/admin/administrators`, `PUT /api/admin/administrato
 Em **Minha conta**, qualquer pessoa autenticada pode editar o próprio nome, sobrenome, e-mail e senha. Alterar o e-mail ou definir uma senha nova exige confirmar a senha atual. O formulário serve aos três perfis e mantém o papel de acesso da conta.
 
 `PUT /api/users/me` identifica a conta pela sessão Bearer. O corpo recebe `name`, `last_name`, `email` e, quando necessário, `current_password` e `new_password`.
+
+### Gestão de colaboradores
+
+Na área administrativa, master e administrador podem buscar, filtrar, cadastrar, editar e desativar colaboradores. A desativação mantém o registro e revoga as sessões. A API usa `/api/admin/collaborators` e os mesmos métodos, parâmetros de listagem e ações da gestão de administradores.

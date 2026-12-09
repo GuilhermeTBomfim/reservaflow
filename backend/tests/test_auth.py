@@ -637,3 +637,102 @@ def test_users_edit_only_their_own_profile_with_current_password(
             ).status_code
             == 200
         )
+
+
+@pytest.mark.parametrize("manager_role", [Role.MASTER, Role.ADMIN])
+def test_staff_manage_collaborators_without_crossing_role_boundaries(
+    configured_auth: tuple[Engine, AuthSettings], manager_role: Role
+) -> None:
+    engine, _ = configured_auth
+    manager_password = token_hex(16)
+    staff_email = "gestor@example.org"
+    with Session(engine, expire_on_commit=False) as db, db.begin():
+        manager = User(
+            name="Pessoa",
+            last_name="Gestora",
+            email=staff_email,
+            role=manager_role,
+            password_hash=password_hash.hash(manager_password),
+        )
+        db.add(manager)
+        db.flush()
+        manager_id = manager.id
+
+    path = "/api/admin/collaborators"
+    email = "colaboradora@example.org"
+    password = token_hex(16)
+    identity = {"name": "Ana", "last_name": "Lima", "email": email}
+    payload = {**identity, "password": password}
+    with TestClient(app, base_url=ORIGIN) as client:
+
+        def login(email: str, password: str) -> dict[str, str]:
+            response = client.post(
+                f"{AUTH_PATH}/login",
+                headers=ORIGIN_HEADER,
+                json={"email": email, "password": password},
+            )
+            assert response.status_code == 200
+            return bearer(response.json()["access_token"])
+
+        headers = login(staff_email, manager_password)
+        assert (
+            client.post(
+                path, headers=headers, json={**payload, "role": "admin"}
+            ).status_code
+            == 422
+        )
+        result = client.post(path, headers=headers, json=payload)
+        assert result.status_code == 201 and result.json()["role"] == "collaborator"
+        target = result.json()["id"]
+        assert (
+            client.put(
+                f"{path}/{manager_id}", headers=headers, json=identity
+            ).status_code
+            == 404
+        )
+        assert (
+            client.post(f"{path}/{manager_id}/deactivate", headers=headers).status_code
+            == 404
+        )
+
+        collaborator = login(email, password)
+        assert client.get(path, headers=collaborator).status_code == 403
+        assert client.post(path, headers=collaborator, json=payload).status_code == 403
+        assert (
+            client.put(
+                f"{path}/{target}", headers=collaborator, json=identity
+            ).status_code
+            == 403
+        )
+        assert (
+            client.post(f"{path}/{target}/deactivate", headers=collaborator).status_code
+            == 403
+        )
+        edited = client.put(
+            f"{path}/{target}", headers=headers, json={**identity, "last_name": "Rocha"}
+        )
+        assert edited.status_code == 200 and edited.json()["last_name"] == "Rocha"
+        result = client.get(
+            path, headers=headers, params={"search": "ANA ROCHA", "active": True}
+        )
+        assert result.json()["items"] == [edited.json()]
+
+        disabled = client.post(f"{path}/{target}/deactivate", headers=headers)
+        assert disabled.status_code == 200 and disabled.json()["is_active"] is False
+        assert client.get(f"{AUTH_PATH}/me", headers=collaborator).status_code == 401
+        assert (
+            client.post(f"{AUTH_PATH}/refresh", headers=ORIGIN_HEADER).status_code
+            == 401
+        )
+        assert client.post(path, headers=headers, json=payload).status_code == 409
+        assert client.get(path, headers=headers, params={"active": False}).json()[
+            "items"
+        ] == [disabled.json()]
+
+    with Session(engine) as db:
+        user = db.get(User, target)
+        assert user and not user.is_active and user.role == Role.COLLABORATOR
+        session = db.scalar(
+            select(RefreshSession).where(RefreshSession.user_id == target)
+        )
+        assert session and session.revoked_at is not None

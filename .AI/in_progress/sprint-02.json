@@ -24,14 +24,15 @@
       "Primeira listagem estabelece tabela, formulário, filtros, busca, paginação e estados reutilizáveis."
     ],
     "progress": {
-      "description": "Aprovada pelo desenvolvedor. Testes manuais pelo desenvolvedor após a seed local, com reabertura em caso de feedback.",
+      "description": "Aprovação humana preservada. Contratos e permissões de administradores revalidados após compartilhar a gestão de contas.",
       "completed_steps": [
         "API restrita ao master com paginação, busca, filtros, criação, edição e desativação transacional.",
         "Interface com tabela, filtros na URL, formulário e confirmação de desativação.",
         "Cobertura HTTP/PostgreSQL e jornada de navegador adicionadas.",
         "Corrigido o foco inicial do diálogo e revalidadas a navegação por teclado, a listagem responsiva e a jornada de administração.",
         "Aprovação humana registrada conforme mensagem do desenvolvedor.",
-        "Conta master provisionada no Compose local para testes manuais. A reexecução preservou a conta existente."
+        "Conta master provisionada no Compose local para testes manuais. A reexecução preservou a conta existente.",
+        "Revalidação do fluxo de administradores após extração do padrão comum para ADM-202."
       ],
       "pending_steps": [],
       "modified_files": [
@@ -52,7 +53,7 @@
         "frontend/src/index.css"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T00:48:15.552414+00:00"
+      "last_updated_at": "2026-12-09T00:51:35.670678+00:00"
     },
     "validation": {
       "commands": [
@@ -140,6 +141,62 @@
           "result": "passed",
           "date": "2026-12-09T00:48:15.552414+00:00",
           "error_summary": ""
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram. 18 integrações foram executadas no PostgreSQL pelo make test-e2e.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes passaram.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-e2e",
+          "output": "20 testes backend com PostgreSQL e 11 jornadas Playwright passaram, incluindo administradores e colaboradores.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
         }
       ]
     },
@@ -159,7 +216,7 @@
     "id": "ADM-202",
     "title": "Gestão de colaboradores",
     "description": "Gestão de colaboradores. Depende de ADM-201.",
-    "status": "pending",
+    "status": "in_review",
     "priority": "high",
     "dependencies": [
       "ADM-201"
@@ -180,12 +237,32 @@
       "RBAC impede escalada de privilégio e o e-mail continua único entre ativos e inativos."
     ],
     "progress": {
-      "description": "",
-      "completed_steps": [],
-      "pending_steps": [],
-      "modified_files": [],
+      "description": "Gestão de colaboradores implementada e validada. Aguardando revisão humana.",
+      "completed_steps": [
+        "Gestão de colaboradores disponível para master e admin com busca e filtros.",
+        "Operações limitadas ao papel da rota, com desativação e revogação transacionais.",
+        "Testes de API e navegador adicionados.",
+        "Validada a autorização de master/admin, a revogação de access e refresh e a unicidade de e-mail no PostgreSQL."
+      ],
+      "pending_steps": [
+        "Aguardar aprovação ou feedback humano.",
+        "Validar rejeição de colaborador inativo e preservação de reservas na integração com RES-201."
+      ],
+      "modified_files": [
+        "README.md",
+        "backend/app/main.py",
+        "backend/app/users/administration.py",
+        "backend/app/users/routes.py",
+        "backend/app/users/schemas.py",
+        "backend/tests/test_auth.py",
+        "frontend/e2e/collaborators.spec.ts",
+        "frontend/src/App.tsx",
+        "frontend/src/features/account/account-page.tsx",
+        "frontend/src/features/user-management/managed-user-form.tsx",
+        "frontend/src/features/user-management/managed-users-page.tsx"
+      ],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-09T00:51:35.670678+00:00"
     },
     "validation": {
       "commands": [
@@ -195,8 +272,65 @@
         "make lint-frontend",
         "make test-frontend"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram. 18 integrações foram executadas no PostgreSQL pelo make test-e2e.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes passaram.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-e2e",
+          "output": "20 testes backend com PostgreSQL e 11 jornadas Playwright passaram, incluindo administradores e colaboradores.",
+          "result": "passed",
+          "date": "2026-12-09T00:51:35.670678+00:00",
+          "error_summary": ""
+        }
+      ]
     },
     "review": {
       "status": "pending",
@@ -207,7 +341,7 @@
     "id": "ADM-203",
     "title": "Gestão de categorias",
     "description": "Gestão de categorias. Depende de ADM-201.",
-    "status": "pending",
+    "status": "in_progress",
     "priority": "high",
     "dependencies": [
       "ADM-201"
@@ -228,12 +362,15 @@
       "Normalizar o nome com trim e comparação sem distinguir maiúsculas e minúsculas, preservando acentos."
     ],
     "progress": {
-      "description": "",
+      "description": "ADM-201 aprovada. Implementar categorias e a proteção transacional de vínculos ativos enquanto a validação de ADM-202 termina.",
       "completed_steps": [],
-      "pending_steps": [],
+      "pending_steps": [
+        "Implementar persistência, operações e interface.",
+        "Validar normalização, desativação e vínculo em PostgreSQL."
+      ],
       "modified_files": [],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-09T00:51:17.916516+00:00"
     },
     "validation": {
       "commands": [

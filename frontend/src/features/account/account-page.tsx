@@ -99,6 +99,12 @@ export function AdminPage() {
                 Administradores
               </Link>
             )}
+            <Link
+              to="/admin/colaboradores"
+              className="text-primary w-fit underline"
+            >
+              Colaboradores
+            </Link>
             <Link to="/app" className="text-primary w-fit underline">
               Minha conta
             </Link>

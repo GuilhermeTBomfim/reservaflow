@@ -8,90 +8,112 @@ from app.auth.schemas import UserResponse
 from app.auth.sessions import EmailAlreadyUsed, InvalidSession
 from app.users.administration import (
     AccountNotFound,
-    create_administrator,
-    deactivate_administrator,
-    edit_administrator,
-    list_administrators,
+    create_managed_user,
+    deactivate_managed_user,
+    edit_managed_user,
+    list_managed_users,
 )
 from app.users.identity import Role
 from app.users.profile import CurrentPasswordRequired, update_profile
 from app.users.schemas import (
-    AdministratorCreate,
-    AdministratorPage,
-    AdministratorResponse,
     IdentityInput,
+    ManagedUserCreate,
+    ManagedUserPage,
+    ManagedUserResponse,
     ProfileUpdate,
 )
 
-administrators = APIRouter(
-    prefix="/api/admin/administrators",
-    tags=["Administradores"],
-    dependencies=[Depends(require_roles(Role.MASTER))],
-)
 AccountId = Annotated[int, Path(ge=1, le=2_147_483_647)]
 
 
-@administrators.get("")
-def index(
-    response: Response,
-    db: Database,
-    search: Annotated[str, Query(max_length=255)] = "",
-    active: bool | None = None,
-    page: Annotated[int, Query(ge=1, le=2_147_483_647)] = 1,
-    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
-) -> AdministratorPage:
-    users, total = list_administrators(
-        db, search=search.strip(), active=active, page=page, page_size=page_size
-    )
-    response.headers["Cache-Control"] = "no-store"
-    return AdministratorPage(
-        items=[AdministratorResponse.model_validate(user) for user in users],
-        total=total,
+def managed_users_router(
+    path: str, tag: str, account_label: str, role: Role, *allowed: Role
+) -> APIRouter:
+    router = APIRouter(
+        prefix=f"/api/admin/{path}",
+        tags=[tag],
+        dependencies=[Depends(require_roles(*allowed))],
     )
 
-
-@administrators.post("", status_code=201)
-def create(payload: AdministratorCreate, db: Database) -> AdministratorResponse:
-    try:
-        user = create_administrator(
+    @router.get("")
+    def index(
+        response: Response,
+        db: Database,
+        search: Annotated[str, Query(max_length=255)] = "",
+        active: bool | None = None,
+        page: Annotated[int, Query(ge=1, le=2_147_483_647)] = 1,
+        page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+    ) -> ManagedUserPage:
+        users, total = list_managed_users(
             db,
-            name=payload.name,
-            last_name=payload.last_name,
-            email=payload.email,
-            password=payload.password.get_secret_value(),
+            role=role,
+            search=search.strip(),
+            active=active,
+            page=page,
+            page_size=page_size,
         )
-    except EmailAlreadyUsed:
-        raise HTTPException(409, "E-mail já cadastrado.") from None
-    return AdministratorResponse.model_validate(user)
-
-
-@administrators.put("/{user_id}")
-def edit(
-    user_id: AccountId, payload: IdentityInput, db: Database
-) -> AdministratorResponse:
-    try:
-        user = edit_administrator(
-            db,
-            user_id,
-            name=payload.name,
-            last_name=payload.last_name,
-            email=payload.email,
+        response.headers["Cache-Control"] = "no-store"
+        return ManagedUserPage(
+            items=[ManagedUserResponse.model_validate(user) for user in users],
+            total=total,
         )
-    except AccountNotFound:
-        raise HTTPException(404, "Administrador não encontrado.") from None
-    except EmailAlreadyUsed:
-        raise HTTPException(409, "E-mail já cadastrado.") from None
-    return AdministratorResponse.model_validate(user)
+
+    @router.post("", status_code=201)
+    def create(payload: ManagedUserCreate, db: Database) -> ManagedUserResponse:
+        try:
+            user = create_managed_user(
+                db,
+                role=role,
+                name=payload.name,
+                last_name=payload.last_name,
+                email=payload.email,
+                password=payload.password.get_secret_value(),
+            )
+        except EmailAlreadyUsed:
+            raise HTTPException(409, "E-mail já cadastrado.") from None
+        return ManagedUserResponse.model_validate(user)
+
+    @router.put("/{user_id}")
+    def edit(
+        user_id: AccountId, payload: IdentityInput, db: Database
+    ) -> ManagedUserResponse:
+        try:
+            user = edit_managed_user(
+                db,
+                user_id,
+                role=role,
+                name=payload.name,
+                last_name=payload.last_name,
+                email=payload.email,
+            )
+        except AccountNotFound:
+            raise HTTPException(404, f"{account_label} não encontrado.") from None
+        except EmailAlreadyUsed:
+            raise HTTPException(409, "E-mail já cadastrado.") from None
+        return ManagedUserResponse.model_validate(user)
+
+    @router.post("/{user_id}/deactivate")
+    def deactivate(user_id: AccountId, db: Database) -> ManagedUserResponse:
+        try:
+            user = deactivate_managed_user(db, user_id, datetime.now(UTC), role=role)
+        except AccountNotFound:
+            raise HTTPException(404, f"{account_label} não encontrado.") from None
+        return ManagedUserResponse.model_validate(user)
+
+    return router
 
 
-@administrators.post("/{user_id}/deactivate")
-def deactivate(user_id: AccountId, db: Database) -> AdministratorResponse:
-    try:
-        user = deactivate_administrator(db, user_id, datetime.now(UTC))
-    except AccountNotFound:
-        raise HTTPException(404, "Administrador não encontrado.") from None
-    return AdministratorResponse.model_validate(user)
-
+administrators = managed_users_router(
+    "administrators", "Administradores", "Administrador", Role.ADMIN, Role.MASTER
+)
+collaborators = managed_users_router(
+    "collaborators",
+    "Colaboradores",
+    "Colaborador",
+    Role.COLLABORATOR,
+    Role.MASTER,
+    Role.ADMIN,
+)
 
 profile = APIRouter(prefix="/api/users", tags=["Perfil"])
 
