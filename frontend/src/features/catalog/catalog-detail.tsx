@@ -59,19 +59,21 @@ export function CatalogDetail() {
           </Link>
         </div>
         {id === undefined && (
-          <h1 className="text-2xl font-semibold">Recurso não encontrado</h1>
+          <p className="text-2xl font-semibold" role="alert">
+            Recurso não encontrado
+          </p>
         )}
         {id !== undefined && resource.isPending && (
           <p role="status">Carregando recurso…</p>
         )}
         {resource.isError && (
           <div role="alert" className="grid gap-2">
-            <h1 className="text-2xl font-semibold">
+            <p className="text-2xl font-semibold">
               {apiMessage(
                 resource.error,
                 "Não foi possível carregar o recurso.",
               )}
-            </h1>
+            </p>
             <button
               type="button"
               className="text-primary w-fit underline"

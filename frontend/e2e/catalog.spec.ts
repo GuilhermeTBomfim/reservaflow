@@ -128,6 +128,7 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   await apply.click();
   expect((await repeatedSearch).status()).toBe(200);
   await resourceLink.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("heading", { name })).toBeVisible();
   await expect(page.getByLabel(/^Dia\b/)).toHaveValue(display(date));
   const duration = page.getByLabel("Duração (minutos)");
@@ -275,4 +276,28 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   await expect(
     page.getByRole("button", { name: "Confirmar reagendamento" }),
   ).toHaveCount(0);
+
+  await page.goto("/app/recursos/invalido");
+  await expect(page.getByRole("alert")).toHaveText("Recurso não encontrado");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+
+  await page.goto("/app/recursos/2147483647");
+  await expect(page.getByRole("alert")).toContainText(
+    "Recurso ativo não encontrado.",
+  );
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+
+  await page.route(`**/api/catalog/resources/${resourceId}`, (route) =>
+    route.abort(),
+  );
+  await page.goto(`/app/recursos/${resourceId}`);
+  const alert = page.getByRole("alert");
+  await expect(alert).toContainText("Não foi possível carregar o recurso.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  const retry = alert.getByRole("button", { name: "Tentar novamente" });
+  await retry.focus();
+  await expect(retry).toBeFocused();
+  await page.unroute(`**/api/catalog/resources/${resourceId}`);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name })).toBeVisible();
 });
