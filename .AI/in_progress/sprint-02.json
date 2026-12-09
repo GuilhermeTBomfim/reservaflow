@@ -3,7 +3,7 @@
     "id": "ADM-201",
     "title": "Listagem e gestão de administradores pelo master",
     "description": "Listagem e gestão de administradores pelo master. Depende de AUTH-104.",
-    "status": "pending",
+    "status": "in_review",
     "priority": "high",
     "dependencies": [
       "AUTH-104"
@@ -24,12 +24,35 @@
       "Primeira listagem estabelece tabela, formulário, filtros, busca, paginação e estados reutilizáveis."
     ],
     "progress": {
-      "description": "",
-      "completed_steps": [],
-      "pending_steps": [],
-      "modified_files": [],
+      "description": "Gestão de administradores implementada e validada. Aguardando revisão humana.",
+      "completed_steps": [
+        "API restrita ao master com paginação, busca, filtros, criação, edição e desativação transacional.",
+        "Interface com tabela, filtros na URL, formulário e confirmação de desativação.",
+        "Cobertura HTTP/PostgreSQL e jornada de navegador adicionadas.",
+        "Corrigido o foco inicial do diálogo e revalidadas a navegação por teclado, a listagem responsiva e a jornada de administração."
+      ],
+      "pending_steps": [
+        "Aguardar aprovação ou feedback humano."
+      ],
+      "modified_files": [
+        "README.md",
+        "backend/app/main.py",
+        "backend/app/users/administration.py",
+        "backend/app/users/routes.py",
+        "backend/app/users/schemas.py",
+        "backend/tests/test_auth.py",
+        "frontend/e2e/administrators.spec.ts",
+        "frontend/src/App.tsx",
+        "frontend/src/components/ui/data-table.tsx",
+        "frontend/src/components/ui/form-dialog.tsx",
+        "frontend/src/features/account/account-page.tsx",
+        "frontend/src/features/account/identity-fields.ts",
+        "frontend/src/features/administrators/administrator-form.tsx",
+        "frontend/src/features/administrators/administrators-page.tsx",
+        "frontend/src/index.css"
+      ],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-09T00:33:42.071834+00:00"
     },
     "validation": {
       "commands": [
@@ -39,8 +62,72 @@
         "make lint-frontend",
         "make test-frontend"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make test-e2e",
+          "output": "PostgreSQL: 15 testes passaram. Playwright: 8 passaram e 1 falhou ao localizar e conferir o foco inicial do formulário de administrador.",
+          "result": "failed",
+          "date": "2026-12-09T00:32:17.220979+00:00",
+          "error_summary": "A interação do diálogo pôs Fechar antes do formulário na ordem de foco. O teste agora consulta o nome acessível do campo e o botão Fechar sucede o formulário na ordem do DOM."
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T00:33:42.071834+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript concluíram sem erros.",
+          "result": "passed",
+          "date": "2026-12-09T00:33:42.071834+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T00:33:42.071834+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 passaram. 13 testes de integração executados separadamente no ambiente PostgreSQL.",
+          "result": "passed",
+          "date": "2026-12-09T00:33:42.071834+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T00:33:42.071834+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes Vitest passaram.",
+          "result": "passed",
+          "date": "2026-12-09T00:33:42.071834+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-09T00:33:42.071834+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-e2e",
+          "output": "15 testes backend com PostgreSQL e 9 jornadas Playwright passaram. Listagem exercitada a 390, 768 e 1440 px.",
+          "result": "passed",
+          "date": "2026-12-09T00:33:42.071834+00:00",
+          "error_summary": ""
+        }
+      ]
     },
     "review": {
       "status": "pending",

@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app.auth.routes import router as auth_router
+from app.users.routes import administrators
 
 
 class HealthResponse(BaseModel):
@@ -14,6 +15,7 @@ class HealthResponse(BaseModel):
 
 app = FastAPI(title="ReservaFlow")
 app.include_router(auth_router)
+app.include_router(administrators)
 
 
 @app.exception_handler(RequestValidationError)

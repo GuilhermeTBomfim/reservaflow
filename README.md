@@ -83,3 +83,9 @@ uv run --project backend --locked python scripts/token_metrics.py collect \
 ```
 
 Versione apenas [os registros sanitizados e o relatório](.AI/metrics/REPORT.md). Os logs originais do Codex permanecem na máquina que executou o agente.
+
+### Gestão de administradores
+
+Na área administrativa, o master encontra **Administradores** para buscar, filtrar por situação, cadastrar com senha inicial e editar nome, sobrenome e e-mail. A desativação preserva o cadastro e revoga as sessões. O e-mail permanece único inclusive quando a conta está inativa.
+
+A API usa `GET` e `POST /api/admin/administrators`, `PUT /api/admin/administrators/{id}` e `POST /api/admin/administrators/{id}/deactivate`. A listagem aceita `search`, `active`, `page` e `page_size`, e devolve os registros e o total filtrado. Todas essas operações exigem uma sessão ativa de master e se aplicam a contas de administrador.

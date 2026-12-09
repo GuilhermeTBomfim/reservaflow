@@ -337,3 +337,165 @@ def test_rate_limit_buckets_are_independent_and_reset(
     assert attempt("two@example.org", "192.0.2.1") == 0
     assert attempt("three@example.org", "192.0.2.1") == 900
     assert attempt("one@example.org", "192.0.2.1", now + timedelta(seconds=900)) == 0
+
+
+def test_master_manages_administrators_and_revokes_access(
+    configured_auth: tuple[Engine, AuthSettings],
+) -> None:
+    engine, _ = configured_auth
+    master_password = token_hex(16)
+    admin_password = token_hex(16)
+    with Session(engine, expire_on_commit=False) as db, db.begin():
+        master = User(
+            name="ReservaFlow",
+            last_name="Master",
+            email="master@example.org",
+            role=Role.MASTER,
+            password_hash=password_hash.hash(master_password),
+        )
+        db.add(master)
+        db.flush()
+        master_id = master.id
+
+    path = "/api/admin/administrators"
+    payload = {
+        "name": " Alice ",
+        "last_name": " Lima ",
+        "email": " ALICE@example.org ",
+        "password": admin_password,
+    }
+    with (
+        TestClient(app, base_url=ORIGIN) as client,
+        TestClient(app, base_url=ORIGIN) as administrator,
+    ):
+        login = client.post(
+            f"{AUTH_PATH}/login",
+            headers=ORIGIN_HEADER,
+            json={"email": "master@example.org", "password": master_password},
+        )
+        assert login.status_code == 200
+        headers = bearer(login.json()["access_token"])
+        assert client.get(path).status_code == 401
+        assert client.get(path, headers=headers).json() == {"items": [], "total": 0}
+        assert (
+            client.post(
+                path, headers=headers, json={**payload, "role": "master"}
+            ).status_code
+            == 422
+        )
+        created = client.post(path, headers=headers, json=payload)
+        assert created.status_code == 201
+        admin = created.json()
+        admin_id = admin["id"]
+        assert admin == {
+            "id": admin_id,
+            "name": "Alice",
+            "last_name": "Lima",
+            "email": "alice@example.org",
+            "role": "admin",
+            "is_active": True,
+        }
+        assert client.post(path, headers=headers, json=payload).status_code == 409
+        assert (
+            client.post(
+                path, headers=headers, json={**payload, "email": "alice2@example.org"}
+            ).status_code
+            == 201
+        )
+        for page, expected in ((1, 1), (2, 1), (3, 0)):
+            result = client.get(
+                path,
+                headers=headers,
+                params={
+                    "search": "ALICE LIMA",
+                    "active": True,
+                    "page_size": 1,
+                    "page": page,
+                },
+            ).json()
+            assert result["total"] == 2 and len(result["items"]) == expected
+
+        identity = {"name": "Ana", "last_name": "Lima", "email": "ana@example.org"}
+        assert (
+            client.put(
+                f"{path}/{master_id}", headers=headers, json=identity
+            ).status_code
+            == 404
+        )
+        assert (
+            client.post(f"{path}/{master_id}/deactivate", headers=headers).status_code
+            == 404
+        )
+        edited = client.put(f"{path}/{admin_id}", headers=headers, json=identity)
+        assert edited.status_code == 200 and edited.json()["email"] == "ana@example.org"
+        assert (
+            client.put(
+                f"{path}/{admin_id}",
+                headers=headers,
+                json={**identity, "email": "alice2@example.org"},
+            ).status_code
+            == 409
+        )
+
+        collaborator_password = create_account(client, "colaborador@example.org")
+        denied_headers = []
+        for email, password in (
+            ("ana@example.org", admin_password),
+            ("colaborador@example.org", collaborator_password),
+        ):
+            user_login = administrator.post(
+                f"{AUTH_PATH}/login",
+                headers=ORIGIN_HEADER,
+                json={"email": email, "password": password},
+            )
+            assert user_login.status_code == 200
+            denied = bearer(user_login.json()["access_token"])
+            denied_headers.append(denied)
+            assert client.get(path, headers=denied).status_code == 403
+            assert client.post(path, headers=denied, json=payload).status_code == 403
+            assert (
+                client.put(
+                    f"{path}/{admin_id}", headers=denied, json=identity
+                ).status_code
+                == 403
+            )
+            assert (
+                client.post(f"{path}/{admin_id}/deactivate", headers=denied).status_code
+                == 403
+            )
+
+        for _ in range(2):
+            result = client.post(f"{path}/{admin_id}/deactivate", headers=headers)
+            assert result.status_code == 200 and result.json()["is_active"] is False
+        assert (
+            client.get(f"{AUTH_PATH}/me", headers=denied_headers[0]).status_code == 401
+        )
+        assert (
+            client.get(f"{AUTH_PATH}/me", headers=denied_headers[1]).status_code == 200
+        )
+        assert (
+            client.post(
+                path, headers=headers, json={**payload, "email": "ana@example.org"}
+            ).status_code
+            == 409
+        )
+        filtered = client.get(path, headers=headers, params={"active": False}).json()
+        assert filtered["total"] == 1 and filtered["items"][0]["id"] == admin_id
+
+    with Session(engine) as db:
+        stored_master = db.get(User, master_id)
+        stored_admin = db.get(User, admin_id)
+        assert (
+            stored_master
+            and stored_master.is_active
+            and stored_master.role == Role.MASTER
+        )
+        assert (
+            stored_admin
+            and not stored_admin.is_active
+            and stored_admin.role == Role.ADMIN
+        )
+        sessions = list(
+            db.scalars(select(RefreshSession).where(RefreshSession.user_id == admin_id))
+        )
+        assert sessions and all(session.revoked_at is not None for session in sessions)

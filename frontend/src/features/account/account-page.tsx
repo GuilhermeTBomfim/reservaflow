@@ -56,7 +56,8 @@ export function AccountPage() {
 }
 
 export function AdminPage() {
-  const userId = useSession((state) => state.user?.id);
+  const user = useSession((state) => state.user);
+  const userId = user?.id;
   const access = useQuery({
     queryKey: ["private", userId, "admin-access"],
     queryFn: ({ signal }) =>
@@ -86,9 +87,19 @@ export function AdminPage() {
           </div>
         )}
         {access.isSuccess && !access.isFetching && (
-          <Link to="/app" className="text-primary w-fit underline">
-            Minha conta
-          </Link>
+          <div className="grid gap-3">
+            {user?.role === "master" && (
+              <Link
+                to="/admin/administradores"
+                className="text-primary w-fit underline"
+              >
+                Administradores
+              </Link>
+            )}
+            <Link to="/app" className="text-primary w-fit underline">
+              Minha conta
+            </Link>
+          </div>
         )}
       </div>
     </AppShell>
