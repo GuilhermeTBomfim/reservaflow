@@ -76,6 +76,10 @@ export function reservationKey(userId: number | undefined) {
   return ["private", userId, "reservations"] as const;
 }
 
+export function collaboratorOptionsKey(userId: number | undefined) {
+  return ["private", userId, "collaborator-options"] as const;
+}
+
 export function positiveInteger(value: string | null) {
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed >= 1 && parsed <= 2_147_483_647

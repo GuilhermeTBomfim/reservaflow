@@ -57,12 +57,13 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
     data: { name: categoryName },
   });
   expect(category.status()).toBe(201);
+  const collaboratorEmail = `colaborador-${randomUUID()}@example.org`;
   const collaborator = await page.request.post("/api/admin/collaborators", {
     headers,
     data: {
       name: "Pessoa",
       last_name: "Teste",
-      email: `colaborador-${randomUUID()}@example.org`,
+      email: collaboratorEmail,
       password: randomUUID(),
     },
   });
@@ -113,6 +114,23 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
         ).toBeVisible();
       }
       if (section.path === "/admin") {
+        const indicators = main.locator("dl[aria-label='Indicadores']");
+        for (const label of [
+          "Recursos ativos",
+          "Reservas de hoje",
+          "Próximas reservas",
+          "Colaboradores ativos",
+        ]) {
+          await expect(
+            indicators.getByText(label, { exact: true }),
+          ).toBeVisible();
+        }
+        const chart = main.getByRole("region", {
+          name: "Reservas nos últimos 7 dias",
+        });
+        await expect(chart.locator("svg").first()).toBeVisible();
+        await chart.getByText("Ver contagens por dia", { exact: true }).click();
+        await expect(chart.locator("time")).toHaveCount(7);
         await expect(
           main.getByRole("link", { name: "Minha conta" }),
         ).toHaveAttribute("href", "/app");
@@ -132,6 +150,20 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
       ).toBeLessThanOrEqual(width);
     }
   }
+
+  await test.step("atualiza um colaborador após consultar as opções de reserva", async () => {
+    await page.getByRole("button", { name: "Abrir menu" }).click();
+    await menu.getByRole("link", { name: "Colaboradores" }).click();
+    await main.getByRole("searchbox").fill(collaboratorEmail);
+    await main.getByRole("button", { name: "Aplicar filtros" }).click();
+    const row = main.getByRole("row").filter({ hasText: collaboratorEmail });
+    await row.getByRole("button", { name: "Editar Pessoa Teste" }).click();
+    const dialog = page.getByRole("dialog", { name: "Editar colaborador" });
+    await dialog.getByLabel("Sobrenome").fill("Atualizada");
+    await dialog.getByRole("button", { name: "Salvar" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(row).toContainText("Pessoa Atualizada");
+  });
 
   await test.step("cadastra, reaplica horários, edita e desativa um recurso", async () => {
     await page.getByRole("button", { name: "Abrir menu" }).click();
@@ -307,6 +339,40 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
     await expect(
       booked.getByRole("button", { name: "Cancelar reserva" }),
     ).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Abrir menu" }).click();
+    await menu
+      .getByRole("link", { name: "Área administrativa", exact: true })
+      .click();
+    const upcoming = main.getByRole("region", { name: "Próximas reservas" });
+    const visibleReservation = upcoming
+      .getByRole("listitem")
+      .filter({ hasText: name });
+    await expect(visibleReservation).toContainText("Pessoa Atualizada");
+    await expect(visibleReservation).toContainText("08:30–09:00");
+    await expect(visibleReservation).toContainText("Reservada");
+    const dashboardChart = main.getByRole("region", {
+      name: "Reservas nos últimos 7 dias",
+    });
+    for (const width of [320, 768, 1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(upcoming).toBeVisible();
+      await expect
+        .poll(async () => {
+          const graph = await dashboardChart
+            .locator("svg")
+            .first()
+            .boundingBox();
+          const panel = await dashboardChart.boundingBox();
+          return Boolean(
+            graph && panel && graph.width > 0 && graph.width <= panel.width,
+          );
+        })
+        .toBe(true);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
 
     await page.getByRole("button", { name: "Abrir menu" }).click();
     await menu.getByRole("link", { name: "Recursos" }).click();

@@ -1193,14 +1193,16 @@
       "Ao receber 409, a interface informa o conflito, atualiza a disponibilidade e permite escolher outro horário."
     ],
     "progress": {
-      "description": "Interface administrativa de reservas validada. Aguardando revisão humana.",
+      "description": "Implementação validada na suíte completa e no Compose local. Aguardando revisão humana.",
       "completed_steps": [
         "Histórico por colaborador, agendamento com horários e cancelamento disponíveis no menu.",
         "Tratamento de HTTP 409 limpa o horário escolhido, atualiza disponibilidade e preserva os demais campos.",
-        "Fluxo de conflito, criação e cancelamento verificado em navegador com PostgreSQL real."
+        "Fluxo de conflito, criação e cancelamento verificado em navegador com PostgreSQL real.",
+        "Opções do seletor e páginas da gestão usam caches distintos e são atualizadas após alteração de colaborador.",
+        "Master local abriu Reservas pelo menu e acessou o formulário de agendamento."
       ],
       "pending_steps": [
-        "Aguardar aprovação ou feedback humano."
+        "Aguardar a decisão humana para esta revisão."
       ],
       "modified_files": [
         "README.md",
@@ -1210,10 +1212,11 @@
         "frontend/src/features/reservations/admin-reservations-page.tsx",
         "frontend/src/features/reservations/booking-form.tsx",
         "frontend/src/features/reservations/reservation-data.ts",
-        "frontend/src/features/reservations/reservation-status.tsx"
+        "frontend/src/features/reservations/reservation-status.tsx",
+        "frontend/src/features/user-management/managed-users-page.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T12:04:12.850850+00:00"
+      "last_updated_at": "2026-12-09T09:14:41-03:00"
     },
     "validation": {
       "commands": [
@@ -1271,6 +1274,27 @@
           "output": "32 testes backend com PostgreSQL e 12 jornadas de navegador passaram. Validado conflito HTTP 409 real com busca atualizada, seleção de outro horário, consulta e cancelamento.",
           "result": "passed",
           "date": "2026-12-09T12:04:12.850850+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make validate (primeira integração das telas)",
+          "output": "33 testes em PostgreSQL passaram. A nova regressão detectou falha na atualização de um colaborador quando a lista de opções de reserva já estava em cache.",
+          "result": "failed",
+          "date": "2026-12-09T12:08:38.377854+00:00",
+          "error_summary": "A lista de opções agora tem chave própria e é invalidada após escrever colaboradores, sem passar pela atualização das páginas de gestão."
+        },
+        {
+          "command": "make validate",
+          "output": "Lint, formatação, tipos e builds passaram. 8 testes de backend na suíte base, 7 Vitest, 33 testes com PostgreSQL e 12 jornadas Playwright passaram.",
+          "result": "passed",
+          "date": "2026-12-09T09:14:41-03:00",
+          "error_summary": ""
+        },
+        {
+          "command": "docker compose up --no-build --wait; make migrate; verificação local com Playwright",
+          "output": "Master local abriu Reservas pelo menu e acessou o formulário de agendamento.",
+          "result": "passed",
+          "date": "2026-12-09T09:14:41-03:00",
           "error_summary": ""
         }
       ]
@@ -1505,7 +1529,7 @@
     "id": "DASH-201",
     "title": "Dashboard administrativo",
     "description": "Dashboard administrativo. Depende de RES-201.",
-    "status": "in_progress",
+    "status": "in_review",
     "priority": "medium",
     "dependencies": [
       "RES-201"
@@ -1527,15 +1551,40 @@
       "Usar a data de início no fuso America/Bahia para contagens diárias. O gráfico inclui hoje e os seis dias anteriores, inclusive dias com zero. Próximas reservas começam depois do instante atual."
     ],
     "progress": {
-      "description": "RES-201 aprovada. Preparar consultas e indicadores do dashboard enquanto a validação independente de ADM-205 termina.",
-      "completed_steps": [],
-      "pending_steps": [
-        "Implementar indicadores, série de sete dias e próximas reservas.",
-        "Integrar o painel à área administrativa e validar contagens e fuso."
+      "description": "Implementação validada na suíte completa e no Compose local. Aguardando revisão humana.",
+      "completed_steps": [
+        "API de indicadores, totais por dia e lista de próximas reservas protegida para master/admin.",
+        "Contagens classificadas por início em America/Bahia. Série de sete dias completa e exclusão de canceladas.",
+        "Cards, gráfico responsivo e lista integrados à área administrativa. Cache do dashboard revalidado após mutações relacionadas.",
+        "Incluídos testes de fronteiras de fuso e da tela com reservas reais.",
+        "O teste Playwright verificou os indicadores, a lista de próximas reservas e o ajuste da largura do gráfico.",
+        "Master local conferiu os quatro indicadores com a API e o gráfico em três larguras."
       ],
-      "modified_files": [],
+      "pending_steps": [
+        "Aguardar a decisão humana para esta revisão."
+      ],
+      "modified_files": [
+        "README.md",
+        "backend/app/dashboard/__init__.py",
+        "backend/app/dashboard/routes.py",
+        "backend/app/dashboard/schemas.py",
+        "backend/app/dashboard/service.py",
+        "backend/app/main.py",
+        "backend/migrations/versions/0007_dashboard_period_index.py",
+        "backend/tests/test_dashboard.py",
+        "frontend/e2e/navigation.spec.ts",
+        "frontend/package.json",
+        "frontend/package-lock.json",
+        "frontend/src/features/account/account-page.tsx",
+        "frontend/src/features/dashboard/dashboard-overview.tsx",
+        "frontend/src/features/dashboard/reservation-chart.tsx",
+        "frontend/src/features/resources/resources-page.tsx",
+        "frontend/src/features/user-management/managed-users-page.tsx",
+        "frontend/src/features/reservations/reservation-data.ts",
+        "frontend/src/features/reservations/admin-reservations-page.tsx"
+      ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T12:01:30.767381+00:00"
+      "last_updated_at": "2026-12-09T09:14:41-03:00"
     },
     "validation": {
       "commands": [
@@ -1545,8 +1594,37 @@
         "make lint-frontend",
         "make test-frontend"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make validate (primeira integração das telas)",
+          "output": "33 testes em PostgreSQL passaram. A nova regressão detectou falha na atualização de um colaborador quando a lista de opções de reserva já estava em cache.",
+          "result": "failed",
+          "date": "2026-12-09T12:08:38.377854+00:00",
+          "error_summary": "A lista de opções agora tem chave própria e é invalidada após escrever colaboradores, sem passar pela atualização das páginas de gestão."
+        },
+        {
+          "command": "make validate (segunda integração das telas)",
+          "output": "33 testes PostgreSQL passaram e a alteração de colaborador funcionou. A regressão detectou overflow do gráfico ao reduzir a largura de desktop para celular.",
+          "result": "failed",
+          "date": "2026-12-09T12:10:58.846898+00:00",
+          "error_summary": "O gráfico agora fica contido na área do card durante o redimensionamento. O teste verifica também que sua largura é recalculada."
+        },
+        {
+          "command": "make validate",
+          "output": "Lint, formatação, tipos e builds passaram. 8 testes de backend na suíte base, 7 Vitest, 33 testes com PostgreSQL e 12 jornadas Playwright passaram.",
+          "result": "passed",
+          "date": "2026-12-09T09:14:41-03:00",
+          "error_summary": ""
+        },
+        {
+          "command": "docker compose up --no-build --wait; make migrate; verificação local com Playwright",
+          "output": "Master local conferiu os quatro indicadores com a API e o gráfico em três larguras.",
+          "result": "passed",
+          "date": "2026-12-09T09:14:41-03:00",
+          "error_summary": ""
+        }
+      ]
     },
     "review": {
       "status": "pending",

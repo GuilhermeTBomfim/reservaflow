@@ -10,6 +10,7 @@ import { BookingForm } from "./booking-form";
 import {
   apiMessage,
   bookingPeriod,
+  collaboratorOptionsKey,
   loadAllOptions,
   positiveInteger,
   reservationEndpoint,
@@ -37,7 +38,7 @@ export function AdminReservationsPage() {
   const key = reservationKey(userId);
   const historyKey = [...key, "history", selected, page];
   const collaborators = useQuery({
-    queryKey: ["private", userId, "/admin/collaborators", "booking-options"],
+    queryKey: collaboratorOptionsKey(userId),
     queryFn: ({ signal }) =>
       loadAllOptions<CollaboratorOption>("/admin/collaborators", signal),
   });

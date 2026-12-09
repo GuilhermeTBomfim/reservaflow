@@ -135,3 +135,7 @@ O cancelamento registra autoria e instante, preserva o histórico e libera o hor
 ### Tela de reservas administrativas
 
 Em **Reservas**, escolha um colaborador para consultar o histórico. **Nova reserva** permite escolher um colaborador ativo, um recurso, uma data, a duração e um horário. Se o horário for ocupado antes de salvar, a tela atualiza a disponibilidade e mantém os dados preenchidos. O cancelamento está disponível para reservas que ainda não começaram.
+
+### Dashboard administrativo
+
+A **Área administrativa** mostra recursos e colaboradores ativos, reservas de hoje e futuras, um gráfico dos últimos sete dias e até dez próximas reservas. O painel usa o início em America/Bahia para as contagens diárias, inclui dias com zero e exclui cancelamentos. O endpoint autenticado é `GET /api/admin/dashboard`.

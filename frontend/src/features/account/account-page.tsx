@@ -11,6 +11,7 @@ import {
   useSession,
 } from "@/features/auth/session";
 
+import { DashboardOverview } from "@/features/dashboard/dashboard-overview";
 import { ProfileForm } from "./profile-form";
 
 const roleLabel = {
@@ -92,7 +93,11 @@ export function AdminPage() {
         )}
         {access.isSuccess && (
           <>
-            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <DashboardOverview userId={userId} />
+            <ul
+              className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
+              aria-label="Atalhos administrativos"
+            >
               {managementLinks(user?.role).map(({ to, label, icon: Icon }) => (
                 <li key={to}>
                   <Link

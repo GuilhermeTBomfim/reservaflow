@@ -12,6 +12,10 @@ import {
   useSession,
   type SessionUser,
 } from "@/features/auth/session";
+import {
+  collaboratorOptionsKey,
+  reservationKey,
+} from "@/features/reservations/reservation-data";
 import { ManagedUserForm, type ManagedUserFields } from "./managed-user-form";
 
 type ManagedUser = SessionUser & { is_active: boolean };
@@ -118,6 +122,14 @@ export function ManagedUsersPage({
           },
       );
       void client.invalidateQueries({ queryKey: key });
+      if (endpoint === "/admin/collaborators") {
+        void client.invalidateQueries({
+          queryKey: collaboratorOptionsKey(userId),
+        });
+        void client.invalidateQueries({
+          queryKey: [...reservationKey(userId), "dashboard"],
+        });
+      }
       setMessage(
         completed.type === "deactivate"
           ? `${accountLabel} desativado.`

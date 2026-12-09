@@ -8,6 +8,7 @@ import { DataTable, Pagination } from "@/components/ui/data-table";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { InputField } from "@/components/ui/input-field";
 import { api, responseStatus, useSession } from "@/features/auth/session";
+import { reservationKey } from "@/features/reservations/reservation-data";
 import {
   listCategoryOptions,
   readImageBase64,
@@ -147,6 +148,9 @@ export function ResourcesPage() {
             }),
           },
       );
+      void client.invalidateQueries({
+        queryKey: [...reservationKey(userId), "dashboard"],
+      });
       await client.invalidateQueries({ queryKey: key });
       setNotice(notices[completed.type]);
       close();
