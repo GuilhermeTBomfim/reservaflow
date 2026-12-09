@@ -24,7 +24,7 @@
       "Executar validação acumulada e registrar verificação visual e limitações."
     ],
     "progress": {
-      "description": "Padrão de separação aplicado aos demais formulários. Validações completas e capturas atualizadas. Aguardando revisão humana.",
+      "description": "Atualização do frontend local concluída. A instância da porta 5173 serve os arquivos da versão validada, e a sprint aguarda revisão humana.",
       "completed_steps": [
         "Conferidas instruções, especificação, planejamento anterior, base Git e referências disponíveis.",
         "Atualizados tokens, campos, modais, navegação por perfil, autenticação e perfil.",
@@ -36,7 +36,8 @@
         "Geradas e comparadas 42 capturas usando dados de teste da API em um ambiente Compose descartável.",
         "Atendido o feedback de revisão sobre afastar o rodapé dos modais. Adicionados 12 px de margem superior e retirado o recuo inferior que deslocava o rodapé. Capturas verificadas.",
         "Atendida a especificação do feedback para os cadastros e edições. O rodapé fica abaixo do corpo rolável, com 24 px após os campos e textos de ajuda em Novo administrador e Editar administrador.",
-        "Atendido o feedback sobre as demais telas. Seção de ações separada na criação e edição de recursos, no perfil, na criação da conta, na redefinição de senha e na reserva e no reagendamento do colaborador. Ações fixas abaixo do corpo rolável na nova reserva administrativa."
+        "Atendido o feedback sobre as demais telas. Seção de ações separada na criação e edição de recursos, no perfil, na criação da conta, na redefinição de senha e na reserva e no reagendamento do colaborador. Ações fixas abaixo do corpo rolável na nova reserva administrativa.",
+        "Atendido o feedback sobre a persistência do problema na instância local. O frontend executava uma imagem antiga. Recriado apenas esse contêiner com o build validado e verificado o cadastro público em Chromium."
       ],
       "pending_steps": [
         "Aguardar nova revisão humana da task e da Sprint 6."
@@ -97,7 +98,7 @@
         "scripts/validate_sprints.py"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T16:59:28.048125-03:00"
+      "last_updated_at": "2026-12-09T17:02:48.762891-03:00"
     },
     "validation": {
       "commands": [
@@ -195,6 +196,13 @@
           "result": "passed",
           "date": "2026-12-09T16:59:28.048125-03:00",
           "error_summary": null
+        },
+        {
+          "command": "Verificação dos assets e do cadastro público no Compose local",
+          "output": "O frontend local passou a servir index-B0qrQPI6.js e index-C3n_LIFH.css, correspondentes ao build aprovado no make validate. O proxy /health respondeu OK, e os IDs dos demais serviços foram preservados. O Chromium mediu 24 px de separação em /cadastro a 1301 × 614 e 390 × 700 px. Nenhum teste modificou dados do banco local.",
+          "result": "passed",
+          "date": "2026-12-09T17:02:48.762891-03:00",
+          "error_summary": null
         }
       ]
     },
@@ -209,6 +217,9 @@
         },
         {
           "pedido": "Ainda tem outras páginas de cadastros e edição que precisam da correção."
+        },
+        {
+          "pedido": "O rodapé ainda continua colado com os campos de cadastro e edição. Isso ocorre em todos os formulários."
         }
       ]
     }
