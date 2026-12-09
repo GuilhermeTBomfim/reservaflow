@@ -3,7 +3,7 @@
     "id": "COL-301",
     "title": "Catálogo e detalhe",
     "description": "Catálogo e detalhe. Depende de ADM-204 e RES-201.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "high",
     "dependencies": [
       "ADM-204",
@@ -23,7 +23,7 @@
       "Detalhe permite escolher dia, duração e slot, e apresenta indisponibilidade com estados acessíveis."
     ],
     "progress": {
-      "description": "Feedback resolvido no Compose local. Frontend e backend foram reconstruídos sem recriar o banco. O bundle servido inclui o item do menu e a API anuncia o catálogo. Aguardando nova decisão humana.",
+      "description": "Implementação validada e aprovada pelo desenvolvedor.",
       "completed_steps": [
         "Implementado catálogo paginado e restrito a recursos ativos, com filtros combináveis e política compartilhada de disponibilidade.",
         "Adicionado detalhe com seleção de dia, duração e horário e estados acessíveis.",
@@ -33,11 +33,10 @@
         "Validada a jornada em Chromium com filtros, seleção por teclado e checagem de largura em 390, 768 e 1440 px.",
         "Registrada medição sanitizada parcial da execução em andamento.",
         "Feedback do menu atendido. Imagens locais anteriores à Sprint 3 substituídas e o catálogo confirmado no bundle e na API servidos em 127.0.0.1:5173.",
-        "Menu do bundle servido pelo Compose confirmado em Chromium desktop e celular; autenticação real e navegação confirmadas em ambiente descartável."
+        "Menu do bundle servido pelo Compose confirmado em Chromium desktop e celular; autenticação real e navegação confirmadas em ambiente descartável.",
+        "Registrada a aprovação humana explícita da revisão atual."
       ],
-      "pending_steps": [
-        "Aguardar validação humana após a correção do ambiente local."
-      ],
+      "pending_steps": [],
       "modified_files": [
         ".AI/in_progress/sprint-03.json",
         ".AI/metrics/REPORT.md",
@@ -62,7 +61,7 @@
         "scripts/test_stack.sh"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T12:36:33-03:00"
+      "last_updated_at": "2026-12-09T12:42:24-03:00"
     },
     "validation": {
       "commands": [
@@ -175,9 +174,13 @@
       ]
     },
     "review": {
-      "status": "changes_requested",
+      "status": "approved",
       "feedback": [
-        "O catálogo não aparece no menu do colaborador. Corrigir e prosseguir para COL-302 antes da validação humana das tasks já feitas na Sprint 3."
+        "O catálogo não aparece no menu do colaborador. Corrigir e prosseguir para COL-302 antes da validação humana das tasks já feitas na Sprint 3.",
+        {
+          "decisao": "Aprovação explícita do desenvolvedor para COL-301 e COL-302.",
+          "data": "2026-12-09T12:42:24-03:00"
+        }
       ]
     }
   },
@@ -185,7 +188,7 @@
     "id": "COL-302",
     "title": "Criação própria, minha lista, reagendamento e cancelamento",
     "description": "Criação própria, minha lista, reagendamento e cancelamento. Depende de COL-301 e RES-201.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "critical",
     "dependencies": [
       "COL-301",
@@ -208,18 +211,17 @@
       "Agenda, lista e detalhe refletem a mutação ou o 409."
     ],
     "progress": {
-      "description": "COL-302 validada e disponível no ambiente local para revisão humana. COL-303 aguarda a aprovação de COL-302.",
+      "description": "Implementação validada e aprovada pelo desenvolvedor.",
       "completed_steps": [
         "Criação e leituras limitadas ao colaborador da sessão, com rejeição de reserva de terceiros.",
         "Reagendamento no mesmo recurso, com bloqueio transacional e preservação do período anterior em conflito.",
         "Interface com finalidade obrigatória, histórico, detalhe, ações de reservas futuras e atualização de consultas em mutações ou HTTP 409.",
         "Validados em PostgreSQL a propriedade, o rollback de conflitos e os estados de cancelamento; em Chromium, a criação, os HTTP 409, o reagendamento e o histórico após cancelar.",
         "Atualizado o Compose local e conferidos os menus e endpoints servidos.",
-        "Registradas as métricas sanitizadas das execuções."
+        "Registradas as métricas sanitizadas das execuções.",
+        "Registrada a aprovação humana explícita da revisão atual."
       ],
-      "pending_steps": [
-        "Aguardar a validação humana de COL-301 e COL-302. COL-303 depende da aprovação de COL-302."
-      ],
+      "pending_steps": [],
       "modified_files": [
         ".AI/in_progress/sprint-03.json",
         ".AI/metrics/REPORT.md",
@@ -241,7 +243,7 @@
         "frontend/src/features/reservations/reservation-data.ts"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T12:36:33-03:00"
+      "last_updated_at": "2026-12-09T12:42:24-03:00"
     },
     "validation": {
       "commands": [
@@ -320,15 +322,20 @@
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "approved",
+      "feedback": [
+        {
+          "decisao": "Aprovação explícita do desenvolvedor para COL-301 e COL-302.",
+          "data": "2026-12-09T12:42:24-03:00"
+        }
+      ]
     }
   },
   {
     "id": "COL-303",
     "title": "Dashboard do colaborador e acesso ao perfil",
     "description": "Dashboard do colaborador e acesso ao perfil. Depende de COL-302 e USR-201.",
-    "status": "pending",
+    "status": "in_progress",
     "priority": "medium",
     "dependencies": [
       "COL-302",
@@ -349,12 +356,14 @@
       "Gráfico mensal é opcional na especificação e fica fora da entrega prevista."
     ],
     "progress": {
-      "description": "",
+      "description": "Dashboard iniciado com COL-302 e USR-201 aprovadas. A navegação dará acesso ao painel e ao perfil comum.",
       "completed_steps": [],
-      "pending_steps": [],
+      "pending_steps": [
+        "Implementar e validar as consultas e o dashboard do colaborador."
+      ],
       "modified_files": [],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-09T12:42:24-03:00"
     },
     "validation": {
       "commands": [
