@@ -12,7 +12,7 @@ export function DialogFooter({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "bg-card border-border sticky bottom-0 -mx-5 -mb-5 flex flex-wrap justify-end gap-2 border-t px-5 py-3",
+        "bg-card border-border sticky bottom-0 -mx-5 mt-3 flex flex-wrap justify-end gap-2 border-t px-5 py-3",
         className,
       )}
       {...props}
@@ -102,7 +102,7 @@ export function FormDialog({
               </button>
             </Dialog.Close>
           </div>
-          <div ref={body} className="min-h-0 overflow-y-auto p-5">
+          <div ref={body} className="min-h-0 overflow-y-auto px-5 pt-5">
             {children}
           </div>
         </Dialog.Content>

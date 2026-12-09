@@ -24,7 +24,7 @@
       "Executar validação acumulada e registrar verificação visual e limitações."
     ],
     "progress": {
-      "description": "Redesign implementado e validado na branch sprint/06-redesign. Revisão humana pendente.",
+      "description": "Afastado o rodapé do conteúdo nos modais. Ajuste validado e aguardando nova revisão humana.",
       "completed_steps": [
         "Conferidas instruções, especificação, planejamento anterior, base Git e referências disponíveis.",
         "Atualizados tokens, campos, modais, navegação por perfil, autenticação e perfil.",
@@ -33,10 +33,11 @@
         "Corrigido seletor exato de senha separando o indicador de obrigatoriedade da label.",
         "Ajustadas as cores do gráfico, as linhas do editor semanal e a apresentação do upload após a comparação visual.",
         "Executadas as validações completas no estado final e verificadas as jornadas por perfil.",
-        "Geradas e comparadas 42 capturas usando dados de teste da API em um ambiente Compose descartável."
+        "Geradas e comparadas 42 capturas usando dados de teste da API em um ambiente Compose descartável.",
+        "Atendido o feedback de revisão sobre afastar o rodapé dos modais. Adicionados 12 px de margem superior e retirado o recuo inferior que deslocava o rodapé. Capturas verificadas."
       ],
       "pending_steps": [
-        "Aguardar revisão humana da task e da Sprint 6."
+        "Aguardar nova revisão humana da task e da Sprint 6."
       ],
       "modified_files": [
         ".AI/analyse/sprint-06.json",
@@ -94,7 +95,7 @@
         "scripts/validate_sprints.py"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T16:31:54.355299-03:00"
+      "last_updated_at": "2026-12-09T16:45:33.884832-03:00"
     },
     "validation": {
       "commands": [
@@ -136,12 +137,37 @@
           "result": "passed",
           "date": "2026-12-09T16:31:54.355299-03:00",
           "error_summary": null
+        },
+        {
+          "command": "Validação visual em Chromium com Compose isolado",
+          "output": "Na primeira implementação, a margem negativa e o recuo inferior deslocavam a faixa de ações e a distância observada entre o último campo e o rodapé era de 8 px. O resultado foi reproduzido com o corpo rolado até o fim.",
+          "result": "failed",
+          "date": "2026-12-09T16:45:33.884832-03:00",
+          "error_summary": "O espaçamento efetivo ficou abaixo de 24 px no cenário de verificação."
+        },
+        {
+          "command": "make validate",
+          "output": "Lint, tipagem, formatação, 10 testes locais, 47 testes integrados, 7 Vitest, 13 jornadas Chromium, scheduler e builds Vite e Docker aprovados após o ajuste.",
+          "result": "passed",
+          "date": "2026-12-09T16:45:33.884832-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "Validação visual em Chromium com Compose isolado",
+          "output": "Medidos 28 px ao chegar ao final do conteúdo, entre o campo Finalidade e a borda do rodapé no modal administrativo em desktop. Em 390 × 700 px, o rodapé continuou visível e com 12 px de margem superior. As 42 capturas foram atualizadas.",
+          "result": "passed",
+          "date": "2026-12-09T16:45:33.884832-03:00",
+          "error_summary": null
         }
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "changes_requested",
+      "feedback": [
+        {
+          "pedido": "Só falta apenas um ajuste, que é afastar o footer do body do modal."
+        }
+      ]
     }
   }
 ]
