@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   CircleUserRound,
   LayoutGrid,
   MapPinHouse,
@@ -37,6 +38,7 @@ const managementNavigation: NavigationItem[] = [
   { to: "/admin/colaboradores", label: "Colaboradores", icon: UsersRound },
   { to: "/admin/categorias", label: "Categorias", icon: Tags },
   { to: "/admin/recursos", label: "Recursos", icon: MapPinHouse },
+  { to: "/admin/reservas", label: "Reservas", icon: CalendarDays },
 ];
 
 export function managementLinks(role: Role | undefined): NavigationItem[] {

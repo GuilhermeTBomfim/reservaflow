@@ -15,6 +15,7 @@ const sections = [
   },
   { label: "Categorias", path: "/admin/categorias", action: "Nova categoria" },
   { label: "Recursos", path: "/admin/recursos", action: "Novo recurso" },
+  { label: "Reservas", path: "/admin/reservas", action: "Nova reserva" },
   { label: "Minha conta", path: "/app" },
 ];
 
@@ -56,6 +57,19 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
     data: { name: categoryName },
   });
   expect(category.status()).toBe(201);
+  const collaborator = await page.request.post("/api/admin/collaborators", {
+    headers,
+    data: {
+      name: "Pessoa",
+      last_name: "Teste",
+      email: `colaborador-${randomUUID()}@example.org`,
+      password: randomUUID(),
+    },
+  });
+  expect(collaborator.status()).toBe(201);
+  const { id: collaboratorId } = (await collaborator.json()) as {
+    id: number;
+  };
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const mobile = width < 1024;
@@ -75,7 +89,7 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
         main.getByRole("heading", { name: section.label, exact: true }),
       ).toBeVisible();
 
-      if (section.action) {
+      if (section.action && section.path !== "/admin/reservas") {
         await expect(
           main.getByRole("button", { name: section.action }),
         ).toBeVisible();
@@ -88,6 +102,14 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
                 /^Nenhum(a)? (administrador|colaborador|categoria|recurso) encontrad[oa] nesta página\.$/,
               ),
             ),
+        ).toBeVisible();
+      }
+      if (section.path === "/admin/reservas") {
+        await expect(
+          main.getByRole("button", { name: "Nova reserva" }),
+        ).toBeEnabled();
+        await expect(
+          main.getByRole("combobox", { name: "Histórico por colaborador" }),
         ).toBeVisible();
       }
       if (section.path === "/admin") {
@@ -210,19 +232,6 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
     await expect(storedImage).toHaveJSProperty("naturalWidth", 3);
     await edit.getByRole("button", { name: "Cancelar" }).click();
 
-    const collaborator = await page.request.post("/api/admin/collaborators", {
-      headers,
-      data: {
-        name: "Pessoa",
-        last_name: "Teste",
-        email: `colaborador-${randomUUID()}@example.org`,
-        password: randomUUID(),
-      },
-    });
-    expect(collaborator.status()).toBe(201);
-    const { id: collaboratorId } = (await collaborator.json()) as {
-      id: number;
-    };
     const monday = new Date();
     monday.setUTCDate(
       monday.getUTCDate() + ((8 - monday.getUTCDay()) % 7 || 7),
@@ -243,6 +252,24 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
       slots: { start_at: string; end_at: string }[];
     };
     expect(slots.length).toBeGreaterThan(0);
+    await page.getByRole("button", { name: "Abrir menu" }).click();
+    await menu.getByRole("link", { name: "Reservas" }).click();
+    await main.getByRole("button", { name: "Nova reserva" }).click();
+    const booking = page.getByRole("dialog", { name: "Nova reserva" });
+    await booking
+      .getByRole("combobox", { name: "Colaborador" })
+      .selectOption(String(collaboratorId));
+    await booking
+      .getByRole("combobox", { name: "Recurso" })
+      .selectOption(String(resourceId));
+    await booking
+      .getByLabel("Data", { exact: false })
+      .fill(monday.toISOString().slice(0, 10));
+    const originalSlot = booking.getByRole("radio", { name: "08:30–09:00" });
+    await originalSlot.check();
+    const purpose = "Reunião da equipe pelo navegador";
+    await booking.getByRole("textbox", { name: "Finalidade" }).fill(purpose);
+
     const reservation = await page.request.post("/api/admin/reservations", {
       headers,
       data: {
@@ -255,6 +282,36 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
     expect(reservation.status()).toBe(201);
     const { id: reservationId } = (await reservation.json()) as { id: number };
 
+    await booking.getByRole("button", { name: "Criar reserva" }).click();
+    await expect(booking.getByRole("alert")).toHaveText(
+      "Esse horário acabou de ser ocupado. Escolha outro horário disponível.",
+    );
+    await expect(originalSlot).toHaveCount(0);
+    await expect(
+      booking.getByRole("textbox", { name: "Finalidade" }),
+    ).toHaveValue(purpose);
+    await booking.getByRole("radio", { name: "09:00–09:30" }).check();
+    await booking.getByRole("button", { name: "Criar reserva" }).click();
+    await expect(booking).toHaveCount(0);
+
+    const history = main.getByRole("combobox", {
+      name: "Histórico por colaborador",
+    });
+    await expect(history).toHaveValue(String(collaboratorId));
+    const booked = main.getByRole("row").filter({ hasText: purpose });
+    await expect(booked).toContainText("09:00–09:30");
+    await expect(booked).toContainText("Reservada");
+    await booked.getByRole("button", { name: "Cancelar reserva" }).click();
+    await page.getByRole("button", { name: "Confirmar cancelamento" }).click();
+    await expect(booked).toContainText("Cancelada");
+    await expect(
+      booked.getByRole("button", { name: "Cancelar reserva" }),
+    ).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Abrir menu" }).click();
+    await menu.getByRole("link", { name: "Recursos" }).click();
+    await main.getByRole("searchbox").fill(name);
+    await main.getByRole("button", { name: "Aplicar filtros" }).click();
     await row.getByRole("button", { name: `Desativar ${name}` }).click();
     const deactivate = page.getByRole("button", {
       name: "Confirmar desativação",

@@ -1176,7 +1176,7 @@
     "id": "ADM-205",
     "title": "Interface de reservas administrativas",
     "description": "Interface de reservas administrativas. Depende de RES-201.",
-    "status": "in_progress",
+    "status": "in_review",
     "priority": "high",
     "dependencies": [
       "RES-201"
@@ -1193,15 +1193,27 @@
       "Ao receber 409, a interface informa o conflito, atualiza a disponibilidade e permite escolher outro horário."
     ],
     "progress": {
-      "description": "RES-201 aprovada. Implementar a tela administrativa de reservas.",
-      "completed_steps": [],
-      "pending_steps": [
-        "Implementar histórico por colaborador, seleção e cancelamento de reservas.",
-        "Validar atualização de disponibilidade após conflito HTTP 409."
+      "description": "Interface administrativa de reservas validada. Aguardando revisão humana.",
+      "completed_steps": [
+        "Histórico por colaborador, agendamento com horários e cancelamento disponíveis no menu.",
+        "Tratamento de HTTP 409 limpa o horário escolhido, atualiza disponibilidade e preserva os demais campos.",
+        "Fluxo de conflito, criação e cancelamento verificado em navegador com PostgreSQL real."
       ],
-      "modified_files": [],
+      "pending_steps": [
+        "Aguardar aprovação ou feedback humano."
+      ],
+      "modified_files": [
+        "README.md",
+        "frontend/e2e/navigation.spec.ts",
+        "frontend/src/App.tsx",
+        "frontend/src/components/layout/navigation.ts",
+        "frontend/src/features/reservations/admin-reservations-page.tsx",
+        "frontend/src/features/reservations/booking-form.tsx",
+        "frontend/src/features/reservations/reservation-data.ts",
+        "frontend/src/features/reservations/reservation-status.tsx"
+      ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T11:56:31.890194+00:00"
+      "last_updated_at": "2026-12-09T12:04:12.850850+00:00"
     },
     "validation": {
       "commands": [
@@ -1210,8 +1222,58 @@
         "make test-frontend",
         "make test-e2e"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make test-e2e (primeira execução)",
+          "output": "32 testes de backend e 11 jornadas passaram. A jornada nova aguardou um colaborador criado por API depois da consulta do seletor.",
+          "result": "failed",
+          "date": "2026-12-09T12:02:07.663045+00:00",
+          "error_summary": "A fixture do colaborador agora é preparada antes da primeira navegação para Reservas."
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T12:04:12.850850+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-09T12:04:12.850850+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T12:04:12.850850+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes Vitest passaram.",
+          "result": "passed",
+          "date": "2026-12-09T12:04:12.850850+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-09T12:04:12.850850+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-e2e",
+          "output": "32 testes backend com PostgreSQL e 12 jornadas de navegador passaram. Validado conflito HTTP 409 real com busca atualizada, seleção de outro horário, consulta e cancelamento.",
+          "result": "passed",
+          "date": "2026-12-09T12:04:12.850850+00:00",
+          "error_summary": ""
+        }
+      ]
     },
     "review": {
       "status": "pending",
@@ -1443,7 +1505,7 @@
     "id": "DASH-201",
     "title": "Dashboard administrativo",
     "description": "Dashboard administrativo. Depende de RES-201.",
-    "status": "pending",
+    "status": "in_progress",
     "priority": "medium",
     "dependencies": [
       "RES-201"
@@ -1465,12 +1527,15 @@
       "Usar a data de início no fuso America/Bahia para contagens diárias. O gráfico inclui hoje e os seis dias anteriores, inclusive dias com zero. Próximas reservas começam depois do instante atual."
     ],
     "progress": {
-      "description": "",
+      "description": "RES-201 aprovada. Preparar consultas e indicadores do dashboard enquanto a validação independente de ADM-205 termina.",
       "completed_steps": [],
-      "pending_steps": [],
+      "pending_steps": [
+        "Implementar indicadores, série de sete dias e próximas reservas.",
+        "Integrar o painel à área administrativa e validar contagens e fuso."
+      ],
       "modified_files": [],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-09T12:01:30.767381+00:00"
     },
     "validation": {
       "commands": [

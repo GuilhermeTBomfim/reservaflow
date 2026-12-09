@@ -86,7 +86,7 @@ Versione apenas [os registros sanitizados e o relatório](.AI/metrics/REPORT.md)
 
 ## Funcionalidades
 
-O menu principal oferece acesso a **Minha conta**. Master e administrador também encontram **Área administrativa**, **Colaboradores**, **Categorias** e **Recursos**. O link **Administradores** é exclusivo do master. Os mesmos destinos estão disponíveis pelo menu lateral no desktop e pelo botão **Abrir menu** no celular.
+O menu principal oferece acesso a **Minha conta**. Master e administrador também encontram **Área administrativa**, **Colaboradores**, **Categorias**, **Recursos** e **Reservas**. O link **Administradores** é exclusivo do master. Os mesmos destinos estão disponíveis pelo menu lateral no desktop e pelo botão **Abrir menu** no celular.
 
 ### Gestão de administradores
 
@@ -130,3 +130,8 @@ Master e administrador podem consultar a disponibilidade e gerenciar reservas pe
 A data da disponibilidade é interpretada em America/Bahia. Início e fim são instantes com fuso explícito. O início deve estar alinhado à abertura do dia e o período inteiro deve caber na janela. O período inclui o início e exclui o fim, permitindo reservas adjacentes. O PostgreSQL usa uma restrição GiST com `btree_gist` para rejeitar sobreposições com HTTP 409. A migração usa o usuário configurado para o banco. Quando a extensão precisar ser criada, esse usuário deve ter o privilégio `CREATE` no banco.
 
 O cancelamento registra autoria e instante, preserva o histórico e libera o horário. O campo `display_status` indica andamento e conclusão conforme o tempo, inclusive antes do job da Sprint 4. Mudanças de política ou horário que invalidem reservas futuras e tentativas de desativar um recurso com reservas futuras ou em andamento retornam HTTP 409.
+
+
+### Tela de reservas administrativas
+
+Em **Reservas**, escolha um colaborador para consultar o histórico. **Nova reserva** permite escolher um colaborador ativo, um recurso, uma data, a duração e um horário. Se o horário for ocupado antes de salvar, a tela atualiza a disponibilidade e mantém os dados preenchidos. O cancelamento está disponível para reservas que ainda não começaram.
