@@ -1,10 +1,12 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime, time
+from uuid import uuid4
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.categories.models import Category
+from app.resources.images import ResourceImage
 from app.resources.models import Resource, ResourceAvailability
 
 
@@ -21,7 +23,7 @@ class ResourceData:
     name: str
     location: str
     capacity: int
-    image_url: str
+    image_url: str | None
     min_booking_minutes: int
     max_booking_minutes: int
     slot_interval_minutes: int
@@ -88,7 +90,11 @@ def _replace_availability(
 
 
 def save_resource(
-    db: Session, data: ResourceData, resource_id: int | None = None
+    db: Session,
+    data: ResourceData,
+    resource_id: int | None = None,
+    *,
+    image: ResourceImage | None = None,
 ) -> Resource:
     with db.begin():
         # Category deactivation acquires this same lock before checking linked resources.
@@ -97,7 +103,7 @@ def save_resource(
             raise ResourceCategoryNotFound
 
         if resource_id is None:
-            resource = Resource(is_active=True)
+            resource = Resource(is_active=True, image_url="")
             db.add(resource)
         else:
             stored = db.get(Resource, resource_id, with_for_update=True)
@@ -114,12 +120,23 @@ def save_resource(
         resource.name = data.name
         resource.location = data.location
         resource.capacity = data.capacity
-        resource.image_url = data.image_url
         resource.min_booking_minutes = data.min_booking_minutes
         resource.max_booking_minutes = data.max_booking_minutes
         resource.slot_interval_minutes = data.slot_interval_minutes
         resource.updated_at = datetime.now(UTC)
         _replace_availability(resource, data.availability)
+        if image is not None:
+            if resource_id is None:
+                db.flush()
+            resource.image_url = (
+                f"/api/admin/resources/{resource.id}/image?v={uuid4().hex}"
+            )
+            resource.image_content = image.content
+            resource.image_media_type = image.media_type
+        elif data.image_url is not None:
+            resource.image_url = data.image_url
+            resource.image_content = None
+            resource.image_media_type = None
     return resource
 
 
@@ -130,3 +147,15 @@ def deactivate_resource(db: Session, resource_id: int) -> Resource:
             raise ResourceNotFound
         resource.is_active = False
     return resource
+
+
+def get_resource_image(db: Session, resource_id: int) -> ResourceImage:
+    with db.begin():
+        image = db.execute(
+            select(Resource.image_content, Resource.image_media_type).where(
+                Resource.id == resource_id
+            )
+        ).one_or_none()
+    if image is None or image.image_content is None or image.image_media_type is None:
+        raise ResourceNotFound
+    return ResourceImage(image.image_content, image.image_media_type)

@@ -1,9 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "react-router";
+import { useRef, useState, type ChangeEvent } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { InputField } from "@/components/ui/input-field";
 import {
+  imageTypes,
   intervals,
+  maxImageBytes,
   resourceSchema,
   toResourceData,
   weekdays,
@@ -12,6 +15,7 @@ import {
   type ResourceData,
   type ResourceFormValues,
 } from "./resource-data";
+import { BlobImage, StoredResourceImage } from "./resource-image";
 import { WeeklyHours } from "./weekly-hours";
 
 const selectClass =
@@ -23,7 +27,6 @@ function defaults(resource?: Resource): ResourceFormValues {
     location: resource?.location ?? "",
     capacity: resource?.capacity ?? 1,
     category_id: resource?.category_id ?? 0,
-    image_url: resource?.image_url ?? "",
     min_booking_minutes: resource?.min_booking_minutes ?? 30,
     max_booking_minutes: resource?.max_booking_minutes ?? 60,
     slot_interval_minutes: resource?.slot_interval_minutes ?? 30,
@@ -59,7 +62,7 @@ export function ResourceForm({
   busy: boolean;
   error?: string;
   onClose: () => void;
-  onSave: (data: ResourceData) => void;
+  onSave: (data: ResourceData, image?: File) => void;
 }) {
   const form = useForm<ResourceFormValues>({
     resolver: zodResolver(resourceSchema),
@@ -74,13 +77,44 @@ export function ResourceForm({
   const existingInactive =
     resource && !resource.category.is_active ? resource.category : undefined;
   const allowed = active.length > 0 || Boolean(existingInactive);
+  const imageInput = useRef<HTMLInputElement>(null);
+  const [image, setImage] = useState<File>();
+  const [imageError, setImageError] = useState<string>();
+  const previewClass =
+    "border-border bg-background max-h-56 w-full rounded-lg border object-contain";
+
+  function selectImage(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    setImageError(undefined);
+    if (
+      file &&
+      (!imageTypes.includes(file.type) ||
+        file.size === 0 ||
+        file.size > maxImageBytes)
+    ) {
+      event.target.value = "";
+      setImage(undefined);
+      setImageError("Selecione um JPEG, PNG ou WebP de até 4 MB.");
+      return;
+    }
+    setImage(file);
+  }
+
+  function submit(values: ResourceFormValues) {
+    if (imageError || (!resource && !image)) {
+      if (!imageError) setImageError("Selecione uma imagem.");
+      imageInput.current?.focus();
+      return;
+    }
+    onSave(toResourceData(values), image);
+  }
 
   return (
     <FormProvider {...form}>
       <form
         noValidate
         className="grid gap-4"
-        onSubmit={handleSubmit((values) => onSave(toResourceData(values)))}
+        onSubmit={(event) => void handleSubmit(submit)(event)}
       >
         <fieldset disabled={busy} className="grid min-w-0 gap-4">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -142,14 +176,36 @@ export function ResourceForm({
               error={errors.capacity?.message}
               {...register("capacity", { valueAsNumber: true })}
             />
-            <div className="sm:col-span-2">
+            <div className="grid min-w-0 gap-3 sm:col-span-2">
               <InputField
-                label="URL ou caminho da imagem"
-                hint="Use uma URL HTTP(S) ou um caminho como /imagens/sala.webp."
-                required
-                error={errors.image_url?.message}
-                {...register("image_url")}
+                ref={imageInput}
+                label="Imagem do recurso"
+                type="file"
+                accept={imageTypes.join(",")}
+                hint="JPEG, PNG ou WebP de até 4 MB."
+                required={!resource}
+                error={imageError}
+                onChange={selectImage}
+                className="py-2 file:mr-3 file:rounded-md file:border-0 file:bg-accent file:px-3 file:py-1 file:font-medium"
               />
+              {image && !imageError ? (
+                <BlobImage
+                  content={image}
+                  alt="Prévia da imagem selecionada"
+                  className={previewClass}
+                  onError={() =>
+                    setImageError(
+                      "Não foi possível abrir a imagem selecionada.",
+                    )
+                  }
+                />
+              ) : resource?.image_url ? (
+                <StoredResourceImage
+                  src={resource.image_url}
+                  alt="Imagem atual do recurso"
+                  className={previewClass}
+                />
+              ) : null}
             </div>
           </div>
           {categoriesPending && (

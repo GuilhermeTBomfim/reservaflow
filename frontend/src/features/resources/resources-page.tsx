@@ -9,16 +9,18 @@ import { InputField } from "@/components/ui/input-field";
 import { api, responseStatus, useSession } from "@/features/auth/session";
 import {
   listCategoryOptions,
+  readImageBase64,
   resourceEndpoint,
   type Resource,
   type ResourceData,
 } from "./resource-data";
 import { ResourceForm } from "./resource-form";
+import { StoredResourceImage } from "./resource-image";
 
 type ResourcePage = { items: Resource[]; total: number };
 type EditAction =
   { type: "create" } | { type: "edit" | "deactivate"; resource: Resource };
-type Change = { action: EditAction; data?: ResourceData };
+type Change = { action: EditAction; data?: ResourceData; image?: File };
 const pageSize = 20;
 const titles = {
   create: "Novo recurso",
@@ -38,13 +40,25 @@ function positiveParam(value: string | null) {
     : undefined;
 }
 
-async function saveResource({ action, data }: Change) {
+async function saveResource({ action, data, image }: Change) {
+  if (action.type === "deactivate")
+    return (
+      await api.post<Resource>(
+        `${resourceEndpoint}/${action.resource.id}/deactivate`,
+      )
+    ).data;
+  const payload = {
+    ...data,
+    image_upload: image ? await readImageBase64(image) : undefined,
+  };
   if (action.type === "create")
-    return (await api.post<Resource>(resourceEndpoint, data)).data;
-  const endpoint = `${resourceEndpoint}/${action.resource.id}`;
-  if (action.type === "edit")
-    return (await api.put<Resource>(endpoint, data)).data;
-  return (await api.post<Resource>(`${endpoint}/deactivate`)).data;
+    return (await api.post<Resource>(resourceEndpoint, payload)).data;
+  return (
+    await api.put<Resource>(
+      `${resourceEndpoint}/${action.resource.id}`,
+      payload,
+    )
+  ).data;
 }
 
 function Thumbnail({ src }: { src: string }) {
@@ -53,11 +67,9 @@ function Thumbnail({ src }: { src: string }) {
     <span className="bg-accent text-muted-foreground relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg">
       <Image aria-hidden="true" className="size-4" />
       {!failed && (
-        <img
+        <StoredResourceImage
           src={src}
           alt=""
-          loading="lazy"
-          referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
           className="absolute inset-0 size-full object-cover"
         />
@@ -435,7 +447,7 @@ export function ResourcesPage() {
               busy={mutation.isPending}
               error={error}
               onClose={close}
-              onSave={(data) => mutation.mutate({ action, data })}
+              onSave={(data, image) => mutation.mutate({ action, data, image })}
             />
           )}
         </FormDialog>

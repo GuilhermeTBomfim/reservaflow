@@ -1,10 +1,13 @@
+from base64 import b64encode
 from concurrent.futures import ThreadPoolExecutor
+from io import BytesIO
 from secrets import token_hex
 from threading import Barrier
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
 
@@ -256,3 +259,66 @@ def test_resource_creation_serializes_with_category_deactivation(
         assert stored is not None
         assert stored.is_active == (result[0] == 201)
     assert rows["total"] == int(result[0] == 201)
+
+
+def test_uploaded_image_is_validated_private_and_preserved_on_edit(
+    staff: tuple[Engine, TestClient, dict[str, str], dict[str, str]],
+) -> None:
+    _, client, admin, collaborator = staff
+    category = client.post(CATEGORIES, headers=admin, json={"name": "Imagens"})
+    assert category.status_code == 201
+    data = payload(category.json()["id"])
+    del data["image_url"]
+    assert client.post(PATH, headers=admin, json=data).status_code == 422
+
+    with BytesIO() as png:
+        Image.new("RGB", (3, 2), "blue").save(png, "PNG")
+        original = png.getvalue()
+    invalid = client.post(
+        PATH,
+        headers=admin,
+        json={**data, "image_upload": b64encode(b"not an image").decode()},
+    )
+    assert invalid.status_code == 422
+    assert client.get(PATH, headers=admin).json()["total"] == 0
+
+    created = client.post(
+        PATH, headers=admin, json={**data, "image_upload": b64encode(original).decode()}
+    )
+    assert created.status_code == 201
+    resource = created.json()
+    resource_path = f"{PATH}/{resource['id']}"
+    image_url = resource["image_url"]
+    assert image_url.startswith(f"{resource_path}/image?v=")
+    assert "image_upload" not in resource
+    assert client.get(image_url).status_code == 401
+    assert client.get(image_url, headers=collaborator).status_code == 403
+    fetched = client.get(image_url, headers=admin)
+    assert fetched.status_code == 200 and fetched.content == original
+    assert fetched.headers["content-type"] == "image/png"
+    assert fetched.headers["x-content-type-options"] == "nosniff"
+
+    edited = client.put(resource_path, headers=admin, json={**data, "capacity": 8})
+    assert edited.status_code == 200 and edited.json()["image_url"] == image_url
+    assert client.get(image_url, headers=admin).content == original
+    failed = client.put(
+        resource_path,
+        headers=admin,
+        json={**data, "capacity": 9, "image_upload": "invalido"},
+    )
+    assert failed.status_code == 422
+    [stored] = client.get(PATH, headers=admin).json()["items"]
+    assert stored["capacity"] == 8 and stored["image_url"] == image_url
+
+    with BytesIO() as jpeg:
+        Image.new("RGB", (6, 4), "red").save(jpeg, "JPEG")
+        replacement = jpeg.getvalue()
+    replaced = client.put(
+        resource_path,
+        headers=admin,
+        json={**data, "image_upload": b64encode(replacement).decode()},
+    )
+    assert replaced.status_code == 200 and replaced.json()["image_url"] != image_url
+    latest = client.get(replaced.json()["image_url"], headers=admin)
+    assert latest.status_code == 200 and latest.content == replacement
+    assert latest.headers["content-type"] == "image/jpeg"

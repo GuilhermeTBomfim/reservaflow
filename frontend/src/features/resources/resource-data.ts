@@ -21,6 +21,7 @@ type Availability = {
 };
 export type Resource = ResourceData & {
   id: number;
+  image_url: string;
   is_active: boolean;
   category: CategoryOption;
 };
@@ -32,31 +33,23 @@ const integer = (label: string) =>
     .min(1, "Use um valor maior que zero.")
     .max(2_147_483_647, "O número informado é muito grande.");
 
-function hasUnsafeImageCharacters(value: string) {
-  return (
-    value.includes("\\") ||
-    Array.from(value).some((char) => char.charCodeAt(0) < 32)
-  );
-}
+export const imageTypes = ["image/jpeg", "image/png", "image/webp"];
+export const maxImageBytes = 4 * 1024 * 1024;
 
-function validImage(value: string) {
-  if (/\s/u.test(value) || hasUnsafeImageCharacters(value)) return false;
-  try {
-    const decoded = decodeURIComponent(value);
-    if (value.startsWith("/")) {
-      const pathname = decodeURIComponent(value.split(/[?#]/, 1)[0]);
-      return (
-        !decoded.startsWith("//") &&
-        !hasUnsafeImageCharacters(decoded) &&
-        /\.(avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i.test(pathname)
-      );
-    }
-    if (!/^https?:\/\//i.test(value)) return false;
-    const url = new URL(value);
-    return Boolean(url.hostname) && !url.username && !url.password;
-  } catch {
-    return false;
-  }
+export function readImageBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const image =
+        typeof reader.result === "string"
+          ? reader.result.split(",")[1]
+          : undefined;
+      if (image) resolve(image);
+      else reject(new Error("Não foi possível ler a imagem."));
+    };
+    reader.onerror = () => reject(new Error("Não foi possível ler a imagem."));
+    reader.readAsDataURL(file);
+  });
 }
 
 export const validTime = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
@@ -75,15 +68,6 @@ export const resourceSchema = z
       .min(1, "Informe a localização.")
       .max(255, "Use até 255 caracteres."),
     capacity: integer("a capacidade"),
-    image_url: z
-      .string()
-      .trim()
-      .min(1, "Informe a imagem.")
-      .max(2048, "Use até 2.048 caracteres.")
-      .refine(
-        validImage,
-        "Informe uma URL HTTP(S) ou um caminho local de imagem válido.",
-      ),
     min_booking_minutes: integer("a duração mínima"),
     max_booking_minutes: integer("a duração máxima"),
     slot_interval_minutes: z

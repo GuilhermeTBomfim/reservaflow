@@ -792,7 +792,7 @@
       "Os guardas que consultam reservas são entregues em RES-201 e são obrigatórios para o fechamento da Sprint 2."
     ],
     "progress": {
-      "description": "Gestão de recursos, política e horários semanais implementados e validados. Aguardando aprovação humana para liberar RES-201.",
+      "description": "Upload com prévia imediata validado. Aguardando nova aprovação humana de ADM-204.",
       "completed_steps": [
         "Persistência de uma janela por dia com chaves estrangeiras e constraints.",
         "API protegida por papel com validação de imagem, capacidade, duração e horários.",
@@ -800,10 +800,13 @@
         "Menu, listagem, filtros e formulário de recursos integrados.",
         "A interface aplica o mesmo horário aos dias selecionados e permite editar cada janela.",
         "A criação concorrente de recurso e a desativação de categoria preservam o vínculo válido, verificadas no PostgreSQL.",
-        "Jornada de recursos, layout responsivo e acesso pelo master no Compose local verificados."
+        "Jornada de recursos, layout responsivo e acesso pelo master no Compose local verificados.",
+        "Campo de arquivo com prévia local imediata e imagem persistida exibida na edição.",
+        "Imagem validada pelo conteúdo e vinculada ao recurso no PostgreSQL. Edições sem arquivo preservam a imagem.",
+        "Feedback de upload atendido. Prévia local, persistência e preservação ao editar validadas; Compose local atualizado."
       ],
       "pending_steps": [
-        "Aguardar aprovação ou feedback humano.",
+        "Aguardar nova aprovação ou feedback humano.",
         "Implementar em RES-201 os guardas que consultam reservas futuras ou em andamento, conforme planejamento."
       ],
       "modified_files": [
@@ -825,10 +828,15 @@
         "frontend/src/features/resources/resource-data.ts",
         "frontend/src/features/resources/resource-form.tsx",
         "frontend/src/features/resources/resources-page.tsx",
-        "frontend/src/features/resources/weekly-hours.tsx"
+        "frontend/src/features/resources/weekly-hours.tsx",
+        "backend/app/resources/images.py",
+        "backend/migrations/versions/0005_resource_image.py",
+        "backend/pyproject.toml",
+        "backend/uv.lock",
+        "frontend/src/features/resources/resource-image.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T01:28:41.197529+00:00"
+      "last_updated_at": "2026-12-09T05:22:37.344910+00:00"
     },
     "validation": {
       "commands": [
@@ -923,12 +931,87 @@
           "result": "passed",
           "date": "2026-12-09T01:28:41.197529+00:00",
           "error_summary": ""
+        },
+        {
+          "command": "make lint-frontend (primeira execução)",
+          "output": "A regra react-hooks/refs sinalizou a referência ao campo da imagem na preparação do evento de envio.",
+          "result": "failed",
+          "date": "2026-12-09T05:22:37.344910+00:00",
+          "error_summary": "O envio agora chama o callback durante o evento do formulário. Lint e testes foram repetidos."
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T05:22:37.344910+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-09T05:22:37.344910+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T05:22:37.344910+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram. 23 integrações executadas separadamente com PostgreSQL.",
+          "result": "passed",
+          "date": "2026-12-09T05:22:37.344910+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T05:22:37.344910+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes passaram.",
+          "result": "passed",
+          "date": "2026-12-09T05:22:37.344910+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-09T05:22:37.344910+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-e2e",
+          "output": "25 testes backend com PostgreSQL e 12 jornadas Playwright passaram. Validados arquivo inválido, prévia decodificada antes de salvar, imagem persistida na edição, substituição e acesso por papel.",
+          "result": "passed",
+          "date": "2026-12-09T05:22:37.344910+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make dev && make migrate; Playwright no Compose local",
+          "output": "Migração aplicada no ambiente local. A conta master abriu o cadastro e visualizou a imagem selecionada em desktop e celular antes de salvar.",
+          "result": "passed",
+          "date": "2026-12-09T05:22:37.344910+00:00",
+          "error_summary": ""
         }
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "changes_requested",
+      "feedback": [
+        {
+          "pedido": "Trocar o campo de URL ou caminho da imagem no cadastro de recursos por um upload e mostrar a imagem assim que for selecionada.",
+          "data": "2026-12-09T01:34:07.580092+00:00"
+        }
+      ]
     }
   },
   {

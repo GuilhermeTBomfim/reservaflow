@@ -132,9 +132,26 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
     await dialog
       .getByRole("combobox", { name: "Categoria" })
       .selectOption({ label: categoryName });
-    await dialog
-      .getByLabel("URL ou caminho da imagem")
-      .fill("/imagens/sala.webp");
+    const image = dialog.getByLabel("Imagem do recurso");
+    await image.setInputFiles({
+      name: "arquivo.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("conteúdo de teste"),
+    });
+    await expect(
+      dialog.getByText("Selecione um JPEG, PNG ou WebP de até 4 MB."),
+    ).toBeVisible();
+    await image.setInputFiles({
+      name: "sala.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAMAAAACCAIAAAASFvFNAAAAFUlEQVR4nGP0d3vKwMDAwMDAxAADABo6AX7IYO+CAAAAAElFTkSuQmCC",
+        "base64",
+      ),
+    });
+    const preview = dialog.getByAltText("Prévia da imagem selecionada");
+    await expect(preview).toBeVisible();
+    await expect(preview).toHaveJSProperty("naturalWidth", 3);
     await dialog.getByLabel("Capacidade").fill("2.5");
     await save.click();
     await expect(dialog.getByText("Informe um número inteiro.")).toBeVisible();
@@ -168,6 +185,8 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
     await expect(row).toBeVisible();
     await row.getByRole("button", { name: `Editar ${name}` }).click();
     const edit = page.getByRole("dialog", { name: "Editar recurso" });
+    const storedImage = edit.getByAltText("Imagem atual do recurso");
+    await expect(storedImage).toHaveJSProperty("naturalWidth", 3);
     await expect(
       edit.getByLabel("Início de Quarta-feira", { exact: true }),
     ).toHaveValue("08:30");
@@ -178,6 +197,7 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
     await expect(
       edit.getByLabel("Fim de Quarta-feira", { exact: true }),
     ).toHaveValue("18:00");
+    await expect(storedImage).toHaveJSProperty("naturalWidth", 3);
     await edit.getByRole("button", { name: "Cancelar" }).click();
 
     await row.getByRole("button", { name: `Desativar ${name}` }).click();

@@ -17,6 +17,11 @@ from pydantic import (
 
 from app.auth.dependencies import Database, require_roles
 from app.auth.schemas import Name
+from app.resources.images import (
+    MAX_BASE64_LENGTH,
+    InvalidResourceImage,
+    decode_resource_image,
+)
 from app.resources.service import (
     ResourceCategoryInactive,
     ResourceCategoryNotFound,
@@ -24,6 +29,7 @@ from app.resources.service import (
     ResourceNotFound,
     WeeklyWindow,
     deactivate_resource,
+    get_resource_image,
     list_resources,
     save_resource,
 )
@@ -68,7 +74,6 @@ class ResourceFields(BaseModel):
     name: str
     location: str
     capacity: int
-    image_url: str
     min_booking_minutes: int
     max_booking_minutes: int
     slot_interval_minutes: int
@@ -80,9 +85,15 @@ class ResourceInput(ResourceFields):
     name: Name
     location: Name
     capacity: PositiveInt
-    image_url: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2048)
-    ]
+    image_url: (
+        Annotated[
+            str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2048)
+        ]
+        | None
+    ) = None
+    image_upload: (
+        Annotated[str, Field(min_length=1, max_length=MAX_BASE64_LENGTH)] | None
+    ) = None
     min_booking_minutes: PositiveInt
     max_booking_minutes: PositiveInt
     slot_interval_minutes: PositiveInt
@@ -90,7 +101,9 @@ class ResourceInput(ResourceFields):
 
     @field_validator("image_url")
     @classmethod
-    def validate_image(cls, value: str) -> str:
+    def validate_image(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
         try:
             decoded = unquote(value, errors="strict")
         except UnicodeDecodeError:
@@ -120,6 +133,8 @@ class ResourceInput(ResourceFields):
 
     @model_validator(mode="after")
     def validate_policy(self) -> Self:
+        if self.image_upload is not None and self.image_url is not None:
+            raise ValueError("Informe apenas uma imagem.")
         interval = self.slot_interval_minutes
         minimum = self.min_booking_minutes
         maximum = self.max_booking_minutes
@@ -137,7 +152,7 @@ class ResourceInput(ResourceFields):
 
     def to_data(self) -> ResourceData:
         return ResourceData(
-            **self.model_dump(exclude={"availability"}),
+            **self.model_dump(exclude={"availability", "image_upload"}),
             availability=tuple(
                 WeeklyWindow(window.day_of_week, window.start_time, window.end_time)
                 for window in self.availability
@@ -156,6 +171,7 @@ class ResourceResponse(ResourceFields):
     model_config = ConfigDict(from_attributes=True)
     id: int
     is_active: bool
+    image_url: str
     category: ResourceCategory
     availability: list[WindowResponse]
 
@@ -199,8 +215,23 @@ def index(
 def _save(
     payload: ResourceInput, db: Database, resource_id: int | None = None
 ) -> ResourceResponse:
+    if (
+        resource_id is None
+        and payload.image_url is None
+        and payload.image_upload is None
+    ):
+        raise HTTPException(422, "Selecione a imagem do recurso.")
     try:
-        resource = save_resource(db, payload.to_data(), resource_id)
+        image = (
+            decode_resource_image(payload.image_upload)
+            if payload.image_upload is not None
+            else None
+        )
+        resource = save_resource(db, payload.to_data(), resource_id, image=image)
+    except InvalidResourceImage:
+        raise HTTPException(
+            422, "A imagem deve ser um JPEG, PNG ou WebP válido de até 4 MB."
+        ) from None
     except ResourceNotFound:
         raise HTTPException(404, "Recurso não encontrado.") from None
     except ResourceCategoryNotFound:
@@ -229,3 +260,22 @@ def deactivate(resource_id: ResourceId, db: Database) -> ResourceResponse:
     except ResourceNotFound:
         raise HTTPException(404, "Recurso não encontrado.") from None
     return ResourceResponse.model_validate(resource)
+
+
+@router.get(
+    "/{resource_id}/image",
+    responses={200: {"content": {"image/jpeg": {}, "image/png": {}, "image/webp": {}}}},
+)
+def image(resource_id: ResourceId, db: Database) -> Response:
+    try:
+        uploaded = get_resource_image(db, resource_id)
+    except ResourceNotFound:
+        raise HTTPException(404, "Imagem não encontrada.") from None
+    return Response(
+        content=uploaded.content,
+        media_type=uploaded.media_type,
+        headers={
+            "Cache-Control": "private, no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

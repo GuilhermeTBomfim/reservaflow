@@ -6,6 +6,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Identity,
+    LargeBinary,
     SmallInteger,
     String,
     Text,
@@ -32,6 +33,8 @@ class Resource(Base):
     location: Mapped[str] = mapped_column(String(255))
     capacity: Mapped[int]
     image_url: Mapped[str] = mapped_column(Text)
+    image_content: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
+    image_media_type: Mapped[str | None] = mapped_column(String(16), deferred=True)
     is_active: Mapped[bool] = mapped_column(Boolean, server_default=true())
     min_booking_minutes: Mapped[int]
     max_booking_minutes: Mapped[int]
