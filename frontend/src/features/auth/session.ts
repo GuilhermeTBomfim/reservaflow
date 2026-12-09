@@ -53,15 +53,48 @@ export function responseStatus(error: unknown) {
   return axios.isAxiosError(error) ? error.response?.status : undefined;
 }
 
+function expiresSoon(token: string) {
+  const payload = token.split(".")[1];
+  if (!payload) return false;
+  try {
+    const { exp } = JSON.parse(
+      atob(payload.replace(/-/g, "+").replace(/_/g, "/")),
+    ) as {
+      exp?: unknown;
+    };
+    return typeof exp === "number" && exp <= Date.now() / 1000 + 5;
+  } catch {
+    return false;
+  }
+}
+
+async function readUser(token: string) {
+  const { data } = await authHttp.get<SessionUser>("/me", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return data;
+}
+
 function refreshToken() {
   if (refreshFlight) return refreshFlight;
 
   const started = generation;
+  const expectedUser = useSession.getState().user;
   refreshFlight = authHttp
     .post<{ access_token: string }>("/refresh")
-    .then(({ data }) => {
+    .then(async ({ data }) => {
       if (started !== generation) throw new axios.CanceledError();
-      useSession.setState({ token: data.access_token });
+      if (expectedUser) {
+        const user = await readUser(data.access_token);
+        if (started !== generation) throw new axios.CanceledError();
+        if (user.id !== expectedUser.id || user.role !== expectedUser.role) {
+          clearSession("guest");
+          throw new axios.CanceledError();
+        }
+        useSession.setState({ token: data.access_token, user });
+      } else {
+        useSession.setState({ token: data.access_token });
+      }
       return data.access_token;
     })
     .catch((error: unknown) => {
@@ -77,11 +110,9 @@ function refreshToken() {
 }
 
 async function loadUser(token: string, started: number) {
-  const { data } = await authHttp.get<SessionUser>("/me", {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+  const user = await readUser(token);
   if (started !== generation) throw new axios.CanceledError();
-  useSession.setState({ status: "active", token, user: data });
+  useSession.setState({ status: "active", token, user });
 }
 
 export function restoreSession() {
@@ -153,7 +184,12 @@ type SessionRequest = InternalAxiosRequestConfig & {
 
 api.interceptors.request.use(async (config: SessionRequest) => {
   const started = config.sessionGeneration ?? generation;
-  if (refreshFlight) await refreshFlight;
+  const currentToken = useSession.getState().token;
+  if (started === generation && !config.signal?.aborted) {
+    if (refreshFlight) await refreshFlight;
+    else if (currentToken && !config.retried && expiresSoon(currentToken))
+      await refreshToken();
+  }
   if (started !== generation || config.signal?.aborted) {
     throw new axios.CanceledError();
   }

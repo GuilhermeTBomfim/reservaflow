@@ -62,11 +62,16 @@ test("401 concorrentes compartilham a mesma renovação e repetem só as leitura
   const waitForRefresh = new Promise<void>((resolve) => {
     releaseRefresh = resolve;
   });
-  const refresh = vi.fn<AxiosAdapter>(async (config) => {
+  const refresh = vi.fn(async () => {
     await waitForRefresh;
-    return response(config, 200, { access_token: "renewed-token" });
+    return { access_token: "renewed-token" };
   });
-  authHttp.defaults.adapter = refresh;
+  authHttp.defaults.adapter = async (config) =>
+    response(
+      config,
+      200,
+      config.url === "/me" ? useSession.getState().user : await refresh(),
+    );
   api.defaults.adapter = async (config) => {
     if (config.method === "post") {
       writes.push(config.headers.get("Authorization"));
@@ -132,4 +137,54 @@ test("logout limpa cache e memória e aguarda a rotação antes de revogar a ses
   expect(await reading).toBeInstanceOf(AxiosError);
   expect(routes).toEqual(["/refresh", "/logout"]);
   expect(useSession.getState().token).toBeNull();
+});
+
+test("renova antes da primeira escrita após a expiração", async () => {
+  authenticated();
+  const user = useSession.getState().user;
+  useSession.setState({
+    token: `header.${btoa(JSON.stringify({ exp: 1 }))}.signature`,
+  });
+  authHttp.defaults.adapter = async (config) =>
+    response(
+      config,
+      200,
+      config.url === "/me" ? user : { access_token: "renewed-token" },
+    );
+  const write = vi.fn<AxiosAdapter>(async (config) => {
+    expect(config.headers.get("Authorization")).toBe("Bearer renewed-token");
+    return response(config, 204);
+  });
+  api.defaults.adapter = write;
+  await api.put("/users/me", {});
+  expect(write).toHaveBeenCalledTimes(1);
+});
+
+test("limpa a sessão privada quando a renovação retorna outra identidade", async () => {
+  authenticated();
+  const user = useSession.getState().user;
+  queryClient.setQueryData(["private", 1], "private fixture");
+  useSession.setState({
+    token: `header.${btoa(JSON.stringify({ exp: 1 }))}.signature`,
+  });
+  authHttp.defaults.adapter = async (config) =>
+    response(
+      config,
+      200,
+      config.url === "/me"
+        ? { ...user, id: 2 }
+        : { access_token: "other-token" },
+    );
+  const write = vi.fn<AxiosAdapter>();
+  api.defaults.adapter = write;
+  await expect(api.put("/users/me", {})).rejects.toMatchObject({
+    code: "ERR_CANCELED",
+  });
+  expect(write).not.toHaveBeenCalled();
+  expect(queryClient.getQueryData(["private", 1])).toBeUndefined();
+  expect(useSession.getState()).toMatchObject({
+    status: "guest",
+    token: null,
+    user: null,
+  });
 });
