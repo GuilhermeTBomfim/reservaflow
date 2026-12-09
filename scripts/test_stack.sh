@@ -3,6 +3,8 @@ set -eu
 
 # A execução usa um projeto e portas próprios, com PostgreSQL em tmpfs.
 project="reservaflow-check-$(date +%s)-$$"
+export POSTGRES_DB=reservaflow POSTGRES_USER=reservaflow
+export POSTGRES_PASSWORD="$(python3 -c 'from secrets import token_hex; print(token_hex(32))')"
 export RESERVAFLOW_FRONTEND_PORT=0 RESERVAFLOW_BACKEND_PORT=0 RESERVAFLOW_MAILPIT_PORT=0
 export RESERVAFLOW_AUTH_JWT_SECRET="$(python3 -c 'from secrets import token_hex; print(token_hex(32))')"
 export RESERVAFLOW_AUTH_COOKIE_SECURE=false
@@ -61,8 +63,8 @@ PY
 postgres_address=$(compose port postgres 5432)
 mailpit_address=$(compose port mailpit 8025)
 export RESERVAFLOW_DB_HOST=127.0.0.1 RESERVAFLOW_DB_PORT="${postgres_address##*:}"
-export RESERVAFLOW_DB_NAME=reservaflow RESERVAFLOW_DB_USER=reservaflow
-export RESERVAFLOW_DB_PASSWORD=reservaflow_local
+export RESERVAFLOW_DB_NAME="$POSTGRES_DB" RESERVAFLOW_DB_USER="$POSTGRES_USER"
+export RESERVAFLOW_DB_PASSWORD="$POSTGRES_PASSWORD"
 RESERVAFLOW_TEST_POSTGRES=1 \
     RESERVAFLOW_TEST_STACK_URL="http://$backend_address" RESERVAFLOW_TEST_MAILPIT_URL="http://$mailpit_address" \
     "${UV:-uv}" run --project backend --locked python -m pytest backend/tests
