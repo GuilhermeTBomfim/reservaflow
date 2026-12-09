@@ -770,7 +770,7 @@
     "id": "ADM-204",
     "title": "Recursos, política e horários semanais",
     "description": "Recursos, política e horários semanais. Depende de ADM-203.",
-    "status": "in_progress",
+    "status": "in_review",
     "priority": "high",
     "dependencies": [
       "ADM-203"
@@ -792,15 +792,43 @@
       "Os guardas que consultam reservas são entregues em RES-201 e são obrigatórios para o fechamento da Sprint 2."
     ],
     "progress": {
-      "description": "ADM-203 aprovada. Implementar cadastro e gestão de recursos, políticas de duração e horários semanais.",
-      "completed_steps": [],
-      "pending_steps": [
-        "Implementar schema, API e gestão de recursos no menu administrativo.",
-        "Validar regras, concorrência com desativação de categorias e fluxo do navegador."
+      "description": "Gestão de recursos, política e horários semanais implementados e validados. Aguardando aprovação humana para liberar RES-201.",
+      "completed_steps": [
+        "Persistência de uma janela por dia com chaves estrangeiras e constraints.",
+        "API protegida por papel com validação de imagem, capacidade, duração e horários.",
+        "Escrita transacional bloqueia categoria de destino antes do recurso, em coordenação com ADM-203.",
+        "Menu, listagem, filtros e formulário de recursos integrados.",
+        "A interface aplica o mesmo horário aos dias selecionados e permite editar cada janela.",
+        "A criação concorrente de recurso e a desativação de categoria preservam o vínculo válido, verificadas no PostgreSQL.",
+        "Jornada de recursos, layout responsivo e acesso pelo master no Compose local verificados."
       ],
-      "modified_files": [],
+      "pending_steps": [
+        "Aguardar aprovação ou feedback humano.",
+        "Implementar em RES-201 os guardas que consultam reservas futuras ou em andamento, conforme planejamento."
+      ],
+      "modified_files": [
+        "backend/app/main.py",
+        "backend/app/resources/models.py",
+        "backend/app/resources/routes.py",
+        "backend/app/resources/service.py",
+        "backend/migrations/versions/0004_resource_availability.py",
+        "backend/tests/test_identity.py",
+        "README.md",
+        "backend/tests/conftest.py",
+        "backend/tests/test_auth.py",
+        "backend/tests/test_resources.py",
+        "frontend/e2e/navigation.spec.ts",
+        "frontend/src/App.tsx",
+        "frontend/src/components/layout/navigation.ts",
+        "frontend/src/components/ui/form-dialog.tsx",
+        "frontend/src/features/categories/categories-page.tsx",
+        "frontend/src/features/resources/resource-data.ts",
+        "frontend/src/features/resources/resource-form.tsx",
+        "frontend/src/features/resources/resources-page.tsx",
+        "frontend/src/features/resources/weekly-hours.tsx"
+      ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T01:17:10.097998+00:00"
+      "last_updated_at": "2026-12-09T01:28:41.197529+00:00"
     },
     "validation": {
       "commands": [
@@ -810,8 +838,93 @@
         "make lint-frontend",
         "make test-frontend"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make typecheck",
+          "output": "Mypy apontou tipos de fixtures e dos resultados concorrentes.",
+          "result": "failed",
+          "date": "2026-12-09T01:26:36.539722+00:00",
+          "error_summary": "Adicionadas anotações e conversão dos códigos de status."
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint rejeitou caracteres de controle na expressão regular do validador de imagem.",
+          "result": "failed",
+          "date": "2026-12-09T01:26:36.539722+00:00",
+          "error_summary": "A validação inspeciona os caracteres diretamente e mantém a rejeição."
+        },
+        {
+          "command": "make test-e2e",
+          "output": "24 integrações de backend passaram em PostgreSQL e 11 testes de navegador passaram. A jornada do master aguardou uma categoria ausente das opções em cache.",
+          "result": "failed",
+          "date": "2026-12-09T01:26:36.539722+00:00",
+          "error_summary": "Preparada a categoria antes de iniciar o teste de navegação e carregar as opções."
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T01:28:41.197529+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-09T01:28:41.197529+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T01:28:41.197529+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram. 22 integrações executadas separadamente com PostgreSQL.",
+          "result": "passed",
+          "date": "2026-12-09T01:28:41.197529+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T01:28:41.197529+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes passaram.",
+          "result": "passed",
+          "date": "2026-12-09T01:28:41.197529+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-09T01:28:41.197529+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-e2e",
+          "output": "24 testes backend com PostgreSQL e 12 jornadas Playwright passaram. A migração foi revertida e reaplicada em schema descartável e o formulário foi validado a 320, 390, 768 e 1440 px.",
+          "result": "passed",
+          "date": "2026-12-09T01:28:41.197529+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make dev && make migrate; Playwright no Compose local",
+          "output": "Migração aplicada no banco de desenvolvimento. Master abriu Recursos pelo menu, listagem retornou HTTP 200 e o formulário exibiu política e horários.",
+          "result": "passed",
+          "date": "2026-12-09T01:28:41.197529+00:00",
+          "error_summary": ""
+        }
+      ]
     },
     "review": {
       "status": "pending",

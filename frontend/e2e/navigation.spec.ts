@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
 const sections = [
@@ -13,6 +14,7 @@ const sections = [
     action: "Novo colaborador",
   },
   { label: "Categorias", path: "/admin/categorias", action: "Nova categoria" },
+  { label: "Recursos", path: "/admin/recursos", action: "Novo recurso" },
   { label: "Minha conta", path: "/app" },
 ];
 
@@ -32,17 +34,27 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
   ).toBeVisible();
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill(password);
-  const [grant] = await Promise.all([
+  const [grant, login] = await Promise.all([
     page.waitForResponse((reply) =>
       reply.url().endsWith("/api/auth/admin-access"),
     ),
+    page.waitForResponse((reply) => reply.url().endsWith("/api/auth/login")),
     page.getByRole("button", { name: "Entrar", exact: true }).click(),
   ]);
   expect(grant.status()).toBe(204);
+  expect(login.status()).toBe(200);
   await expect(page).toHaveURL(/\/admin$/);
 
   const menu = page.getByRole("navigation", { name: "Navegação principal" });
   const main = page.getByRole("main");
+  const categoryName = `Salas ${randomUUID()}`;
+  const category = await page.request.post("/api/admin/categories", {
+    headers: {
+      Authorization: `Bearer ${(await login.json()).access_token as string}`,
+    },
+    data: { name: categoryName },
+  });
+  expect(category.status()).toBe(201);
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const mobile = width < 1024;
@@ -72,7 +84,7 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
             .getByRole("table")
             .or(
               main.getByText(
-                /^Nenhum(a)? (administrador|colaborador|categoria) encontrad[oa] nesta página\.$/,
+                /^Nenhum(a)? (administrador|colaborador|categoria|recurso) encontrad[oa] nesta página\.$/,
               ),
             ),
         ).toBeVisible();
@@ -81,7 +93,7 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
         await expect(
           main.getByRole("link", { name: "Minha conta" }),
         ).toHaveAttribute("href", "/app");
-        for (const child of sections.slice(1, 4)) {
+        for (const child of sections.filter(({ action }) => action)) {
           await expect(
             main.getByRole("link", { name: child.label, exact: true }),
           ).toHaveAttribute("href", child.path);
@@ -97,4 +109,79 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
       ).toBeLessThanOrEqual(width);
     }
   }
+
+  await test.step("cadastra, reaplica horários, edita e desativa um recurso", async () => {
+    await page.getByRole("button", { name: "Abrir menu" }).click();
+    await menu.getByRole("link", { name: "Recursos" }).click();
+
+    const name = `Ipê ${randomUUID()}`;
+    await main.getByRole("button", { name: "Novo recurso" }).click();
+    const dialog = page.getByRole("dialog", { name: "Novo recurso" });
+    for (const width of [320, 768, 1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(dialog).toBeVisible();
+      expect(
+        await dialog.evaluate((element) => element.scrollWidth),
+      ).toBeLessThanOrEqual(
+        await dialog.evaluate((element) => element.clientWidth),
+      );
+    }
+    const save = dialog.getByRole("button", { name: "Salvar" });
+    await dialog.getByRole("textbox", { name: "Nome", exact: true }).fill(name);
+    await dialog.getByLabel("Localização").fill("Térreo");
+    await dialog
+      .getByRole("combobox", { name: "Categoria" })
+      .selectOption({ label: categoryName });
+    await dialog
+      .getByLabel("URL ou caminho da imagem")
+      .fill("/imagens/sala.webp");
+    await dialog.getByLabel("Capacidade").fill("2.5");
+    await save.click();
+    await expect(dialog.getByText("Informe um número inteiro.")).toBeVisible();
+    await dialog.getByLabel("Capacidade").fill("5");
+    await save.click();
+    await expect(
+      dialog.getByText("Selecione ao menos um dia da semana."),
+    ).toBeVisible();
+    await dialog.getByRole("checkbox", { name: "Segunda-feira" }).check();
+    await dialog.getByRole("checkbox", { name: "Quarta-feira" }).check();
+    await dialog.getByLabel("Início para os dias selecionados").fill("08:30");
+    await dialog.getByLabel("Fim para os dias selecionados").fill("17:30");
+    await dialog
+      .getByRole("button", { name: "Aplicar aos dias selecionados" })
+      .click();
+    await expect(
+      dialog.getByLabel("Início de Segunda-feira", { exact: true }),
+    ).toHaveValue("08:30");
+    await expect(
+      dialog.getByLabel("Fim de Quarta-feira", { exact: true }),
+    ).toHaveValue("17:30");
+    await expect(
+      dialog.getByLabel("Início de Terça-feira", { exact: true }),
+    ).toHaveCount(0);
+    await save.click();
+    await expect(dialog).toHaveCount(0);
+
+    await main.getByRole("searchbox").fill(name);
+    await main.getByRole("button", { name: "Aplicar filtros" }).click();
+    const row = main.getByRole("row").filter({ hasText: name });
+    await expect(row).toBeVisible();
+    await row.getByRole("button", { name: `Editar ${name}` }).click();
+    const edit = page.getByRole("dialog", { name: "Editar recurso" });
+    await expect(
+      edit.getByLabel("Início de Quarta-feira", { exact: true }),
+    ).toHaveValue("08:30");
+    await edit.getByLabel("Fim de Quarta-feira", { exact: true }).fill("18:00");
+    await edit.getByRole("button", { name: "Salvar" }).click();
+    await expect(edit).toHaveCount(0);
+    await row.getByRole("button", { name: `Editar ${name}` }).click();
+    await expect(
+      edit.getByLabel("Fim de Quarta-feira", { exact: true }),
+    ).toHaveValue("18:00");
+    await edit.getByRole("button", { name: "Cancelar" }).click();
+
+    await row.getByRole("button", { name: `Desativar ${name}` }).click();
+    await page.getByRole("button", { name: "Confirmar desativação" }).click();
+    await expect(row).toContainText("Inativo");
+  });
 });

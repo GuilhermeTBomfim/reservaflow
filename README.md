@@ -86,7 +86,7 @@ Versione apenas [os registros sanitizados e o relatório](.AI/metrics/REPORT.md)
 
 ## Funcionalidades
 
-O menu principal oferece acesso a **Minha conta**. Master e administrador também encontram **Área administrativa**, **Colaboradores** e **Categorias**. O link **Administradores** é exclusivo do master. Os mesmos destinos estão disponíveis pelo menu lateral no desktop e pelo botão **Abrir menu** no celular.
+O menu principal oferece acesso a **Minha conta**. Master e administrador também encontram **Área administrativa**, **Colaboradores**, **Categorias** e **Recursos**. O link **Administradores** é exclusivo do master. Os mesmos destinos estão disponíveis pelo menu lateral no desktop e pelo botão **Abrir menu** no celular.
 
 ### Gestão de administradores
 
@@ -109,3 +109,9 @@ Na área administrativa, master e administrador podem buscar, filtrar, cadastrar
 Master e administrador podem buscar, filtrar, cadastrar, renomear e desativar categorias em **Área administrativa → Categorias**. Nomes são comparados sem espaços nas pontas e sem distinção de maiúsculas e minúsculas, com os acentos preservados. Uma categoria com recurso ativo vinculado permanece ativa.
 
 A API usa `/api/admin/categories`, com busca, filtro de situação, paginação e desativação lógica. A desativação consulta os vínculos ativos sob o bloqueio da categoria no PostgreSQL.
+
+### Gestão de recursos
+
+Master e administrador gerenciam **Recursos** pelo menu. O cadastro exige nome, localização, categoria ativa, capacidade inteira positiva e uma URL HTTP(S) ou um caminho local de imagem. A política exige durações positivas múltiplas do intervalo de início. Marque os dias da semana para preencher os horários individualmente ou aplicar a mesma janela aos dias marcados. Cada janela deve começar e terminar no mesmo dia, no fuso America/Bahia.
+
+A API `/api/admin/resources` permite listar com busca, categoria e situação, cadastrar, editar e desativar recursos. A tabela `resource_availability` armazena uma janela por dia. As alterações de vínculo são coordenadas com a desativação de categorias por bloqueio transacional. As regras que consultam reservas futuras ou em andamento entram em `RES-201`.

@@ -1,6 +1,7 @@
 import {
   CircleUserRound,
   LayoutGrid,
+  MapPinHouse,
   ShieldCheck,
   Tags,
   UsersRound,
@@ -35,6 +36,7 @@ const administratorNavigation: NavigationItem = {
 const managementNavigation: NavigationItem[] = [
   { to: "/admin/colaboradores", label: "Colaboradores", icon: UsersRound },
   { to: "/admin/categorias", label: "Categorias", icon: Tags },
+  { to: "/admin/recursos", label: "Recursos", icon: MapPinHouse },
 ];
 
 export function managementLinks(role: Role | undefined): NavigationItem[] {

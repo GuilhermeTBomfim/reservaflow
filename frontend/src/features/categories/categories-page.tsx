@@ -95,6 +95,9 @@ export function CategoriesPage() {
         );
       }
       void client.invalidateQueries({ queryKey: key });
+      void client.invalidateQueries({
+        queryKey: ["private", userId, "resources"],
+      });
       setNotice(success[completed.type]);
       close();
     },

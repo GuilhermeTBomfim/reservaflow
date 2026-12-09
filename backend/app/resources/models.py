@@ -1,9 +1,24 @@
-from datetime import datetime
+from datetime import datetime, time
+from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Identity, String, Text, func, true
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import (
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Identity,
+    SmallInteger,
+    String,
+    Text,
+    Time,
+    func,
+    true,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+
+if TYPE_CHECKING:
+    from app.categories.models import Category
 
 
 class Resource(Base):
@@ -27,3 +42,21 @@ class Resource(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+    category: Mapped["Category"] = relationship(lazy="selectin")
+    availability: Mapped[list["ResourceAvailability"]] = relationship(
+        cascade="all, delete-orphan",
+        lazy="selectin",
+        order_by="ResourceAvailability.day_of_week",
+    )
+
+
+class ResourceAvailability(Base):
+    __tablename__ = "resource_availability"
+
+    id: Mapped[int] = mapped_column(Identity(), primary_key=True)
+    resource_id: Mapped[int] = mapped_column(
+        ForeignKey("resources.id", ondelete="RESTRICT")
+    )
+    day_of_week: Mapped[int] = mapped_column(SmallInteger)
+    start_time: Mapped[time] = mapped_column(Time)
+    end_time: Mapped[time] = mapped_column(Time)

@@ -1,4 +1,3 @@
-from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from secrets import token_hex
@@ -6,13 +5,11 @@ from threading import Barrier
 
 import jwt
 import pytest
-from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, select, update
 from sqlalchemy.orm import Session
 
 from app.auth.config import AuthSettings
-from app.auth.dependencies import get_auth_settings, get_db
 from app.auth.limits import record_attempt
 from app.auth.models import RefreshSession
 from app.auth.passwords import password_hash
@@ -33,25 +30,6 @@ from app.users.models import User
 ORIGIN = "https://reservas.example.org"
 PROHIBITED = "https://outro.example.org"
 ORIGIN_HEADER = {"Origin": ORIGIN}
-
-
-@pytest.fixture
-def configured_auth(
-    identity_db: tuple[Engine, Config], monkeypatch: pytest.MonkeyPatch
-) -> tuple[Engine, AuthSettings]:
-    engine, _ = identity_db
-    monkeypatch.setenv("RESERVAFLOW_AUTH_JWT_SECRET", token_hex(32))
-    monkeypatch.setenv("RESERVAFLOW_AUTH_ALLOWED_ORIGINS", f'["{ORIGIN}"]')
-    monkeypatch.setenv("RESERVAFLOW_AUTH_COOKIE_SECURE", "true")
-    settings = AuthSettings()
-
-    def test_db() -> Iterator[Session]:
-        with Session(engine, expire_on_commit=False) as session:
-            yield session
-
-    monkeypatch.setitem(app.dependency_overrides, get_db, test_db)
-    monkeypatch.setitem(app.dependency_overrides, get_auth_settings, lambda: settings)
-    return engine, settings
 
 
 def create_account(client: TestClient, email: str) -> str:
