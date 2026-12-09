@@ -99,7 +99,7 @@ export function ProfileForm({ user }: { user: SessionUser }) {
       >
         <fieldset
           disabled={mutation.isPending}
-          className="grid min-w-0 gap-4 sm:grid-cols-2"
+          className="grid min-w-0 items-start gap-4 sm:grid-cols-2"
         >
           <InputField
             label="Nome"
@@ -125,15 +125,23 @@ export function ProfileForm({ user }: { user: SessionUser }) {
               {...register("email")}
             />
           </div>
-          <div className="sm:col-span-2">
-            <InputField
-              label="Nova senha"
-              hint="Use pelo menos 8 caracteres para trocar a senha."
-              type="password"
-              autoComplete="new-password"
-              error={errors.new_password?.message}
-              {...register("new_password")}
-            />
+          <div className="border-border grid gap-3 border-t pt-4 sm:col-span-2">
+            <div>
+              <h3 className="text-base font-semibold">Segurança</h3>
+              <p className="text-muted-foreground text-xs">
+                Preencha a nova senha se quiser alterá-la.
+              </p>
+            </div>
+            <div className="max-w-sm">
+              <InputField
+                label="Nova senha"
+                hint="Use pelo menos 8 caracteres para trocar a senha."
+                type="password"
+                autoComplete="new-password"
+                error={errors.new_password?.message}
+                {...register("new_password")}
+              />
+            </div>
           </div>
           {needsPassword && (
             <div className="sm:col-span-2">
@@ -160,7 +168,7 @@ export function ProfileForm({ user }: { user: SessionUser }) {
         )}
         <button
           type="submit"
-          className="primary-button justify-self-start"
+          className="primary-button justify-self-end"
           disabled={mutation.isPending}
         >
           {mutation.isPending ? "Salvando…" : "Salvar perfil"}

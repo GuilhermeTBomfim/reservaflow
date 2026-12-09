@@ -1,30 +1,35 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import {
-  CalendarDays,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-  X,
-} from "lucide-react";
+import { CalendarDays, LogOut, Menu, PanelLeft, X } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
+import { Avatar } from "@/components/ui/avatar";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import {
+  accountNavigation,
   applicationNavigation,
+  roleHome,
   type NavigationItem,
 } from "@/components/layout/navigation";
-import { useSession } from "@/features/auth/session";
+import { signOut, useSession } from "@/features/auth/session";
 import { cn } from "@/lib/utils";
 
 const iconButton =
-  "hover:bg-accent inline-flex size-10 shrink-0 items-center justify-center rounded-lg";
+  "hover:bg-accent inline-flex size-11 shrink-0 items-center justify-center rounded-[9px]";
+const sidebarItem =
+  "flex min-h-11 w-full items-center gap-3 rounded-[9px] px-3 text-left text-sm font-medium";
 
-function Brand({ collapsed = false }: { collapsed?: boolean }) {
+export function Brand({
+  collapsed = false,
+  to = "/",
+}: {
+  collapsed?: boolean;
+  to?: string;
+}) {
   return (
     <Link
-      to="/"
+      to={to}
       aria-label="ReservaFlow, início"
-      className="flex w-fit items-center gap-2.5 rounded-lg font-semibold tracking-tight"
+      className="flex w-fit items-center gap-2.5 rounded-lg font-bold tracking-tight"
     >
       <span className="bg-primary text-primary-foreground grid size-9 shrink-0 place-items-center rounded-[10px]">
         <CalendarDays aria-hidden="true" className="size-5" />
@@ -34,42 +39,73 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
   );
 }
 
-function Navigation({
+function Sidebar({
   items,
   collapsed = false,
   onNavigate,
+  authenticated,
 }: {
   items: NavigationItem[];
   collapsed?: boolean;
   onNavigate?: () => void;
+  authenticated: boolean;
 }) {
+  const link = ({ to, label, icon: Icon }: NavigationItem) => (
+    <NavLink
+      to={to}
+      end={to === "/app" || to === "/admin"}
+      onClick={onNavigate}
+      aria-label={label}
+      title={collapsed ? label : undefined}
+      className={({ isActive }) =>
+        cn(
+          sidebarItem,
+          isActive
+            ? "bg-primary text-white"
+            : "text-sidebar-text hover:bg-sidebar-hover hover:text-white",
+          collapsed && "justify-center px-0",
+        )
+      }
+    >
+      <Icon aria-hidden="true" className="size-[18px] shrink-0" />
+      {!collapsed && <span>{label}</span>}
+    </NavLink>
+  );
+
   return (
-    <nav aria-label="Navegação principal" className="px-3 py-5">
+    <nav
+      aria-label="Navegação principal"
+      className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-4"
+    >
       <ul className="grid gap-1">
-        {items.map(({ to, label, icon: Icon }) => (
-          <li key={to}>
-            <NavLink
-              to={to}
-              end
-              onClick={onNavigate}
-              aria-label={label}
-              title={collapsed ? label : undefined}
-              className={({ isActive }) =>
-                cn(
-                  "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium",
-                  isActive
-                    ? "bg-accent text-accent-foreground"
-                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                  collapsed && "justify-center px-0",
-                )
-              }
-            >
-              <Icon aria-hidden="true" className="size-[18px] shrink-0" />
-              {!collapsed && <span>{label}</span>}
-            </NavLink>
-          </li>
+        {items.map((item) => (
+          <li key={item.to}>{link(item)}</li>
         ))}
       </ul>
+      {authenticated && (
+        <ul className="mt-auto grid gap-1 border-t border-white/10 pt-3">
+          <li>{link(accountNavigation)}</li>
+          <li>
+            <button
+              type="button"
+              aria-label="Sair"
+              title={collapsed ? "Sair" : undefined}
+              className={cn(
+                sidebarItem,
+                "text-sidebar-text hover:bg-sidebar-hover hover:text-white",
+                collapsed && "justify-center px-0",
+              )}
+              onClick={() => {
+                onNavigate?.();
+                void signOut();
+              }}
+            >
+              <LogOut className="size-[18px] shrink-0" aria-hidden />
+              {!collapsed && "Sair"}
+            </button>
+          </li>
+        </ul>
+      )}
     </nav>
   );
 }
@@ -78,14 +114,30 @@ export function AppShell({
   currentPage,
   children,
   navigation,
+  ancestors,
 }: {
   currentPage: string;
   children: ReactNode;
   navigation?: NavigationItem[];
+  ancestors?: { to: string; label: string }[];
 }) {
-  const role = useSession((state) => state.user?.role);
-  const items = navigation ?? applicationNavigation(role);
-  const [collapsed, setCollapsed] = useState(false);
+  const user = useSession((state) => state.user);
+  const { pathname } = useLocation();
+  const items = navigation ?? applicationNavigation(user?.role);
+  const home = user ? roleHome(user.role) : "/";
+  const parent = items.find(
+    ({ to }) => to !== "/admin" && pathname.startsWith(to + "/"),
+  );
+  const trail =
+    ancestors ??
+    (parent
+      ? [{ to: parent.to, label: parent.label }]
+      : pathname.startsWith("/admin/")
+        ? [{ to: "/admin", label: "Administração" }]
+        : []);
+  const [collapsed, setCollapsed] = useState(
+    () => sessionStorage.getItem("reservaflow-sidebar") === "collapsed",
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -98,8 +150,6 @@ export function AppShell({
     return () => desktop.removeEventListener("change", closeOnDesktop);
   }, [mobileOpen]);
 
-  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
-
   return (
     <div className="flex min-h-dvh">
       <a
@@ -108,38 +158,45 @@ export function AppShell({
       >
         Ir para o conteúdo
       </a>
-
       <aside
         id="menu-lateral"
         className={cn(
-          "border-border bg-card sticky top-0 hidden h-dvh shrink-0 flex-col border-r lg:flex",
-          collapsed ? "w-[4.5rem]" : "w-60",
+          "bg-sidebar text-white sticky top-0 hidden h-dvh shrink-0 flex-col lg:flex",
+          collapsed ? "w-[76px]" : "w-[236px]",
         )}
       >
         <div
           className={cn(
-            "border-border flex h-16 items-center border-b",
+            "flex h-16 shrink-0 items-center border-b border-white/10",
             collapsed ? "justify-center" : "px-5",
           )}
         >
-          <Brand collapsed={collapsed} />
+          <Brand collapsed={collapsed} to={home} />
         </div>
-        <Navigation items={items} collapsed={collapsed} />
+        <Sidebar
+          items={items}
+          collapsed={collapsed}
+          authenticated={Boolean(user)}
+        />
       </aside>
-
       <div className="min-w-0 flex-1">
-        <header className="border-border bg-card sticky top-0 z-10 flex h-16 items-center gap-3 border-b px-4 sm:px-6 lg:px-8">
+        <header className="border-border bg-card sticky top-0 z-10 flex h-16 items-center gap-2 border-b px-3 sm:gap-3 sm:px-[22px] xl:px-[30px]">
           <button
             type="button"
             className={cn(iconButton, "hidden lg:inline-flex")}
             aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
             aria-expanded={!collapsed}
             aria-controls="menu-lateral"
-            onClick={() => setCollapsed(!collapsed)}
+            onClick={() => {
+              sessionStorage.setItem(
+                "reservaflow-sidebar",
+                collapsed ? "expanded" : "collapsed",
+              );
+              setCollapsed(!collapsed);
+            }}
           >
-            <ToggleIcon aria-hidden="true" className="size-5" />
+            <PanelLeft aria-hidden="true" className="size-[18px]" />
           </button>
-
           <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
             <Dialog.Trigger asChild>
               <button
@@ -154,42 +211,43 @@ export function AppShell({
               <Dialog.Overlay className="fixed inset-0 z-30 bg-slate-950/45" />
               <Dialog.Content
                 aria-describedby={undefined}
-                className="bg-card fixed inset-y-0 left-0 z-40 w-[min(20rem,calc(100%-2rem))] overflow-y-auto shadow-xl"
+                className="bg-sidebar fixed inset-y-0 left-0 z-40 flex w-[236px] max-w-[calc(100%-2rem)] flex-col text-white"
               >
                 <Dialog.Title className="sr-only">Menu principal</Dialog.Title>
-                <div className="border-border flex h-16 items-center justify-between gap-3 border-b px-4">
+                <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/10 px-4">
+                  <span className="font-bold">ReservaFlow</span>
                   <Dialog.Close asChild>
                     <button
                       type="button"
-                      className={iconButton}
+                      className="hover:bg-sidebar-hover grid size-11 place-items-center rounded-lg"
                       aria-label="Fechar menu"
                     >
                       <X aria-hidden="true" className="size-5" />
                     </button>
                   </Dialog.Close>
-                  <span className="font-semibold tracking-tight">
-                    ReservaFlow
-                  </span>
                 </div>
-                <Navigation
+                <Sidebar
                   items={items}
+                  authenticated={Boolean(user)}
                   onNavigate={() => setMobileOpen(false)}
                 />
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>
-
-          <div className="lg:hidden">
-            <Brand />
-          </div>
-          <span className="bg-border h-6 w-px" aria-hidden="true" />
-          <Breadcrumbs current={currentPage} />
+          <Breadcrumbs ancestors={trail} current={currentPage} />
+          {user && (
+            <div className="ml-auto flex min-w-0 shrink-0 items-center gap-2">
+              <span className="hidden max-w-56 truncate text-xs font-semibold sm:block">
+                {user.name} {user.last_name}
+              </span>
+              <Avatar name={user.name} lastName={user.last_name} />
+            </div>
+          )}
         </header>
-
         <main
           id="conteudo-principal"
           tabIndex={-1}
-          className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8"
+          className="p-4 sm:p-[22px] xl:p-[30px]"
         >
           {children}
         </main>

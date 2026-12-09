@@ -47,27 +47,36 @@ export function WeeklyHours() {
   }
 
   return (
-    <fieldset className="border-border grid min-w-0 gap-4 border-t pt-4">
-      <legend className="pr-3 text-sm font-semibold">
+    <section
+      className="page-card grid min-w-0 gap-4 p-5"
+      aria-labelledby="weekly-hours-title"
+    >
+      <h2 id="weekly-hours-title">
         Horários semanais{" "}
         <span className="text-danger" aria-hidden="true">
           *
         </span>
-      </legend>
+      </h2>
       <p className="text-muted-foreground text-sm">
         Selecione ao menos um dia. Horários no fuso America/Bahia.
       </p>
 
-      <div className="bg-background grid items-end gap-3 rounded-lg p-3 sm:grid-cols-2">
+      <div className="bg-background grid items-start gap-3 rounded-lg p-3 sm:grid-cols-2">
         <InputField
-          type="time"
-          label="Início para os dias selecionados"
+          type="text"
+          placeholder="HH:mm"
+          maxLength={5}
+          label="Início"
+          aria-label="Início para os dias selecionados"
           value={start}
           onChange={(event) => setStart(event.target.value)}
         />
         <InputField
-          type="time"
-          label="Fim para os dias selecionados"
+          type="text"
+          placeholder="HH:mm"
+          maxLength={5}
+          label="Fim"
+          aria-label="Fim para os dias selecionados"
           value={end}
           onChange={(event) => setEnd(event.target.value)}
         />
@@ -92,40 +101,56 @@ export function WeeklyHours() {
         )}
       </div>
 
-      <ul className="border-border divide-border divide-y rounded-lg border px-3">
+      <ul className="border-border divide-border divide-y rounded-lg border px-2">
+        <li
+          aria-hidden
+          className="text-muted-foreground grid grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)] gap-2 px-1 py-2 text-xs font-semibold"
+        >
+          <span>Dia</span>
+          <div className="grid grid-cols-2 gap-2">
+            <span>Início</span>
+            <span>Fim</span>
+          </div>
+        </li>
         {weekdays.map((day, index) => (
           <li
             key={day}
-            className="grid gap-2 py-3 sm:grid-cols-[minmax(8rem,0.85fr)_minmax(0,1.65fr)] sm:items-start"
+            className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.65fr)] items-start gap-2 py-1"
           >
-            <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm font-medium">
+            <label className="flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-medium break-words">
               <input
                 type="checkbox"
-                className="accent-primary size-4"
+                className="accent-primary size-4 shrink-0"
                 {...register(`week.${index}.selected`)}
               />
-              {day}
+              <span className="min-w-0">{day}</span>
             </label>
-            {week[index].selected && (
-              <div className="grid grid-cols-2 gap-2">
-                <InputField
-                  label="Início"
-                  aria-label={`Início de ${day}`}
-                  type="time"
-                  required
-                  error={errors.week?.[index]?.start_time?.message}
-                  {...register(`week.${index}.start_time`)}
-                />
-                <InputField
-                  label="Fim"
-                  aria-label={`Fim de ${day}`}
-                  type="time"
-                  required
-                  error={errors.week?.[index]?.end_time?.message}
-                  {...register(`week.${index}.end_time`)}
-                />
-              </div>
-            )}
+            <div className="grid grid-cols-2 gap-2">
+              <InputField
+                label={`Início de ${day}`}
+                hideLabel
+                className="px-1.5 text-center text-sm tabular-nums"
+                type="text"
+                placeholder="HH:mm"
+                maxLength={5}
+                disabled={!week[index].selected}
+                required={week[index].selected}
+                error={errors.week?.[index]?.start_time?.message}
+                {...register(`week.${index}.start_time`)}
+              />
+              <InputField
+                label={`Fim de ${day}`}
+                hideLabel
+                className="px-1.5 text-center text-sm tabular-nums"
+                type="text"
+                placeholder="HH:mm"
+                maxLength={5}
+                disabled={!week[index].selected}
+                required={week[index].selected}
+                error={errors.week?.[index]?.end_time?.message}
+                {...register(`week.${index}.end_time`)}
+              />
+            </div>
           </li>
         ))}
       </ul>
@@ -134,6 +159,6 @@ export function WeeklyHours() {
           {errors.week.root.message}
         </p>
       )}
-    </fieldset>
+    </section>
   );
 }

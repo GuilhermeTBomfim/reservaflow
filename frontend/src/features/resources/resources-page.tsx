@@ -1,14 +1,27 @@
 import { isAxiosError } from "axios";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Image, Plus } from "lucide-react";
+import { ArrowLeft, Image, Plus } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
-import { Link, Navigate, useSearchParams } from "react-router";
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router";
+import { PageHeader } from "@/components/ui/page-header";
 import { AppShell } from "@/components/layout/app-shell";
+import { ActiveBadge } from "@/components/ui/status-badge";
 import { DataTable, Pagination } from "@/components/ui/data-table";
-import { FormDialog } from "@/components/ui/form-dialog";
+import { DialogFooter, FormDialog } from "@/components/ui/form-dialog";
 import { InputField } from "@/components/ui/input-field";
 import { api, responseStatus, useSession } from "@/features/auth/session";
-import { reservationKey } from "@/features/reservations/reservation-data";
+import {
+  apiMessage,
+  positiveInteger,
+  reservationKey,
+} from "@/features/reservations/reservation-data";
 import {
   listCategoryOptions,
   readImageBase64,
@@ -20,20 +33,8 @@ import { ResourceForm } from "./resource-form";
 import { StoredResourceImage } from "./resource-image";
 
 type ResourcePage = { items: Resource[]; total: number };
-type EditAction =
-  { type: "create" } | { type: "edit" | "deactivate"; resource: Resource };
-type Change = { action: EditAction; data?: ResourceData; image?: File };
 const pageSize = 20;
-const titles = {
-  create: "Novo recurso",
-  edit: "Editar recurso",
-  deactivate: "Desativar recurso",
-};
-const notices = {
-  create: "Recurso cadastrado.",
-  edit: "Recurso atualizado.",
-  deactivate: "Recurso desativado.",
-};
+const resourcesPath = "/admin/recursos";
 
 function positiveParam(value: string | null) {
   const number = Number(value);
@@ -42,25 +43,30 @@ function positiveParam(value: string | null) {
     : undefined;
 }
 
-async function saveResource({ action, data, image }: Change) {
-  if (action.type === "deactivate")
-    return (
-      await api.post<Resource>(
-        `${resourceEndpoint}/${action.resource.id}/deactivate`,
-      )
-    ).data;
+async function saveResource(data: ResourceData, image?: File, id?: number) {
   const payload = {
     ...data,
     image_upload: image ? await readImageBase64(image) : undefined,
   };
-  if (action.type === "create")
-    return (await api.post<Resource>(resourceEndpoint, payload)).data;
-  return (
-    await api.put<Resource>(
-      `${resourceEndpoint}/${action.resource.id}`,
-      payload,
-    )
-  ).data;
+  return id === undefined
+    ? (await api.post<Resource>(resourceEndpoint, payload)).data
+    : (await api.put<Resource>(`${resourceEndpoint}/${id}`, payload)).data;
+}
+
+async function findResource(id: number, signal: AbortSignal, name?: string) {
+  const pageSize = 100;
+  for (const search of name ? [name, undefined] : [undefined]) {
+    for (let page = 1; ; page++) {
+      const { data } = await api.get<ResourcePage>(resourceEndpoint, {
+        signal,
+        params: { page, page_size: pageSize, search },
+      });
+      const resource = data.items.find((item) => item.id === id);
+      if (resource) return resource;
+      if (data.items.length < pageSize || page * pageSize >= data.total) break;
+    }
+  }
+  return null;
 }
 
 function Thumbnail({ src }: { src: string }) {
@@ -82,8 +88,11 @@ function Thumbnail({ src }: { src: string }) {
 
 export function ResourcesPage() {
   const [params, setParams] = useSearchParams();
-  const [action, setAction] = useState<EditAction>();
-  const [notice, setNotice] = useState("");
+  const [action, setAction] = useState<Resource>();
+  const { state } = useLocation();
+  const [notice, setNotice] = useState(() =>
+    typeof state?.notice === "string" ? state.notice : "",
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const userId = useSession((state) => state.user?.id);
@@ -129,8 +138,13 @@ export function ResourcesPage() {
   }
 
   const mutation = useMutation({
-    mutationFn: saveResource,
-    async onSuccess(updated, { action: completed }) {
+    mutationFn: async (resource: Resource) =>
+      (
+        await api.post<Resource>(
+          `${resourceEndpoint}/${resource.id}/deactivate`,
+        )
+      ).data,
+    async onSuccess(updated) {
       client.setQueryData<ResourcePage>(
         pageKey,
         (list) =>
@@ -152,12 +166,12 @@ export function ResourcesPage() {
         queryKey: [...reservationKey(userId), "dashboard"],
       });
       await client.invalidateQueries({ queryKey: key });
-      setNotice(notices[completed.type]);
+      setNotice("Recurso desativado.");
       close();
     },
   });
 
-  function open(next: EditAction, source: HTMLElement) {
+  function open(next: Resource, source: HTMLElement) {
     opener.current = source;
     mutation.reset();
     setNotice("");
@@ -202,29 +216,21 @@ export function ResourcesPage() {
   return (
     <AppShell currentPage="Recursos">
       <div className="grid gap-5">
-        <Link to="/admin" className="text-primary w-fit text-sm underline">
-          Voltar para a área administrativa
-        </Link>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1
-            ref={heading}
-            tabIndex={-1}
-            className="text-3xl font-semibold tracking-tight"
-          >
-            Recursos
-          </h1>
-          <button
-            type="button"
-            className="primary-button"
-            onClick={(event) => open({ type: "create" }, event.currentTarget)}
-          >
-            <Plus aria-hidden="true" className="size-4" /> Novo recurso
-          </button>
-        </div>
-        <section
-          className="bg-card border-border min-w-0 rounded-xl border"
-          aria-label="Lista de recursos"
-        >
+        <PageHeader
+          title="Recursos"
+          description="Gerencie o inventário, as políticas e a disponibilidade semanal."
+          headingRef={heading}
+          actions={
+            <Link
+              to={`${resourcesPath}/novo`}
+              state={{ listSearch: params.toString() }}
+              className="primary-button"
+            >
+              <Plus aria-hidden="true" className="size-4" /> Novo recurso
+            </Link>
+          }
+        />
+        <section className="page-card min-w-0" aria-label="Lista de recursos">
           <form
             key={JSON.stringify([search, status, categoryId])}
             onSubmit={filter}
@@ -333,44 +339,31 @@ export function ResourcesPage() {
                     {
                       label: "Situação",
                       cell: (resource) => (
-                        <span
-                          className={
-                            resource.is_active
-                              ? "text-success"
-                              : "text-muted-foreground"
-                          }
-                        >
-                          {resource.is_active ? "Ativo" : "Inativo"}
-                        </span>
+                        <ActiveBadge active={resource.is_active} />
                       ),
                     },
                     {
                       label: "Ações",
                       cell: (resource) => (
                         <div className="flex gap-2">
-                          <button
+                          <Link
                             className="list-button"
-                            type="button"
                             aria-label={`Editar ${resource.name}`}
-                            onClick={(event) =>
-                              open(
-                                { type: "edit", resource },
-                                event.currentTarget,
-                              )
-                            }
+                            to={`${resourcesPath}/${resource.id}/editar`}
+                            state={{
+                              listSearch: params.toString(),
+                              resourceName: resource.name,
+                            }}
                           >
                             Editar
-                          </button>
+                          </Link>
                           {resource.is_active && (
                             <button
                               className="list-button text-danger"
                               type="button"
                               aria-label={`Desativar ${resource.name}`}
                               onClick={(event) =>
-                                open(
-                                  { type: "deactivate", resource },
-                                  event.currentTarget,
-                                )
+                                open(resource, event.currentTarget)
                               }
                             >
                               Desativar
@@ -405,63 +398,166 @@ export function ResourcesPage() {
       </div>
       {action && (
         <FormDialog
-          title={titles[action.type]}
-          description={
-            action.type === "deactivate"
-              ? `${action.resource.name} ficará inativo.`
-              : "Informe os dados, a política de reserva e os horários semanais."
-          }
+          title="Desativar recurso"
+          description={`${action.name} ficará inativo e deixará de aceitar novas reservas.`}
+          destructive
           busy={mutation.isPending}
           onClose={close}
-          className={
-            action.type === "deactivate"
-              ? undefined
-              : "w-[min(44rem,calc(100%-2rem))]"
-          }
         >
-          {action.type === "deactivate" ? (
-            <div className="grid gap-4">
-              {error && (
-                <p role="alert" className="text-danger text-sm">
-                  {error}
-                </p>
-              )}
-              <div className="flex flex-wrap justify-end gap-2">
-                <button
-                  className="list-button"
-                  type="button"
-                  disabled={mutation.isPending}
-                  onClick={close}
-                >
-                  Cancelar
-                </button>
-                <button
-                  className="list-button text-danger"
-                  type="button"
-                  disabled={mutation.isPending}
-                  onClick={() => mutation.mutate({ action })}
-                >
-                  {mutation.isPending
-                    ? "Desativando…"
-                    : "Confirmar desativação"}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <ResourceForm
-              resource={action.type === "edit" ? action.resource : undefined}
-              categories={categories.data}
-              categoriesPending={categories.isPending}
-              categoriesError={categories.isError}
-              retryCategories={() => void categories.refetch()}
-              busy={mutation.isPending}
-              error={error}
-              onClose={close}
-              onSave={(data, image) => mutation.mutate({ action, data, image })}
-            />
-          )}
+          <div className="grid gap-4">
+            {error && (
+              <p role="alert" className="text-danger">
+                {error}
+              </p>
+            )}
+            <DialogFooter>
+              <button
+                className="list-button"
+                type="button"
+                disabled={mutation.isPending}
+                onClick={close}
+              >
+                Voltar
+              </button>
+              <button
+                className="danger-button"
+                type="button"
+                disabled={mutation.isPending}
+                onClick={() => mutation.mutate(action)}
+              >
+                {mutation.isPending ? "Desativando…" : "Confirmar desativação"}
+              </button>
+            </DialogFooter>
+          </div>
         </FormDialog>
       )}
+    </AppShell>
+  );
+}
+
+export function ResourceEditor({ editing = false }: { editing?: boolean }) {
+  const { resourceId } = useParams();
+  const { state } = useLocation();
+  const navigate = useNavigate();
+  const client = useQueryClient();
+  const userId = useSession((session) => session.user?.id);
+  const id = positiveInteger(resourceId ?? null);
+  const resourceName =
+    typeof state?.resourceName === "string" ? state.resourceName : undefined;
+  const listSearch =
+    typeof state?.listSearch === "string" ? state.listSearch : "";
+  const list = { pathname: resourcesPath, search: listSearch };
+  const resource = useQuery({
+    enabled: editing && id !== undefined,
+    queryKey: ["private", userId, "resources", "detail", id],
+    queryFn: ({ signal }) => findResource(id!, signal, resourceName),
+  });
+  const categories = useQuery({
+    queryKey: ["private", userId, "categories", "resource-options"],
+    queryFn: ({ signal }) => listCategoryOptions(signal),
+  });
+  const mutation = useMutation({
+    mutationFn: ({ data, image }: { data: ResourceData; image?: File }) =>
+      saveResource(data, image, id),
+    async onSuccess(updated) {
+      client.setQueryData(
+        ["private", userId, "resources", "detail", updated.id],
+        updated,
+      );
+      await Promise.all([
+        client.invalidateQueries({
+          queryKey: ["private", userId, "resources"],
+          refetchType: "none",
+        }),
+        client.invalidateQueries({
+          queryKey: [...reservationKey(userId), "dashboard"],
+        }),
+      ]);
+      void navigate(list, {
+        replace: true,
+        state: {
+          notice: editing ? "Recurso atualizado." : "Recurso cadastrado.",
+        },
+      });
+    },
+  });
+  const title = editing ? "Editar recurso" : "Novo recurso";
+  if (
+    responseStatus(resource.error) === 403 ||
+    responseStatus(categories.error) === 403
+  ) {
+    return <Navigate to="/acesso-negado" replace />;
+  }
+
+  return (
+    <AppShell
+      currentPage={title}
+      ancestors={[
+        { to: "/admin", label: "Administração" },
+        { to: resourcesPath, label: "Recursos" },
+      ]}
+    >
+      <div className="grid gap-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1>{title}</h1>
+            <p className="text-muted-foreground mt-1">
+              Defina os dados, a política e os horários semanais.
+            </p>
+          </div>
+          {!mutation.isPending && (
+            <Link to={list} className="list-button">
+              <ArrowLeft size={16} aria-hidden /> Voltar aos recursos
+            </Link>
+          )}
+        </div>
+        {editing && (id === undefined || resource.data === null) && (
+          <p role="alert">Recurso não encontrado.</p>
+        )}
+        {editing && id !== undefined && resource.isPending && (
+          <p role="status">Carregando recurso…</p>
+        )}
+        {editing && resource.isError && (
+          <div role="alert" className="grid justify-items-start gap-2">
+            <p className="text-danger">
+              {apiMessage(
+                resource.error,
+                "Não foi possível carregar o recurso.",
+              )}
+            </p>
+            <button
+              type="button"
+              className="list-button"
+              onClick={() => void resource.refetch()}
+            >
+              Tentar novamente
+            </button>
+          </div>
+        )}
+        {(!editing || resource.data) && (
+          <ResourceForm
+            key={id ?? "new"}
+            resource={resource.data ?? undefined}
+            categories={categories.data}
+            categoriesPending={categories.isPending}
+            categoriesError={categories.isError}
+            retryCategories={() => void categories.refetch()}
+            busy={mutation.isPending}
+            error={
+              mutation.isError
+                ? apiMessage(
+                    mutation.error,
+                    "Não foi possível salvar o recurso. Verifique os campos e tente novamente.",
+                  )
+                : undefined
+            }
+            onClose={() => void navigate(list)}
+            onSave={(data, image) => {
+              if (!mutation.isPending) mutation.mutate({ data, image });
+            }}
+          />
+        )}
+      </div>
     </AppShell>
   );
 }

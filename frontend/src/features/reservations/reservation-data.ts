@@ -48,10 +48,13 @@ const timeFormat = new Intl.DateTimeFormat("pt-BR", {
   timeZone: bookingTimeZone,
   hour: "2-digit",
   minute: "2-digit",
+  hourCycle: "h23",
 });
 const dateFormat = new Intl.DateTimeFormat("pt-BR", {
   timeZone: bookingTimeZone,
-  dateStyle: "short",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
 });
 const inputDateFormat = new Intl.DateTimeFormat("en-CA", {
   timeZone: bookingTimeZone,
@@ -68,8 +71,12 @@ export function slotTime(slot: Slot) {
   return `${timeFormat.format(new Date(slot.start_at))}–${timeFormat.format(new Date(slot.end_at))}`;
 }
 
+export function reservationDate(slot: Slot) {
+  return dateFormat.format(new Date(slot.start_at));
+}
+
 export function bookingPeriod(slot: Slot) {
-  return `${dateFormat.format(new Date(slot.start_at))}, ${slotTime(slot)}`;
+  return `${reservationDate(slot)}, ${slotTime(slot)}`;
 }
 
 export function reservationKey(userId: number | undefined) {

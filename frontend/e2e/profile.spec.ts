@@ -16,8 +16,13 @@ test("colaborador atualiza o próprio perfil e confirma a senha atual", async ({
 
   await page.goto("/");
   await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Senha").fill(password);
+  await page.getByLabel("Senha", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page).toHaveURL("/app/painel");
+  await page
+    .getByRole("navigation", { name: "Navegação principal" })
+    .getByRole("link", { name: "Minha conta" })
+    .click();
   const profile = page.getByRole("region", { name: "Editar perfil" });
   const save = profile.getByRole("button", { name: "Salvar perfil" });
   await profile
@@ -49,8 +54,13 @@ test("colaborador atualiza o próprio perfil e confirma a senha atual", async ({
 
   await page.getByRole("button", { name: "Sair" }).click();
   await page.getByLabel("E-mail").fill(newEmail);
-  await page.getByLabel("Senha").fill(newPassword);
+  await page.getByLabel("Senha", { exact: true }).fill(newPassword);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page).toHaveURL("/app/painel");
+  await page
+    .getByRole("navigation", { name: "Navegação principal" })
+    .getByRole("link", { name: "Minha conta" })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Ana Maria Lima" }),
   ).toBeVisible();

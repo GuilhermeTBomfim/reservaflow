@@ -1,74 +1,62 @@
-import { CalendarDays, LoaderCircle } from "lucide-react";
-import { type FormEventHandler, type ReactNode } from "react";
-import { Link } from "react-router";
-import { cn } from "@/lib/utils";
+import { LoaderCircle } from "lucide-react";
+import type { FormEventHandler, ReactNode } from "react";
+import { Brand } from "@/components/layout/app-shell";
 
 export const authLink =
-  "text-accent-foreground rounded-sm font-semibold underline-offset-4 hover:underline";
+  "text-primary rounded-sm font-semibold underline-offset-4 hover:underline";
 
 export function AuthLayout({
   title,
   description,
   children,
   footer,
-  variant = "default",
 }: {
   title: string;
   description: string;
   children: ReactNode;
   footer?: ReactNode;
-  variant?: "default" | "login";
 }) {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="border-border bg-card border-b">
+    <div className="bg-card grid min-h-dvh md:grid-cols-[43fr_57fr]">
+      <aside className="bg-sidebar relative hidden min-h-full flex-col overflow-hidden p-9 text-white md:flex xl:p-12">
         <div
-          className={cn(
-            "flex min-h-16 items-center px-5 sm:px-8",
-            variant === "default" && "mx-auto max-w-6xl",
-          )}
-        >
-          <Link
-            to="/"
-            className="flex w-fit items-center gap-2.5 rounded-lg font-semibold tracking-tight"
-          >
-            <span className="bg-primary text-primary-foreground grid size-9 place-items-center rounded-[10px]">
-              <CalendarDays className="size-5" aria-hidden="true" />
-            </span>
-            ReservaFlow
-          </Link>
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_110%_55%,transparent_58%,rgba(165,180,252,.12)_58.2%,transparent_58.5%,transparent_71%,rgba(165,180,252,.12)_71.2%,transparent_71.5%)]"
+          aria-hidden
+        />
+        <Brand />
+        <div className="relative my-auto max-w-md py-12">
+          <p className="text-[34px] leading-[1.12] font-bold tracking-tight xl:text-[44px]">
+            Seu espaço.
+            <br />
+            Seu tempo.
+            <br />
+            <span className="text-indigo-300">Tudo organizado.</span>
+          </p>
+          <p className="text-sidebar-text mt-4 max-w-xs">
+            Gerencie e reserve recursos compartilhados de forma simples, em um
+            único lugar.
+          </p>
         </div>
-      </header>
-      <main
-        className={cn(
-          "mx-auto grid w-full max-w-[34rem] flex-1 content-start gap-5 px-4 pb-9 sm:px-8 sm:pb-16",
-          variant === "login"
-            ? "pt-[clamp(3rem,12dvh,7rem)] sm:pt-[clamp(4.5rem,16dvh,10rem)]"
-            : "pt-9 sm:pt-16",
-        )}
-      >
+      </aside>
+      <main className="flex min-w-0 items-center justify-center px-5 py-8 sm:px-9">
         <section
           aria-labelledby="auth-title"
-          className="border-border bg-card grid gap-7 rounded-2xl border p-5 shadow-sm sm:p-9"
+          className="grid w-full max-w-[420px] gap-6"
         >
-          <div className="grid gap-2">
-            <h1
-              id="auth-title"
-              className="text-foreground text-2xl font-semibold tracking-tight sm:text-3xl"
-            >
-              {title}
-            </h1>
-            <p className="text-muted-foreground text-sm leading-relaxed">
-              {description}
-            </p>
+          <div className="mb-2 md:hidden">
+            <Brand />
+          </div>
+          <div className="grid gap-1">
+            <h1 id="auth-title">{title}</h1>
+            <p className="text-muted-foreground">{description}</p>
           </div>
           {children}
+          {footer && (
+            <div className="text-muted-foreground text-center text-sm">
+              {footer}
+            </div>
+          )}
         </section>
-        {footer && (
-          <div className="text-muted-foreground text-center text-sm">
-            {footer}
-          </div>
-        )}
       </main>
     </div>
   );
@@ -89,7 +77,7 @@ export function AuthForm({
 }) {
   return (
     <form className="grid gap-5" noValidate onSubmit={onSubmit}>
-      <fieldset disabled={pending} className="grid min-w-0 gap-4">
+      <fieldset disabled={pending} className="grid min-w-0 items-start gap-4">
         {children}
         {error && (
           <p
@@ -99,10 +87,7 @@ export function AuthForm({
             {error}
           </p>
         )}
-        <button
-          type="submit"
-          className="bg-primary text-primary-foreground hover:bg-accent-foreground flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:cursor-wait disabled:opacity-70"
-        >
+        <button type="submit" className="primary-button min-h-11">
           {pending && (
             <LoaderCircle
               aria-hidden="true"

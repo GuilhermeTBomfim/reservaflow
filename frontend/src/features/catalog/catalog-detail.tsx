@@ -43,12 +43,21 @@ export function CatalogDetail() {
   return (
     <AppShell currentPage="Detalhe do recurso">
       <div className="grid gap-6">
-        <Link
-          to={{ pathname: catalogPath, search: catalogSearch }}
-          className="text-primary inline-flex min-h-11 w-fit items-center gap-2 rounded text-sm font-semibold hover:underline"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" /> Voltar ao catálogo
-        </Link>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1>Detalhe do recurso</h1>
+            <p className="text-muted-foreground mt-1">
+              Consulte a disponibilidade e faça sua reserva.
+            </p>
+          </div>
+          <Link
+            to={{ pathname: catalogPath, search: catalogSearch }}
+            className="list-button"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" /> Voltar ao
+            catálogo
+          </Link>
+        </div>
         {id === undefined && (
           <h1 className="text-2xl font-semibold">Recurso não encontrado</h1>
         )}
@@ -77,12 +86,10 @@ export function CatalogDetail() {
             <Card className="min-w-0 gap-0 overflow-hidden p-0">
               <CatalogResourceImage resource={resource.data} />
               <div className="grid min-w-0 gap-3 p-5">
-                <p className="text-primary text-sm font-medium break-words">
+                <p className="bg-accent text-accent-foreground w-fit rounded-md px-2 py-0.5 text-xs font-semibold break-words">
                   {resource.data.category.name}
                 </p>
-                <h1 className="text-3xl font-semibold tracking-tight break-words">
-                  {resource.data.name}
-                </h1>
+                <h2 className="break-words">{resource.data.name}</h2>
                 <p className="text-muted-foreground flex items-start gap-2 text-sm break-words">
                   <MapPin aria-hidden="true" className="size-4 shrink-0" />
                   <span className="min-w-0">{resource.data.location}</span>
@@ -92,6 +99,14 @@ export function CatalogDetail() {
                   {resource.data.capacity}{" "}
                   {resource.data.capacity === 1 ? "pessoa" : "pessoas"}
                 </p>
+                <div className="border-border border-t pt-3">
+                  <h3 className="font-semibold">Política de reserva</h3>
+                  <p className="text-muted-foreground text-sm">
+                    De {resource.data.min_booking_minutes} a{" "}
+                    {resource.data.max_booking_minutes} min, com intervalos de{" "}
+                    {resource.data.slot_interval_minutes} min.
+                  </p>
+                </div>
               </div>
             </Card>
             <Card aria-labelledby="availability-title" className="min-w-0">

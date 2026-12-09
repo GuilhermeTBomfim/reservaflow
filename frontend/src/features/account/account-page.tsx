@@ -1,58 +1,39 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, ChevronRight, LogOut } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Link, Navigate } from "react-router";
 import { AppShell } from "@/components/layout/app-shell";
 import { managementLinks } from "@/components/layout/navigation";
+import { Avatar } from "@/components/ui/avatar";
 import { Card } from "@/components/ui/card";
-import {
-  api,
-  responseStatus,
-  signOut,
-  useSession,
-} from "@/features/auth/session";
+import { api, responseStatus, useSession } from "@/features/auth/session";
 
 import { DashboardOverview } from "@/features/dashboard/dashboard-overview";
 import { ProfileForm } from "./profile-form";
-
-const roleLabel = {
-  master: "Master",
-  admin: "Administrador",
-  collaborator: "Colaborador",
-};
 
 export function AccountPage() {
   const { user } = useSession();
   if (!user) return null;
   return (
     <AppShell currentPage="Minha conta">
-      <div className="grid max-w-lg gap-5">
-        <h1 className="text-3xl font-semibold tracking-tight">Minha conta</h1>
-        <Card aria-labelledby="account-name">
+      <div className="grid max-w-5xl gap-5">
+        <div>
+          <h1>Minha conta</h1>
+          <p className="text-muted-foreground mt-1">
+            Gerencie seus dados e a segurança da sua conta.
+          </p>
+        </div>
+        <Card className="flex-row items-center" aria-labelledby="account-name">
+          <Avatar
+            name={user.name}
+            lastName={user.last_name}
+            className="size-14 text-lg"
+          />
           <div className="min-w-0">
-            <h2 id="account-name" className="text-lg font-semibold">
+            <h2 id="account-name" className="break-words">
               {user.name} {user.last_name}
             </h2>
-            <p className="text-muted-foreground mt-1 text-sm break-all">
-              {user.email}
-            </p>
-            <p className="mt-3 text-sm font-medium">{roleLabel[user.role]}</p>
+            <p className="text-muted-foreground break-all">{user.email}</p>
           </div>
-          {user.role !== "collaborator" && (
-            <Link
-              to="/admin"
-              className="text-primary flex w-fit items-center gap-2 rounded-sm text-sm font-semibold"
-            >
-              Área administrativa{" "}
-              <ArrowUpRight aria-hidden="true" className="size-4" />
-            </Link>
-          )}
-          <button
-            type="button"
-            className="border-input hover:bg-accent flex min-h-10 w-fit items-center gap-2 rounded-lg border px-3 text-sm font-medium"
-            onClick={() => void signOut()}
-          >
-            <LogOut aria-hidden="true" className="size-4" /> Sair
-          </button>
         </Card>
         <ProfileForm key={user.id} user={user} />
       </div>
@@ -75,9 +56,12 @@ export function AdminPage() {
   return (
     <AppShell currentPage="Área administrativa">
       <div className="grid gap-5">
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Área administrativa
-        </h1>
+        <div>
+          <h1>Área administrativa</h1>
+          <p className="text-muted-foreground mt-1">
+            Acompanhe os recursos e as reservas do ReservaFlow.
+          </p>
+        </div>
         {access.isPending && <p role="status">Verificando acesso…</p>}
         {access.isError && (
           <div role="alert" className="grid gap-2">
@@ -94,6 +78,7 @@ export function AdminPage() {
         {access.isSuccess && (
           <>
             <DashboardOverview userId={userId} />
+            <h2>Gerenciamento</h2>
             <ul
               className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
               aria-label="Atalhos administrativos"
@@ -116,9 +101,6 @@ export function AdminPage() {
                 </li>
               ))}
             </ul>
-            <Link to="/app" className="text-primary w-fit underline">
-              Minha conta
-            </Link>
           </>
         )}
       </div>

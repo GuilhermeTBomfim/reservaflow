@@ -33,12 +33,9 @@ test("administrador gerencia colaboradores no padrão compartilhado", async ({
 
   await page.goto("/");
   await page.getByLabel("E-mail").fill(adminEmail);
-  await page.getByLabel("Senha").fill(adminPassword);
+  await page.getByLabel("Senha", { exact: true }).fill(adminPassword);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await page
-    .getByRole("main")
-    .getByRole("link", { name: "Área administrativa" })
-    .click();
+  await expect(page).toHaveURL("/admin");
   const menu = page.getByRole("navigation", { name: "Navegação principal" });
   await expect(menu.getByRole("link", { name: "Administradores" })).toHaveCount(
     0,

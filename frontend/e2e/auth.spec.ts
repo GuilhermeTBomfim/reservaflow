@@ -11,9 +11,10 @@ test("cadastro, login, guarda de rota e logout em sessão real", async ({
   await expect(
     page.getByRole("heading", { name: "Entrar no ReservaFlow" }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "Faça seu cadastro" }),
-  ).toHaveAttribute("href", "/cadastro");
+  await expect(page.getByRole("link", { name: "Criar conta" })).toHaveAttribute(
+    "href",
+    "/cadastro",
+  );
   await expect(
     page.getByRole("link", { name: "Esqueci minha senha" }),
   ).toHaveAttribute("href", "/recuperar-senha");
@@ -26,11 +27,12 @@ test("cadastro, login, guarda de rota e logout em sessão real", async ({
     "/app/painel",
     "/app/recursos/1",
     "/app/reservas/1",
+    "/app/reservas/1/reagendar",
   ]) {
     await page.goto(path);
     await expect(page).toHaveURL("/");
   }
-  await page.getByRole("link", { name: "Faça seu cadastro" }).click();
+  await page.getByRole("link", { name: "Criar conta" }).click();
   const register = page.getByRole("button", { name: "Criar conta" });
   await expectResponsive(page, register);
   await register.click();
@@ -42,19 +44,24 @@ test("cadastro, login, guarda de rota e logout em sessão real", async ({
   await expect(page.getByLabel("Sobrenome")).toBeFocused();
   await page.getByLabel("Sobrenome").fill("Teste");
   await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Senha").fill(password);
+  await page.getByLabel("Senha", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Criar conta" }).click();
   await expect(
     page.getByText("Cadastro concluído.", { exact: false }),
   ).toBeVisible();
   await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Senha").fill("incorreta");
+  await page.getByLabel("Senha", { exact: true }).fill("incorreta");
+  const passwordField = page.getByLabel("Senha", { exact: true });
+  await page.getByRole("button", { name: "Mostrar senha" }).click();
+  await expect(passwordField).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Ocultar senha" }).click();
+  await expect(passwordField).toHaveAttribute("type", "password");
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   await expect(page.getByRole("alert")).toHaveText(
     "E-mail ou senha inválidos.",
   );
 
-  await page.getByLabel("Senha").fill(password);
+  await page.getByLabel("Senha", { exact: true }).fill(password);
   const [login] = await Promise.all([
     page.waitForResponse(
       (response) =>
@@ -62,17 +69,14 @@ test("cadastro, login, guarda de rota e logout em sessão real", async ({
     ),
     page.getByRole("button", { name: "Entrar", exact: true }).click(),
   ]);
-  await expect(page).toHaveURL(/\/app$/);
-  await expect(
-    page.getByRole("heading", { name: "Minha conta" }),
-  ).toBeVisible();
-  await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await expect(page).toHaveURL("/app/painel");
+  await expect(page.getByRole("heading", { name: "Meu painel" })).toBeVisible();
   const menu = page.getByRole("navigation", { name: "Navegação principal" });
   await expect(menu.getByRole("link")).toHaveText([
     "Meu painel",
-    "Minha conta",
     "Catálogo de recursos",
     "Minhas reservas",
+    "Minha conta",
   ]);
   const accessToken = (await login.json()).access_token as string;
   expect(await page.context().cookies()).toEqual(
@@ -89,10 +93,14 @@ test("cadastro, login, guarda de rota e logout em sessão real", async ({
   ).toBe(0);
 
   await page.reload();
-  await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Meu painel" })).toBeVisible();
   await page.goto("/");
-  await expect(page).toHaveURL("/app");
+  await expect(page).toHaveURL("/app/painel");
+  await menu.getByRole("link", { name: "Minha conta" }).click();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("main").getByRole("button", { name: "Sair" }),
+  ).toHaveCount(0);
   await page.goto("/admin");
   await expect(
     page.getByRole("heading", { name: "Acesso negado" }),
@@ -178,11 +186,9 @@ test("recuperação no celular usa o link entregue pelo Mailpit", async ({
     "Senha atualizada. Entre com a nova senha.",
   );
   await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Senha").fill(password);
+  await page.getByLabel("Senha", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await expect(
-    page.getByRole("heading", { name: "Minha conta" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Meu painel" })).toBeVisible();
 });
 
 test("formulário é navegável por teclado no tablet", async ({ page }) => {
@@ -192,11 +198,13 @@ test("formulário é navegável por teclado no tablet", async ({ page }) => {
     page.getByRole("button", { name: "Entrar", exact: true }),
   ).toBeEnabled();
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("link", { name: "ReservaFlow" })).toBeFocused();
+  await expect(
+    page.getByRole("link", { name: "ReservaFlow, início" }),
+  ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("E-mail")).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(page.getByLabel("Senha")).toBeFocused();
+  await expect(page.getByLabel("Senha", { exact: true })).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     768,
   );

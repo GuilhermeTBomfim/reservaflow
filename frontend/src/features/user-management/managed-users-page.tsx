@@ -1,10 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
-import { Link, Navigate, useSearchParams } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
+import { PageHeader } from "@/components/ui/page-header";
 import { AppShell } from "@/components/layout/app-shell";
+import { Avatar } from "@/components/ui/avatar";
+import { ActiveBadge } from "@/components/ui/status-badge";
 import { DataTable, Pagination } from "@/components/ui/data-table";
-import { FormDialog } from "@/components/ui/form-dialog";
+import { DialogFooter, FormDialog } from "@/components/ui/form-dialog";
 import { InputField } from "@/components/ui/input-field";
 import {
   api,
@@ -180,29 +183,24 @@ export function ManagedUsersPage({
   return (
     <AppShell currentPage={title}>
       <div className="grid gap-5">
-        <Link to="/admin" className="text-primary w-fit text-sm underline">
-          Voltar para a área administrativa
-        </Link>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1
-            ref={heading}
-            tabIndex={-1}
-            className="text-3xl font-semibold tracking-tight"
-          >
-            {title}
-          </h1>
-          <button
-            type="button"
-            className="primary-button"
-            onClick={(event) =>
-              openDialog({ type: "create" }, event.currentTarget)
-            }
-          >
-            <Plus aria-hidden="true" className="size-4" /> Novo {singular}
-          </button>
-        </div>
+        <PageHeader
+          title={title}
+          description="Gerencie as contas e o acesso ao ReservaFlow."
+          headingRef={heading}
+          actions={
+            <button
+              type="button"
+              className="primary-button"
+              onClick={(event) =>
+                openDialog({ type: "create" }, event.currentTarget)
+              }
+            >
+              <Plus aria-hidden="true" className="size-4" /> Novo {singular}
+            </button>
+          }
+        />
         <section
-          className="bg-card border-border min-w-0 rounded-xl border"
+          className="page-card min-w-0"
           aria-label={`Lista de ${plural}`}
         >
           <form
@@ -269,25 +267,18 @@ export function ManagedUsersPage({
                     {
                       label: "Nome",
                       cell: (row) => (
-                        <span className="font-medium">
-                          {row.name} {row.last_name}
-                        </span>
+                        <div className="flex items-center gap-2 font-semibold">
+                          <Avatar name={row.name} lastName={row.last_name} />
+                          <span className="min-w-24 break-words">
+                            {row.name} {row.last_name}
+                          </span>
+                        </div>
                       ),
                     },
                     { label: "E-mail", cell: (row) => row.email },
                     {
                       label: "Situação",
-                      cell: (row) => (
-                        <span
-                          className={
-                            row.is_active
-                              ? "text-success"
-                              : "text-muted-foreground"
-                          }
-                        >
-                          {row.is_active ? "Ativo" : "Inativo"}
-                        </span>
-                      ),
+                      cell: (row) => <ActiveBadge active={row.is_active} />,
                     },
                     {
                       label: "Ações",
@@ -350,6 +341,7 @@ export function ManagedUsersPage({
       </div>
       {action && (
         <FormDialog
+          destructive={action.type === "deactivate"}
           busy={mutation.isPending}
           onClose={closeDialog}
           title={
@@ -372,7 +364,7 @@ export function ManagedUsersPage({
                   {error}
                 </p>
               )}
-              <div className="flex flex-wrap justify-end gap-2">
+              <DialogFooter>
                 <button
                   type="button"
                   className="list-button"
@@ -383,7 +375,7 @@ export function ManagedUsersPage({
                 </button>
                 <button
                   type="button"
-                  className="list-button text-danger"
+                  className="danger-button"
                   disabled={mutation.isPending}
                   onClick={() => mutation.mutate({ action })}
                 >
@@ -391,7 +383,7 @@ export function ManagedUsersPage({
                     ? "Desativando…"
                     : "Confirmar desativação"}
                 </button>
-              </div>
+              </DialogFooter>
             </div>
           ) : (
             <ManagedUserForm

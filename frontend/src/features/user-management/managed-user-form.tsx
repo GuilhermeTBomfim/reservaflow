@@ -1,3 +1,4 @@
+import { DialogFooter } from "@/components/ui/form-dialog";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -46,7 +47,10 @@ export function ManagedUserForm({
 
   return (
     <form noValidate className="grid gap-4" onSubmit={handleSubmit(onSubmit)}>
-      <fieldset disabled={busy} className="grid min-w-0 gap-4 sm:grid-cols-2">
+      <fieldset
+        disabled={busy}
+        className="grid min-w-0 items-start gap-4 sm:grid-cols-2"
+      >
         <InputField
           label="Nome"
           autoComplete="off"
@@ -88,7 +92,7 @@ export function ManagedUserForm({
           {error}
         </p>
       )}
-      <div className="flex flex-wrap justify-end gap-2">
+      <DialogFooter>
         <button
           type="button"
           className="list-button"
@@ -100,7 +104,7 @@ export function ManagedUserForm({
         <button type="submit" className="primary-button" disabled={busy}>
           {busy ? "Salvando…" : "Salvar"}
         </button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }

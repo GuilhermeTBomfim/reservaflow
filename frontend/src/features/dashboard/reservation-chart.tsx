@@ -29,26 +29,26 @@ export default function ReservationChart({
             margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
             accessibilityLayer={false}
           >
-            <CartesianGrid vertical={false} stroke="var(--border)" />
+            <CartesianGrid vertical={false} stroke="var(--color-border)" />
             <XAxis
               dataKey="label"
               tickLine={false}
               axisLine={false}
               interval={0}
-              tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+              tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }}
             />
             <YAxis
               allowDecimals={false}
               width={32}
               tickLine={false}
               axisLine={false}
-              tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+              tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }}
             />
-            <Tooltip cursor={{ fill: "var(--accent)" }} />
+            <Tooltip cursor={{ fill: "var(--color-accent)" }} />
             <Bar
               dataKey="count"
               name="Reservas"
-              fill="var(--primary)"
+              fill="var(--color-primary)"
               radius={[4, 4, 0, 0]}
               maxBarSize={42}
               isAnimationActive={false}

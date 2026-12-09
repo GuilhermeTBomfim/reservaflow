@@ -1,3 +1,4 @@
+import { DialogFooter } from "@/components/ui/form-dialog";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -52,7 +53,7 @@ export function CategoryForm({
           {error}
         </p>
       )}
-      <div className="flex flex-wrap justify-end gap-2">
+      <DialogFooter>
         <button
           type="button"
           className="list-button"
@@ -64,7 +65,7 @@ export function CategoryForm({
         <button type="submit" className="primary-button" disabled={busy}>
           {busy ? "Salvando…" : "Salvar"}
         </button>
-      </div>
+      </DialogFooter>
     </form>
   );
 }

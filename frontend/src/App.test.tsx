@@ -62,9 +62,10 @@ test("abre o login e oferece cadastro e recuperação no endereço principal", a
   expect(
     await screen.findByRole("heading", { name: "Entrar no ReservaFlow" }),
   ).toBeVisible();
-  expect(
-    screen.getByRole("link", { name: "Faça seu cadastro" }),
-  ).toHaveAttribute("href", "/cadastro");
+  expect(screen.getByRole("link", { name: "Criar conta" })).toHaveAttribute(
+    "href",
+    "/cadastro",
+  );
   expect(
     screen.getByRole("link", { name: "Esqueci minha senha" }),
   ).toHaveAttribute("href", "/recuperar-senha");

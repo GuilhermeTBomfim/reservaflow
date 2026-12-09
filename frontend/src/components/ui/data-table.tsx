@@ -18,11 +18,15 @@ export function DataTable<T extends { id: number }>({
       tabIndex={0}
       className="overflow-x-auto"
     >
-      <table className="w-full text-left text-sm">
-        <thead className="bg-background text-muted-foreground">
+      <table className="w-full min-w-[36rem] text-left text-sm">
+        <thead className="bg-surface-muted text-muted-foreground">
           <tr>
             {columns.map(({ label }) => (
-              <th key={label} scope="col" className="px-4 py-3 font-medium">
+              <th
+                key={label}
+                scope="col"
+                className="px-4 py-3 text-xs font-semibold"
+              >
                 {label}
               </th>
             ))}
@@ -30,7 +34,10 @@ export function DataTable<T extends { id: number }>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className="border-border border-t">
+            <tr
+              key={row.id}
+              className="border-border hover:bg-surface-muted border-t"
+            >
               {columns.map(({ label, cell }) => (
                 <td key={label} className="px-4 py-3">
                   {cell(row)}

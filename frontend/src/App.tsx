@@ -14,7 +14,10 @@ import {
   OwnReservationDetail,
 } from "@/features/reservations/own-reservations-page";
 import { AdminReservationsPage } from "@/features/reservations/admin-reservations-page";
-import { ResourcesPage } from "@/features/resources/resources-page";
+import {
+  ResourceEditor,
+  ResourcesPage,
+} from "@/features/resources/resources-page";
 import { HomePage } from "@/features/home/home-page";
 
 const LoginPage = lazy(() =>
@@ -110,7 +113,15 @@ export function App() {
           path="/app/reservas/:reservationId"
           element={
             <RequireSession roles={["collaborator"]}>
-              <OwnReservationDetail />
+              <OwnReservationDetail key="detail" />
+            </RequireSession>
+          }
+        />
+        <Route
+          path="/app/reservas/:reservationId/reagendar"
+          element={
+            <RequireSession roles={["collaborator"]}>
+              <OwnReservationDetail key="reschedule" rescheduling />
             </RequireSession>
           }
         />
@@ -151,6 +162,22 @@ export function App() {
           element={
             <RequireSession roles={["master", "admin"]}>
               <ResourcesPage />
+            </RequireSession>
+          }
+        />
+        <Route
+          path="/admin/recursos/novo"
+          element={
+            <RequireSession roles={["master", "admin"]}>
+              <ResourceEditor key="new" />
+            </RequireSession>
+          }
+        />
+        <Route
+          path="/admin/recursos/:resourceId/editar"
+          element={
+            <RequireSession roles={["master", "admin"]}>
+              <ResourceEditor key="edit" editing />
             </RequireSession>
           }
         />

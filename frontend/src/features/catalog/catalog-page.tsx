@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { AppShell } from "@/components/layout/app-shell";
 import { Card } from "@/components/ui/card";
+import { DateField, displayDate, parseDate } from "@/components/ui/date-field";
 import { InputField } from "@/components/ui/input-field";
 import { useSession } from "@/features/auth/session";
 import {
@@ -80,6 +81,15 @@ function CatalogFilters({
       if (typeof value === "string" && value.trim())
         filters.set(name, value.trim());
     }
+    const dateValue = filters.get("date");
+    if (dateValue) {
+      const parsed = parseDate(dateValue);
+      if (!parsed || parsed < bookingDate()) {
+        setError("Informe uma data válida a partir de hoje (dd/mm/aaaa).");
+        return;
+      }
+      filters.set("date", parsed);
+    }
     if (
       !filters.has("date") &&
       (filters.has("start_time") || filters.has("duration_minutes"))
@@ -104,7 +114,17 @@ function CatalogFilters({
 
   return (
     <Card>
-      <form className="grid gap-4" onSubmit={submit}>
+      <form
+        className="grid gap-4"
+        onSubmit={submit}
+        onReset={() => {
+          setError("");
+          setTimeError("");
+          setStartTime("");
+          setCategoryId("");
+          apply(new URLSearchParams());
+        }}
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <InputField
             label="Nome do recurso"
@@ -153,13 +173,13 @@ function CatalogFilters({
         )}
         <fieldset className="border-border grid min-w-0 gap-3 border-t pt-4">
           <legend className="pr-2 text-sm font-medium">Disponibilidade</legend>
-          <div className="grid gap-4 md:grid-cols-3">
-            <InputField
+          <div className="grid items-start gap-4 md:grid-cols-3">
+            <DateField
               label="Dia"
               name="date"
-              type="date"
-              min={bookingDate()}
-              defaultValue={params.get("date") ?? ""}
+              defaultValue={displayDate(params.get("date") ?? "")}
+              error={error || undefined}
+              onChange={() => setError("")}
             />
             <InputField
               label="Horário de início"
@@ -191,18 +211,11 @@ function CatalogFilters({
             cada recurso.
           </p>
         </fieldset>
-        {error && (
-          <p role="alert" className="text-danger text-sm">
-            {error}
-          </p>
-        )}
-        <div className="flex flex-wrap gap-3">
-          <button className="bg-primary text-primary-foreground hover:bg-accent-foreground min-h-11 rounded-lg px-4 text-sm font-semibold">
-            Aplicar filtros
-          </button>
-          <Link className={button} to={catalogPath}>
+        <div className="flex flex-wrap justify-end gap-3">
+          <button className={button} type="reset">
             Limpar filtros
-          </Link>
+          </button>
+          <button className="primary-button">Aplicar filtros</button>
         </div>
       </form>
     </Card>
@@ -245,9 +258,12 @@ export function CatalogPage() {
   return (
     <AppShell currentPage="Catálogo de recursos">
       <div className="grid gap-6">
-        <h1 className="text-3xl font-semibold tracking-tight">
-          Catálogo de recursos
-        </h1>
+        <div>
+          <h1>Catálogo de recursos</h1>
+          <p className="text-muted-foreground mt-1">
+            Encontre o recurso ideal e consulte os horários disponíveis.
+          </p>
+        </div>
         <CatalogFilters
           key={filters.toString()}
           params={filters}
@@ -298,7 +314,7 @@ export function CatalogPage() {
                     <Card className="h-full gap-0 overflow-hidden p-0">
                       <CatalogResourceImage resource={resource} />
                       <div className="flex flex-1 flex-col items-start gap-3 p-5">
-                        <p className="text-primary text-sm font-medium break-words min-w-0 max-w-full">
+                        <p className="bg-accent text-accent-foreground rounded-md px-2 py-0.5 text-xs font-semibold break-words min-w-0 max-w-full">
                           {resource.category.name}
                         </p>
                         <h2 className="text-lg font-semibold break-words min-w-0 max-w-full">
@@ -326,7 +342,7 @@ export function CatalogPage() {
                           }}
                           state={{ catalogSearch: params.toString() }}
                           aria-label={`Ver horários de ${resource.name}`}
-                          className="text-primary mt-auto inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold hover:underline"
+                          className="primary-button mt-auto w-full"
                         >
                           Ver horários{" "}
                           <ArrowRight className="size-4" aria-hidden="true" />

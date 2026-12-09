@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus, Tag } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
-import { Link, Navigate, useSearchParams } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
+import { PageHeader } from "@/components/ui/page-header";
 import { AppShell } from "@/components/layout/app-shell";
+import { ActiveBadge } from "@/components/ui/status-badge";
 import { DataTable, Pagination } from "@/components/ui/data-table";
-import { FormDialog } from "@/components/ui/form-dialog";
+import { DialogFooter, FormDialog } from "@/components/ui/form-dialog";
 import { InputField } from "@/components/ui/input-field";
 import { api, responseStatus, useSession } from "@/features/auth/session";
 import { CategoryForm } from "./category-form";
@@ -142,29 +144,21 @@ export function CategoriesPage() {
   return (
     <AppShell currentPage="Categorias">
       <div className="grid gap-5">
-        <Link to="/admin" className="text-primary w-fit text-sm underline">
-          Voltar para a área administrativa
-        </Link>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1
-            ref={heading}
-            tabIndex={-1}
-            className="text-3xl font-semibold tracking-tight"
-          >
-            Categorias
-          </h1>
-          <button
-            type="button"
-            className="primary-button"
-            onClick={(event) => open({ type: "create" }, event.currentTarget)}
-          >
-            <Plus aria-hidden="true" className="size-4" /> Nova categoria
-          </button>
-        </div>
-        <section
-          className="bg-card border-border min-w-0 rounded-xl border"
-          aria-label="Lista de categorias"
-        >
+        <PageHeader
+          title="Categorias"
+          description="Organize os recursos por categoria."
+          headingRef={heading}
+          actions={
+            <button
+              type="button"
+              className="primary-button"
+              onClick={(event) => open({ type: "create" }, event.currentTarget)}
+            >
+              <Plus aria-hidden="true" className="size-4" /> Nova categoria
+            </button>
+          }
+        />
+        <section className="page-card min-w-0" aria-label="Lista de categorias">
           <form
             key={JSON.stringify([search, status])}
             onSubmit={applyFilters}
@@ -229,21 +223,18 @@ export function CategoriesPage() {
                     {
                       label: "Nome",
                       cell: (category) => (
-                        <span className="font-medium">{category.name}</span>
+                        <span className="flex items-center gap-2 font-semibold">
+                          <span className="bg-accent text-primary grid size-8 shrink-0 place-items-center rounded-lg">
+                            <Tag size={16} aria-hidden />
+                          </span>
+                          {category.name}
+                        </span>
                       ),
                     },
                     {
                       label: "Situação",
                       cell: (category) => (
-                        <span
-                          className={
-                            category.is_active
-                              ? "text-success"
-                              : "text-muted-foreground"
-                          }
-                        >
-                          {category.is_active ? "Ativa" : "Inativa"}
-                        </span>
+                        <ActiveBadge active={category.is_active} feminine />
                       ),
                     },
                     {
@@ -313,6 +304,8 @@ export function CategoriesPage() {
               ? `${action.category.name} ficará inativa.`
               : "Informe o nome da categoria."
           }
+          className="w-[min(440px,calc(100%-2rem))]"
+          destructive={action.type === "deactivate"}
           busy={mutation.isPending}
           onClose={close}
         >
@@ -323,7 +316,7 @@ export function CategoriesPage() {
                   {error}
                 </p>
               )}
-              <div className="flex flex-wrap justify-end gap-2">
+              <DialogFooter>
                 <button
                   type="button"
                   className="list-button"
@@ -334,7 +327,7 @@ export function CategoriesPage() {
                 </button>
                 <button
                   type="button"
-                  className="list-button text-danger"
+                  className="danger-button"
                   disabled={mutation.isPending}
                   onClick={() => mutation.mutate({ action })}
                 >
@@ -342,7 +335,7 @@ export function CategoriesPage() {
                     ? "Desativando…"
                     : "Confirmar desativação"}
                 </button>
-              </div>
+              </DialogFooter>
             </div>
           ) : (
             <CategoryForm

@@ -11,12 +11,9 @@ test("master cadastra, renomeia, filtra e desativa uma categoria", async ({
 
   await page.goto("/");
   await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Senha").fill(password);
+  await page.getByLabel("Senha", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await page
-    .getByRole("main")
-    .getByRole("link", { name: "Área administrativa" })
-    .click();
+  await expect(page).toHaveURL("/admin");
   await page
     .getByRole("main")
     .getByRole("link", { name: "Categorias" })

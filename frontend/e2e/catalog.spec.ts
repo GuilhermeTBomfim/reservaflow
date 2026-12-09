@@ -43,6 +43,7 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   const name = `Sala Ipê ${suffix}`;
   const future = new Date(Date.now() + 3 * 86_400_000);
   const date = future.toISOString().slice(0, 10);
+  const display = (date: string) => date.split("-").reverse().join("/");
   const resource = await request.post("/api/admin/resources", {
     headers,
     data: {
@@ -67,7 +68,7 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
 
   await page.goto("/");
   await page.getByLabel("E-mail").fill(collaboratorEmail);
-  await page.getByLabel("Senha").fill(collaboratorPassword);
+  await page.getByLabel("Senha", { exact: true }).fill(collaboratorPassword);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
   const menu = page.getByRole("navigation", { name: "Navegação principal" });
   await menu.getByRole("link", { name: "Meu painel" }).click();
@@ -82,7 +83,7 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   await menu.getByRole("link", { name: "Meu painel" }).click();
   await page
     .getByRole("main")
-    .getByRole("link", { name: "Reservar", exact: true })
+    .getByRole("link", { name: "Nova reserva", exact: true })
     .click();
 
   const apply = page.getByRole("button", { name: "Aplicar filtros" });
@@ -90,7 +91,7 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   await page
     .getByLabel("Categoria", { exact: true })
     .selectOption(String(categoryId));
-  await page.getByLabel(/^Dia\b/).fill(date);
+  await page.getByLabel(/^Dia\b/).fill(display(date));
   await apply.click();
   const resourceLink = page.getByRole("link", {
     name: `Ver horários de ${name}`,
@@ -128,15 +129,18 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   expect((await repeatedSearch).status()).toBe(200);
   await resourceLink.click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
-  await expect(page.getByLabel(/^Dia\b/)).toHaveValue(date);
+  await expect(page.getByLabel(/^Dia\b/)).toHaveValue(display(date));
   const duration = page.getByLabel("Duração (minutos)");
   await expect(duration).toHaveValue("60");
-  const firstSlot = page.getByRole("radio", { name: "09:00–10:00" });
+  const firstSlot = page.getByRole("button", { name: "09:00–10:00" });
   await firstSlot.focus();
   await page.keyboard.press("Space");
-  await expect(firstSlot).toBeChecked();
-  await page.keyboard.press("ArrowRight");
-  await expect(page.getByRole("radio", { name: "09:30–10:30" })).toBeChecked();
+  await expect(firstSlot).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Space");
+  await expect(
+    page.getByRole("button", { name: "09:30–10:30" }),
+  ).toHaveAttribute("aria-pressed", "true");
 
   await expectResponsive(
     page,
@@ -144,7 +148,11 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   );
   await page
     .getByLabel(/^Dia\b/)
-    .fill(new Date(future.getTime() + 86_400_000).toISOString().slice(0, 10));
+    .fill(
+      display(
+        new Date(future.getTime() + 86_400_000).toISOString().slice(0, 10),
+      ),
+    );
   await expect(page.getByRole("status")).toHaveText(
     "Não há horários disponíveis para este dia e duração.",
   );
@@ -176,7 +184,9 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   await expect(page.getByRole("alert")).toHaveText(
     "O recurso já está reservado nesse período.",
   );
-  await expect(page.getByRole("radio", { name: "09:00–10:00" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "09:00–10:00" })).toHaveCount(
+    0,
+  );
   await expect(page.getByLabel(/^Finalidade/)).toHaveValue("Reunião da equipe");
   await page.getByText("10:00–11:00", { exact: true }).click();
   await book.click();
@@ -185,16 +195,26 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
     page.getByRole("heading", { name: "Detalhe da reserva" }),
   ).toBeVisible();
   const reservationUrl = page.url();
-  await page.getByRole("button", { name: "Reagendar" }).click();
-  await expect(page.getByRole("radio", { name: "10:00–11:00" })).toBeVisible();
+  await page.getByRole("link", { name: "Reagendar" }).click();
+  await expect(page).toHaveURL(`${reservationUrl}/reagendar`);
+  await expect(
+    page.locator("dd").filter({ hasText: "10:00–11:00" }),
+  ).toBeVisible();
+  await expectResponsive(
+    page,
+    page.getByRole("heading", { name: "Reagendar reserva" }),
+  );
+  await expect(page.getByRole("button", { name: "10:00–11:00" })).toBeVisible();
   await page.getByText("11:00–12:00", { exact: true }).click();
   expect((await blockSlot("11:00", "12:00")).status()).toBe(201);
-  const save = page.getByRole("button", { name: "Salvar novo horário" });
+  const save = page.getByRole("button", { name: "Confirmar reagendamento" });
   await save.click();
   await expect(page.getByRole("alert")).toHaveText(
     "O recurso já está reservado nesse período.",
   );
-  await expect(page.getByRole("radio", { name: "11:00–12:00" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "11:00–12:00" })).toHaveCount(
+    0,
+  );
   await expect(
     page.locator("dd").filter({ hasText: "10:00–11:00" }),
   ).toBeVisible();
@@ -246,8 +266,13 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   const { id: foreignId } = (await foreign.json()) as { id: number };
   await page.goto(`/app/reservas/${foreignId}`);
   await expect(page.getByRole("alert")).toHaveText("Reserva não encontrada.");
-  await expect(page.getByRole("button", { name: "Reagendar" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Reagendar" })).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Cancelar reserva" }),
+  ).toHaveCount(0);
+  await page.goto(`/app/reservas/${foreignId}/reagendar`);
+  await expect(page.getByRole("alert")).toHaveText("Reserva não encontrada.");
+  await expect(
+    page.getByRole("button", { name: "Confirmar reagendamento" }),
   ).toHaveCount(0);
 });

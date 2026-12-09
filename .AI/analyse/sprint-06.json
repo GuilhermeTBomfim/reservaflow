@@ -3,7 +3,7 @@
     "id": "UI-601",
     "title": "Redesign do ReservaFlow",
     "description": "Implementar o escopo visual e funcional solicitado com prototipo.html e telas/ sobre as rotas e contratos atuais.",
-    "status": "in_progress",
+    "status": "in_review",
     "priority": "high",
     "dependencies": [],
     "skills": [
@@ -24,20 +24,26 @@
       "Executar validação acumulada e registrar verificação visual e limitações."
     ],
     "progress": {
-      "description": "Frontend implementado na branch sprint/06-redesign. Correções de labels e foco aplicadas durante a validação. Suíte e comparação visual em andamento.",
+      "description": "Redesign implementado e validado na branch sprint/06-redesign. Revisão humana pendente.",
       "completed_steps": [
         "Conferidas instruções, especificação, planejamento anterior, base Git e referências disponíveis.",
         "Atualizados tokens, campos, modais, navegação por perfil, autenticação e perfil.",
         "Aplicado o redesign às jornadas do colaborador e da administração. Reagendamento e editor de recursos têm rotas dedicadas.",
         "Atualizadas jornadas Playwright para testar as novas rotas, slots selecionáveis e entradas de data em português.",
-        "Corrigido seletor exato de senha separando o indicador de obrigatoriedade da label."
+        "Corrigido seletor exato de senha separando o indicador de obrigatoriedade da label.",
+        "Ajustadas as cores do gráfico, as linhas do editor semanal e a apresentação do upload após a comparação visual.",
+        "Executadas as validações completas no estado final e verificadas as jornadas por perfil.",
+        "Geradas e comparadas 42 capturas usando dados de teste da API em um ambiente Compose descartável."
       ],
       "pending_steps": [
-        "Concluir make validate após correções.",
-        "Gerar e comparar capturas reais desktop e mobile.",
-        "Submeter a sprint à revisão humana após validar."
+        "Aguardar revisão humana da task e da Sprint 6."
       ],
       "modified_files": [
+        ".AI/analyse/sprint-06.json",
+        ".AI/metrics/REPORT.md",
+        ".AI/metrics/token-usage.jsonl",
+        ".AI/planning/SPRINT-06.md",
+        "README.md",
         "docs/architecture.md",
         "frontend/e2e/administrators.spec.ts",
         "frontend/e2e/auth.spec.ts",
@@ -69,6 +75,7 @@
         "frontend/src/features/categories/category-form.tsx",
         "frontend/src/features/dashboard/collaborator-dashboard.tsx",
         "frontend/src/features/dashboard/dashboard-overview.tsx",
+        "frontend/src/features/dashboard/reservation-chart.tsx",
         "frontend/src/features/reservations/admin-reservations-page.tsx",
         "frontend/src/features/reservations/booking-form.tsx",
         "frontend/src/features/reservations/collaborator-booking-form.tsx",
@@ -87,13 +94,13 @@
         "scripts/validate_sprints.py"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T18:39:39.646728+00:00"
+      "last_updated_at": "2026-12-09T16:31:54.355299-03:00"
     },
     "validation": {
       "commands": [
         "make validate"
       ],
-      "passed": null,
+      "passed": true,
       "results": [
         {
           "command": "make validate",
@@ -101,6 +108,34 @@
           "result": "failed",
           "date": "2026-12-09T18:39:39.646728+00:00",
           "error_summary": "getByLabel de senha não encontrava o campo porque Playwright incluía o marcador de obrigatoriedade no texto da label."
+        },
+        {
+          "command": "make validate",
+          "output": "Processo encerrado pela sessão de execução antes do resultado E2E. Os 47 testes integrados passaram. O projeto descartável da tentativa foi removido.",
+          "result": "failed",
+          "date": "2026-12-09T15:49:40.941642-03:00",
+          "error_summary": "Sessão de execução interrompida, sem resultado de Chromium, scheduler e build final."
+        },
+        {
+          "command": "make validate",
+          "output": "Aprovado antes do último ajuste visual no upload. Lint, tipagem e formato passaram, assim como 10 testes locais, 47 integrados, 7 Vitest, 13 Chromium, retomada do scheduler e builds Vite e Docker.",
+          "result": "passed",
+          "date": "2026-12-09T15:49:40.941642-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make validate",
+          "output": "Aprovado na versão final. 6 sprints e 21 tasks válidas, lint, tipagem e formato aprovados, 10 testes locais, 47 testes de integração em Compose, 7 testes Vitest, 13 jornadas Playwright Chromium, teste separado de retomada do scheduler e builds Vite e Docker.",
+          "result": "passed",
+          "date": "2026-12-09T16:31:54.355299-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "Validação visual em Chromium com Compose isolado",
+          "output": "35 capturas desktop em 1440 px e 7 capturas mobile em 390 px. Comparação com os PNGs e com a estrutura do protótipo. Conferidos viewports de 1440, 1301, 1024, 768 e 390 px, inclusive o rodapé do diálogo de reserva em altura reduzida.",
+          "result": "passed",
+          "date": "2026-12-09T16:31:54.355299-03:00",
+          "error_summary": null
         }
       ]
     },

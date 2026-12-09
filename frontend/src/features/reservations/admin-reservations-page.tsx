@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Plus, UsersRound } from "lucide-react";
 import { useRef, useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
+import { PageHeader } from "@/components/ui/page-header";
 import { AppShell } from "@/components/layout/app-shell";
 import { DataTable, Pagination } from "@/components/ui/data-table";
-import { FormDialog } from "@/components/ui/form-dialog";
+import { DialogFooter, FormDialog } from "@/components/ui/form-dialog";
 import { api, responseStatus, useSession } from "@/features/auth/session";
 import { BookingForm } from "./booking-form";
 import {
@@ -112,30 +113,28 @@ export function AdminReservationsPage() {
   return (
     <AppShell currentPage="Reservas">
       <div className="grid gap-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1
-            ref={heading}
-            tabIndex={-1}
-            className="text-3xl font-semibold tracking-tight"
-          >
-            Reservas
-          </h1>
-          <button
-            type="button"
-            className="primary-button"
-            disabled={collaborators.isPending || collaborators.isError}
-            onClick={(event) => open({ type: "create" }, event.currentTarget)}
-          >
-            <Plus aria-hidden="true" className="size-4" /> Nova reserva
-          </button>
-        </div>
+        <PageHeader
+          title="Reservas"
+          description="Consulte o histórico e gerencie reservas de colaboradores."
+          headingRef={heading}
+          actions={
+            <button
+              type="button"
+              className="primary-button"
+              disabled={collaborators.isPending || collaborators.isError}
+              onClick={(event) => open({ type: "create" }, event.currentTarget)}
+            >
+              <Plus aria-hidden="true" className="size-4" /> Nova reserva
+            </button>
+          }
+        />
         {notice && (
           <p role="status" className="text-success text-sm">
             {notice}
           </p>
         )}
         <section
-          className="bg-card border-border min-w-0 rounded-xl border"
+          className="page-card min-w-0"
           aria-label="Histórico de reservas"
         >
           <div className="grid gap-3 p-4">
@@ -181,11 +180,21 @@ export function AdminReservationsPage() {
               </div>
             )}
             {collaborators.isSuccess && selected === undefined && (
-              <p className="text-muted-foreground text-sm">
-                {collaborators.data.length
-                  ? "Selecione um colaborador para consultar suas reservas."
-                  : "Nenhum colaborador cadastrado."}
-              </p>
+              <div className="grid justify-items-center gap-2 px-4 py-10 text-center">
+                <span className="bg-accent text-primary grid size-11 place-items-center rounded-xl">
+                  <UsersRound size={20} aria-hidden />
+                </span>
+                <h2>
+                  {collaborators.data.length
+                    ? "Selecione um colaborador"
+                    : "Nenhum colaborador cadastrado."}
+                </h2>
+                {collaborators.data.length > 0 && (
+                  <p className="text-muted-foreground">
+                    Selecione um colaborador para consultar suas reservas.
+                  </p>
+                )}
+              </div>
             )}
             {selected !== undefined && history.isPending && (
               <p role="status" className="text-sm">
@@ -308,7 +317,8 @@ export function AdminReservationsPage() {
       {dialog?.type === "cancel" && (
         <FormDialog
           title="Cancelar reserva"
-          description={`${dialog.reservation.resource_name} · ${bookingPeriod(dialog.reservation)}`}
+          description={`${dialog.reservation.resource_name} · ${bookingPeriod(dialog.reservation)}. O horário será liberado.`}
+          destructive
           busy={cancellation.isPending}
           onClose={close}
         >
@@ -321,7 +331,7 @@ export function AdminReservationsPage() {
                 )}
               </p>
             )}
-            <div className="flex flex-wrap justify-end gap-2">
+            <DialogFooter>
               <button
                 type="button"
                 className="list-button"
@@ -332,7 +342,7 @@ export function AdminReservationsPage() {
               </button>
               <button
                 type="button"
-                className="list-button text-danger"
+                className="danger-button"
                 disabled={cancellation.isPending}
                 onClick={() => cancellation.mutate(dialog.reservation.id)}
               >
@@ -340,7 +350,7 @@ export function AdminReservationsPage() {
                   ? "Cancelando…"
                   : "Confirmar cancelamento"}
               </button>
-            </div>
+            </DialogFooter>
           </div>
         </FormDialog>
       )}

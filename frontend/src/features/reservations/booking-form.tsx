@@ -1,9 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { FormDialog } from "@/components/ui/form-dialog";
+import { DateField, displayDate, parseDate } from "@/components/ui/date-field";
+import { TimeSlotGrid } from "./time-slot-grid";
+import { DialogFooter, FormDialog } from "@/components/ui/form-dialog";
 import { InputField } from "@/components/ui/input-field";
 import { api, responseStatus } from "@/features/auth/session";
 import {
@@ -14,7 +16,6 @@ import {
   reservationEndpoint,
   reservationKey,
   reservationStaleTime,
-  slotTime,
   type CollaboratorOption,
   type Reservation,
   type ResourceOption,
@@ -50,6 +51,7 @@ export function BookingForm({
   const active = collaborators.filter((person) => person.is_active);
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm<Fields>({
@@ -62,7 +64,9 @@ export function BookingForm({
     },
   });
   const [resourceId, setResourceId] = useState<number>();
-  const [date, setDate] = useState(bookingDate);
+  const [dateInput, setDateInput] = useState(() => displayDate(bookingDate()));
+  const date = parseDate(dateInput);
+  const [person, purpose] = useWatch({ control, name: ["user_id", "purpose"] });
   const [durationInput, setDurationInput] = useState("");
   const [start, setStart] = useState<string>();
   const [slotError, setSlotError] = useState(false);
@@ -143,7 +147,7 @@ export function BookingForm({
       description="Escolha o colaborador, o recurso e um horário disponível."
       busy={busy}
       onClose={onClose}
-      className="w-[min(39rem,calc(100%-2rem))]"
+      className="w-[min(760px,calc(100%-2rem))]"
     >
       <form
         className="grid gap-4"
@@ -166,7 +170,10 @@ export function BookingForm({
           });
         })}
       >
-        <fieldset disabled={busy} className="grid min-w-0 gap-4 sm:grid-cols-2">
+        <fieldset
+          disabled={busy}
+          className="grid min-w-0 items-start gap-4 sm:grid-cols-2"
+        >
           <label className="grid min-w-0 gap-2 text-sm font-medium">
             <span>
               Colaborador{" "}
@@ -256,19 +263,17 @@ export function BookingForm({
               </button>
             </div>
           )}
-          <InputField
+          <DateField
             label="Data"
-            type="date"
             required
-            min={today}
-            value={date}
+            value={dateInput}
             onChange={(event) => {
-              setDate(event.target.value);
+              setDateInput(event.target.value);
               clearSelection();
             }}
             error={
-              date && date < today
-                ? "Escolha hoje ou uma data futura."
+              dateInput && (!date || date < today)
+                ? "Informe uma data válida a partir de hoje (dd/mm/aaaa)."
                 : undefined
             }
           />
@@ -357,30 +362,17 @@ export function BookingForm({
               </p>
             )}
           {canQuery && availability.isSuccess && slots.length > 0 && (
-            <div className="grid max-h-48 grid-cols-[repeat(auto-fit,minmax(7.25rem,1fr))] gap-2 overflow-y-auto p-1">
-              {slots.map((slot) => (
-                <label
-                  key={slot.start_at}
-                  className="border-input has-[:checked]:border-primary has-[:checked]:bg-accent flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-2 text-sm"
-                >
-                  <input
-                    type="radio"
-                    name="booking-time"
-                    required
-                    value={slot.start_at}
-                    checked={start === slot.start_at}
-                    className="accent-primary"
-                    onChange={() => {
-                      setStart(slot.start_at);
-                      setSlotError(false);
-                      setConflict(false);
-                      mutation.reset();
-                    }}
-                  />
-                  {slotTime(slot)}
-                </label>
-              ))}
-            </div>
+            <TimeSlotGrid
+              slots={slots}
+              selected={start}
+              disabled={availability.isFetching || busy}
+              onSelect={(value) => {
+                setStart(value);
+                setSlotError(false);
+                setConflict(false);
+                mutation.reset();
+              }}
+            />
           )}
           {slotError && (
             <p className="text-danger text-sm" role="alert">
@@ -418,7 +410,7 @@ export function BookingForm({
             {apiMessage(mutation.error, "Não foi possível criar a reserva.")}
           </p>
         )}
-        <div className="flex flex-wrap justify-end gap-2">
+        <DialogFooter>
           <button
             type="button"
             className="list-button"
@@ -433,13 +425,16 @@ export function BookingForm({
             disabled={
               busy ||
               availability.isFetching ||
-              active.length === 0 ||
-              !resources.data?.length
+              !canQuery ||
+              !chosen ||
+              availability.isError ||
+              !active.some(({ id }) => String(id) === person) ||
+              !formSchema.shape.purpose.safeParse(purpose).success
             }
           >
             {busy ? "Salvando…" : "Criar reserva"}
           </button>
-        </div>
+        </DialogFooter>
       </form>
     </FormDialog>
   );

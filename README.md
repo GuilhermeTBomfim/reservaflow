@@ -1,6 +1,6 @@
 # ReservaFlow
 
-Sistema web para gerenciar e reservar recursos compartilhados. O endereço principal abre o login ou, se já houver uma sessão ativa, a área da conta. O plano aprovado está em [`.AI/planning/PLAN.md`](.AI/planning/PLAN.md).
+Sistema web para gerenciar e reservar recursos compartilhados. O endereço principal abre o login. Uma sessão ativa leva o colaborador a **Meu painel** e o administrador ou master à **Área administrativa**. O plano aprovado está em [`.AI/planning/PLAN.md`](.AI/planning/PLAN.md).
 
 ## Ambiente local
 
@@ -63,7 +63,7 @@ Cada IP e e-mail tem seu próprio contador. O limite padrão de login é de 10 t
 
 ### Recuperação de senha
 
-Na página inicial, use **Faça seu cadastro** para abrir `/cadastro` ou **Esqueci minha senha** para abrir `/recuperar-senha`. Para recuperar o acesso, informe o e-mail de uma conta cadastrada. Abra a mensagem no Mailpit e use o link para definir uma senha de pelo menos oito caracteres. O link expira em uma hora. Uma redefinição bem-sucedida invalida os demais links e revoga as sessões daquela conta.
+Na página inicial, use **Criar conta** para abrir `/cadastro` ou **Esqueci minha senha** para abrir `/recuperar-senha`. Para recuperar o acesso, informe o e-mail de uma conta cadastrada. Abra a mensagem no Mailpit e use o link para definir uma senha de pelo menos oito caracteres. O link expira em uma hora. Uma redefinição bem-sucedida invalida os demais links e revoga as sessões daquela conta.
 
 Configure `RESERVAFLOW_PUBLIC_URL` com a origem da interface para gerar os links. O Compose usa `mailpit:1025` para SMTP local. Para outro servidor, configure `RESERVAFLOW_SMTP_HOST`, `RESERVAFLOW_SMTP_PORT`, `RESERVAFLOW_SMTP_FROM` e `RESERVAFLOW_SMTP_SECURITY` (`starttls` ou `tls`). Se o servidor exigir autenticação, injete `RESERVAFLOW_SMTP_USERNAME` e `RESERVAFLOW_SMTP_PASSWORD` no ambiente do backend.
 
@@ -79,7 +79,7 @@ make validate
 
 | Alvos | O que verificam |
 | --- | --- |
-| `make validate-sprints` | Schema, IDs, etapas e dependências das cinco sprints executáveis. |
+| `make validate-sprints` | Schema, IDs, etapas e dependências das seis sprints executáveis. |
 | `make lint`, `make lint-backend`, `make lint-frontend` | Ruff e ESLint com typescript-eslint. |
 | `make typecheck`, `make format-check` | Mypy, TypeScript, Ruff format e Prettier. |
 | `make test-backend`, `make test-frontend` | Pytest/HTTPX, Harness e Vitest/React Testing Library. |
@@ -97,7 +97,7 @@ Execute `make test-e2e` para validar a jornada com contas fictícias, banco desc
 | Login, cadastro e recuperação | Percorra os campos com Tab e Shift+Tab. Confira rótulos, foco, erros e confirmação. Abra no Mailpit a mensagem de recuperação e conclua a troca de senha. |
 | Painéis, navegação e perfil | Confira indicadores com dados conhecidos, áreas permitidas por perfil, menu recolhível, acesso a Minha conta e ausência de rolagem horizontal na página. |
 | Listas e formulários administrativos | Confira filtros, paginação, foco no diálogo e o cadastro de recurso com imagem e janela semanal. Tabelas largas devem rolar dentro da região da lista. |
-| Catálogo e seleção de horário | Filtre por data sem horário e depois por horário exato. Confira dias sem vaga, duração padrão e navegação pelos horários com Tab, setas e Espaço. |
+| Catálogo e seleção de horário | Filtre por data sem horário e depois por horário exato. Confira dias sem vaga, duração padrão e navegação pelos horários com Tab e Espaço. |
 | Minhas reservas e privacidade | Crie, reagende e cancele uma reserva futura. Confira a atualização do painel e da lista. Com duas contas, abra o endereço direto de uma reserva alheia e confira a ausência dos dados. |
 | Conflito e concorrência | Confirme o HTTP 409 ao disputar um intervalo. O reagendamento recusado preserva o horário original e a agenda volta a mostrar apenas alternativas válidas. O Pytest verifica o resultado persistido sob requisições concorrentes. |
 
@@ -123,7 +123,7 @@ Versione apenas [os registros sanitizados e o relatório](.AI/metrics/REPORT.md)
 
 O [guia de arquitetura e módulos](docs/architecture.md) mapeia as fronteiras da API e as regras compartilhadas entre os fluxos abaixo.
 
-O menu principal oferece acesso a **Minha conta**. Master e administrador também encontram **Área administrativa**, **Colaboradores**, **Categorias**, **Recursos** e **Reservas**. O link **Administradores** é exclusivo do master. Os mesmos destinos estão disponíveis pelo menu lateral no desktop e pelo botão **Abrir menu** no celular.
+O rodapé do menu lateral oferece **Minha conta** e **Sair**. Master e administrador também encontram **Área administrativa**, **Colaboradores**, **Categorias**, **Recursos** e **Reservas**. O link **Administradores** é exclusivo do master. Os mesmos destinos estão disponíveis pelo menu lateral no desktop e pelo botão **Abrir menu** no celular.
 
 ### Gestão de administradores
 
@@ -149,7 +149,7 @@ A API usa `/api/admin/categories`, com busca, filtro de situação, paginação 
 
 ### Gestão de recursos
 
-Master e administrador gerenciam **Recursos** pelo menu. O cadastro exige nome, localização, categoria ativa, capacidade inteira positiva e um arquivo JPEG, PNG ou WebP de até 4 MB. A imagem aparece no formulário assim que o arquivo é selecionado. Ao editar, é possível manter a imagem atual ou escolher outra. A política exige durações positivas múltiplas do intervalo de início. Marque os dias da semana para preencher os horários individualmente ou aplicar a mesma janela aos dias marcados. Cada janela deve começar e terminar no mesmo dia, no fuso America/Bahia.
+Master e administrador abrem **Novo recurso** ou **Editar** na listagem de **Recursos** para preencher os dados, a política e os horários em uma página dedicada. O cadastro exige nome, localização, categoria ativa, capacidade inteira positiva e um arquivo JPEG, PNG ou WebP de até 4 MB. A imagem aparece no formulário assim que o arquivo é selecionado. Ao editar, é possível manter a imagem atual ou escolher outra. A política exige durações positivas múltiplas do intervalo de início. Marque os dias da semana para preencher os horários individualmente ou aplicar a mesma janela aos dias marcados. Cada janela deve começar e terminar no mesmo dia, no fuso America/Bahia.
 
 A API `/api/admin/resources` permite listar com busca, categoria e situação, cadastrar, editar e desativar recursos. A API aceita o arquivo em Base64 no campo `image_upload`. O PostgreSQL guarda a imagem com o recurso, e a leitura pela API administrativa exige uma sessão de master ou administrador. Colaboradores acessam imagens de recursos ativos pelo catálogo. A tabela `resource_availability` armazena uma janela por dia. As alterações de vínculo são coordenadas com a desativação de categorias por bloqueio transacional. A edição da política e a desativação aplicam as regras de proteção de reservas descritas abaixo.
 
@@ -185,13 +185,13 @@ Em **Ver horários**, escolha o dia, a duração e um intervalo disponível, inf
 
 ## Minhas reservas
 
-O menu **Minhas reservas** mostra o histórico da conta. Abra uma reserva para consultar o período, a finalidade e a situação. Nas reservas futuras, **Reagendar** permite escolher um novo intervalo para o mesmo recurso e **Cancelar reserva** libera o horário após confirmação. Se o intervalo for ocupado durante o reagendamento, o horário anterior é preservado e a disponibilidade é atualizada.
+O menu **Minhas reservas** mostra o histórico da conta. Abra uma reserva para consultar o período, a finalidade e a situação. Nas reservas futuras, **Reagendar** abre uma página que compara o período atual com o intervalo escolhido para o mesmo recurso e **Cancelar reserva** libera o horário após confirmação. Se o intervalo for ocupado durante o reagendamento, o horário anterior é preservado e a disponibilidade é atualizada.
 
 A API usa `GET` e `POST /api/reservations` para listar e criar, `GET` e `PUT /api/reservations/{id}` para consultar e reagendar, `GET /api/reservations/{id}/availability` para consultar alternativas e `POST /api/reservations/{id}/cancel` para cancelar. O usuário vem da sessão. Uma reserva de outra conta retorna HTTP 404.
 
 ## Painel do colaborador
 
-No menu **Meu painel**, o colaborador consulta as contagens das próprias reservas futuras, concluídas e canceladas, além da próxima reserva e de até cinco reservas recentes. Um período encerrado já conta como concluído na consulta do painel. A ação **Reservar** abre o catálogo, e **Minha conta** dá acesso ao mesmo formulário de perfil usado pelos demais perfis. O endpoint autenticado do painel é `GET /api/dashboard`.
+No menu **Meu painel**, o colaborador consulta as contagens das próprias reservas futuras, concluídas e canceladas, além da próxima reserva e de até cinco reservas recentes. Um período encerrado já conta como concluído na consulta do painel. A ação **Nova reserva** abre o catálogo, e **Minha conta** dá acesso ao mesmo formulário de perfil usado pelos demais perfis. O endpoint autenticado do painel é `GET /api/dashboard`.
 
 ## Finalização automática de reservas
 

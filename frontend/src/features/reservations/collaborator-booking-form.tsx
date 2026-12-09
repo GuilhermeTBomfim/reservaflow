@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays } from "lucide-react";
 import { type FormEvent, useId, useState } from "react";
+import { DateField, displayDate, parseDate } from "@/components/ui/date-field";
+import { TimeSlotGrid } from "./time-slot-grid";
 import { z } from "zod";
 import { InputField } from "@/components/ui/input-field";
 import { api, responseStatus, useSession } from "@/features/auth/session";
@@ -10,7 +12,7 @@ import {
   bookingDate,
   positiveInteger,
   reservationStaleTime,
-  slotTime,
+  bookingPeriod,
   type Reservation,
   type ResourceOption,
   type Slot,
@@ -42,18 +44,19 @@ export function CollaboratorBookingForm({
   initialDate,
   initialDuration,
   onSaved,
-  onCancel,
 }: {
   resource: ResourceOption;
   reservation?: Reservation;
   initialDate?: string;
   initialDuration?: string;
   onSaved: (reservation: Reservation) => void;
-  onCancel?: () => void;
 }) {
   const userId = useSession((state) => state.user?.id);
   const client = useQueryClient();
-  const [date, setDate] = useState(() => initialDate ?? bookingDate());
+  const [dateInput, setDateInput] = useState(() =>
+    displayDate(initialDate ?? bookingDate()),
+  );
+  const date = parseDate(dateInput);
   const [purpose, setPurpose] = useState("");
   const [purposeError, setPurposeError] = useState("");
   const [slotError, setSlotError] = useState(false);
@@ -66,7 +69,7 @@ export function CollaboratorBookingForm({
   const [selected, setSelected] = useState("");
   const today = bookingDate();
   const minutes = validDuration(resource, duration);
-  const validDate = z.iso.date().safeParse(date).success && date >= today;
+  const validDate = date >= today;
   const reservationPath = reservation
     ? `${ownReservationEndpoint}/${reservation.id}`
     : undefined;
@@ -155,18 +158,20 @@ export function CollaboratorBookingForm({
             className="text-primary size-5 shrink-0"
             aria-hidden="true"
           />
-          Disponibilidade
+          {reservation ? "Escolher novo horário" : "Disponibilidade"}
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <InputField
-            type="date"
+        <div className="grid items-start gap-4 sm:grid-cols-2">
+          <DateField
             label="Dia"
             required
-            min={today}
-            value={date}
-            error={!validDate ? "Escolha hoje ou uma data futura." : undefined}
+            value={dateInput}
+            error={
+              !validDate
+                ? "Informe uma data válida a partir de hoje (dd/mm/aaaa)."
+                : undefined
+            }
             onChange={(event) => {
-              setDate(event.target.value);
+              setDateInput(event.target.value);
               setSelected("");
               setSlotError(false);
             }}
@@ -222,26 +227,15 @@ export function CollaboratorBookingForm({
                 <legend className="mb-3 text-sm font-medium">
                   Horários disponíveis · Bahia
                 </legend>
-                <div className="flex flex-wrap gap-2">
-                  {slots.data.map((slot) => (
-                    <label key={slot.start_at} className="cursor-pointer">
-                      <input
-                        className="peer sr-only"
-                        type="radio"
-                        name="slot"
-                        checked={selected === slot.start_at}
-                        value={slot.start_at}
-                        onChange={() => {
-                          setSelected(slot.start_at);
-                          setSlotError(false);
-                        }}
-                      />
-                      <span className="border-input hover:bg-accent peer-checked:border-primary peer-checked:bg-accent peer-checked:text-accent-foreground peer-checked:font-semibold peer-focus-visible:outline-primary inline-flex min-h-11 items-center rounded-lg border px-3 text-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">
-                        {slotTime(slot)}
-                      </span>
-                    </label>
-                  ))}
-                </div>
+                <TimeSlotGrid
+                  slots={slots.data}
+                  selected={selected}
+                  disabled={slots.isFetching}
+                  onSelect={(start) => {
+                    setSelected(start);
+                    setSlotError(false);
+                  }}
+                />
               </fieldset>
             )}
           </div>
@@ -289,7 +283,19 @@ export function CollaboratorBookingForm({
             {apiMessage(mutation.error, "Não foi possível salvar a reserva.")}
           </p>
         )}
-        <div className="flex flex-wrap gap-2">
+        {chosen && (
+          <div className="bg-surface-muted border-border grid gap-1 rounded-lg border p-3 text-sm">
+            <strong>
+              {reservation ? "Comparação de horários" : "Horário selecionado"}
+            </strong>
+            {reservation && <p>Atual · {bookingPeriod(reservation)}</p>}
+            <p>
+              {reservation && "Novo · "}
+              {bookingPeriod(chosen)}
+            </p>
+          </div>
+        )}
+        <div className="flex flex-wrap justify-end gap-2">
           <button
             type="submit"
             className="primary-button"
@@ -298,14 +304,9 @@ export function CollaboratorBookingForm({
             {mutation.isPending
               ? "Salvando…"
               : reservation
-                ? "Salvar novo horário"
+                ? "Confirmar reagendamento"
                 : "Reservar"}
           </button>
-          {onCancel && (
-            <button type="button" className="list-button" onClick={onCancel}>
-              Voltar à reserva
-            </button>
-          )}
         </div>
       </fieldset>
     </form>

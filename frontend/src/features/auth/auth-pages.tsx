@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { z } from "zod";
+import { roleHome } from "@/components/layout/navigation";
 import { InputField } from "@/components/ui/input-field";
 import { AuthForm, AuthLayout, authLink } from "@/features/auth/auth-layout";
 import { useRestoreSession } from "@/features/auth/guards";
@@ -73,23 +74,21 @@ const loginLink = (
 export function LoginPage() {
   const { user, status, logoutFailed } = useSession();
   const location = useLocation();
-  const next = location.state?.from === "/admin" ? "/admin" : "/app";
   const notice = location.state?.notice as string | undefined;
   const form = useForm({ resolver: zodResolver(loginSchema) });
 
   useRestoreSession();
-  if (user) return <Navigate to={next} replace />;
+  if (user) return <Navigate to={roleHome(user.role)} replace />;
 
   return (
     <AuthLayout
-      variant="login"
       title="Entrar no ReservaFlow"
       description="Use seu e-mail e senha para acessar sua conta."
       footer={
         <>
           Ainda não tem conta?{" "}
           <Link className={authLink} to="/cadastro">
-            Faça seu cadastro
+            Criar conta
           </Link>
         </>
       }
@@ -149,7 +148,10 @@ export function LoginPage() {
           error={form.formState.errors.password?.message}
           {...form.register("password")}
         />
-        <Link className={`${authLink} w-fit text-sm`} to="/recuperar-senha">
+        <Link
+          className={`${authLink} justify-self-end text-xs`}
+          to="/recuperar-senha"
+        >
           Esqueci minha senha
         </Link>
       </AuthForm>
@@ -192,7 +194,7 @@ export function RegisterPage() {
           }
         })}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid items-start gap-4 sm:grid-cols-2">
           <InputField
             label="Nome"
             autoComplete="given-name"
@@ -331,7 +333,10 @@ export function ResetPage() {
             error={form.formState.errors.confirmation?.message}
             {...form.register("confirmation")}
           />
-          <Link className={`${authLink} w-fit text-sm`} to="/recuperar-senha">
+          <Link
+            className={`${authLink} justify-self-end text-xs`}
+            to="/recuperar-senha"
+          >
             Solicitar outro link
           </Link>
         </AuthForm>

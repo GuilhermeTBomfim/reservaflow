@@ -21,3 +21,9 @@ Operações de reserva e mudanças nas políticas de recursos usam transações 
 `make seed` chama `app.demo_seed` explicitamente em um banco `reservaflow_demo`. A primeira carga usa a data em America/Bahia, registra a âncora nos dados de demonstração e reaproveita o provisionamento do master na mesma transação. A reexecução preserva os registros, e identificadores de outro conjunto encerram a carga com erro.
 
 Consulte o [README](../README.md) para configurar o ambiente, testar recuperação no Mailpit e executar `make validate`. A suíte E2E usa um projeto Compose e um PostgreSQL descartáveis. Ela exercita a API, o navegador e a retomada do scheduler com a API parada.
+
+## Navegação e formulários do redesign
+
+O login direciona colaboradores para `/app/painel` e administradores e master para `/admin`. A barra lateral oferece Minha conta e Sair aos três perfis. A conta continua em `/app`.
+
+O reagendamento é aberto em `/app/reservas/:reservationId/reagendar`. A tela consulta as disponibilidades da própria reserva e envia somente o período escolhido ao endpoint de atualização. A página de criação de recurso fica em `/admin/recursos/novo` e a de edição em `/admin/recursos/:resourceId/editar`. O editor usa a listagem administrativa para recuperar um recurso em acessos diretos e envia dados, imagem, política e horários juntos. Datas digitadas como `dd/MM/yyyy` são convertidas para ISO antes das consultas. Períodos são apresentados em `America/Bahia`.

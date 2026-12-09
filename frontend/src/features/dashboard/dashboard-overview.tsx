@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { lazy, Suspense } from "react";
 import { Link, Navigate } from "react-router";
+import { MetricCard } from "@/components/ui/metric-card";
 import { Card } from "@/components/ui/card";
 import { api, responseStatus } from "@/features/auth/session";
 import {
@@ -95,25 +96,17 @@ export function DashboardOverview({ userId }: { userId: number | undefined }) {
   return (
     <div className="grid min-w-0 gap-4">
       <dl
-        className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4"
         aria-label="Indicadores"
       >
-        {indicators.map(({ key, label, icon: Icon }) => (
-          <div
+        {indicators.map(({ key, label, icon }) => (
+          <MetricCard
             key={key}
-            className="border-border bg-card grid min-w-0 gap-3 rounded-xl border p-4 shadow-sm"
-          >
-            <dt className="text-muted-foreground flex items-start gap-2 text-sm font-medium">
-              <Icon
-                aria-hidden="true"
-                className="text-primary mt-0.5 size-4 shrink-0"
-              />
-              {label}
-            </dt>
-            <dd className="text-3xl font-semibold tabular-nums">
-              {metrics[key].toLocaleString("pt-BR")}
-            </dd>
-          </div>
+            label={label}
+            icon={icon}
+            value={metrics[key]}
+            tone={key === "active_collaborators" ? "success" : undefined}
+          />
         ))}
       </dl>
       <div className="grid min-w-0 gap-4 lg:grid-cols-2">

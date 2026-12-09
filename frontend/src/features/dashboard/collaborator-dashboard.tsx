@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CalendarCheck, CalendarDays, CalendarX, Plus } from "lucide-react";
 import { Link } from "react-router";
 import { AppShell } from "@/components/layout/app-shell";
+import { MetricCard } from "@/components/ui/metric-card";
 import { Card } from "@/components/ui/card";
 import { api, useSession } from "@/features/auth/session";
 import { catalogPath } from "@/features/catalog/catalog-data";
@@ -12,6 +13,8 @@ import {
 import {
   apiMessage,
   bookingPeriod,
+  bookingTimeZone,
+  slotTime,
   reservationStaleTime,
   type ReservationStatus,
   type Slot,
@@ -54,6 +57,46 @@ function ReservationSummary({ reservation }: { reservation: Summary }) {
   );
 }
 
+const dateBlock = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: bookingTimeZone,
+  month: "short",
+  day: "2-digit",
+});
+
+function NextReservation({ reservation }: { reservation: Summary }) {
+  const parts = dateBlock.formatToParts(new Date(reservation.start_at));
+  const day = parts.find(({ type }) => type === "day")?.value;
+  const month = parts.find(({ type }) => type === "month")?.value;
+  return (
+    <>
+      <div className="bg-accent flex flex-wrap items-center gap-3 rounded-xl p-3">
+        <div
+          className="bg-card text-accent-foreground flex size-14 shrink-0 flex-col items-center justify-center rounded-[9px]"
+          aria-label={dateBlock.format(new Date(reservation.start_at))}
+        >
+          <span className="text-xs font-semibold uppercase">{month}</span>
+          <strong className="text-2xl leading-none">{day}</strong>
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="break-words font-semibold">
+            {reservation.resource_name}
+          </p>
+          <p className="text-muted-foreground text-xs">
+            {slotTime(reservation)}
+          </p>
+        </div>
+        <ReservationStatusBadge status={reservation.display_status} />
+      </div>
+      <Link
+        className="list-button w-fit"
+        to={`${ownReservationsPath}/${reservation.id}`}
+      >
+        Ver detalhes
+      </Link>
+    </>
+  );
+}
+
 export function CollaboratorDashboard() {
   const userId = useSession((state) => state.user?.id);
   const dashboard = useQuery({
@@ -67,9 +110,14 @@ export function CollaboratorDashboard() {
     <AppShell currentPage="Meu painel">
       <div className="grid min-w-0 gap-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight">Meu painel</h1>
+          <div>
+            <h1>Meu painel</h1>
+            <p className="text-muted-foreground mt-1">
+              Acompanhe e gerencie suas reservas.
+            </p>
+          </div>
           <Link className="primary-button" to={catalogPath}>
-            <Plus aria-hidden="true" className="size-4" /> Reservar
+            <Plus aria-hidden="true" className="size-4" /> Nova reserva
           </Link>
         </div>
         {dashboard.isPending && <p role="status">Carregando indicadores…</p>}
@@ -94,24 +142,22 @@ export function CollaboratorDashboard() {
           <>
             <dl
               aria-label="Indicadores de reservas"
-              className="grid gap-3 sm:grid-cols-3"
+              className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
             >
-              {indicators.map(({ key, label, icon: Icon }) => (
-                <div
+              {indicators.map(({ key, label, icon }) => (
+                <MetricCard
                   key={key}
-                  className="border-border bg-card grid min-w-0 gap-3 rounded-xl border p-4 shadow-sm"
-                >
-                  <dt className="text-muted-foreground flex items-start gap-2 text-sm font-medium">
-                    <Icon
-                      className="text-primary mt-0.5 size-4 shrink-0"
-                      aria-hidden="true"
-                    />
-                    {label}
-                  </dt>
-                  <dd className="text-3xl font-semibold tabular-nums">
-                    {dashboard.data.metrics[key].toLocaleString("pt-BR")}
-                  </dd>
-                </div>
+                  label={label}
+                  icon={icon}
+                  value={dashboard.data.metrics[key]}
+                  tone={
+                    key === "finished"
+                      ? "success"
+                      : key === "canceled"
+                        ? "neutral"
+                        : undefined
+                  }
+                />
               ))}
             </dl>
             <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
@@ -123,7 +169,7 @@ export function CollaboratorDashboard() {
                   Próxima reserva
                 </h2>
                 {dashboard.data.next_reservation ? (
-                  <ReservationSummary
+                  <NextReservation
                     reservation={dashboard.data.next_reservation}
                   />
                 ) : (

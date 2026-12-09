@@ -34,7 +34,7 @@ test("master autentica e navega pelo menu em desktop, tablet e celular", async (
     page.getByRole("heading", { name: "Entrar no ReservaFlow" }),
   ).toBeVisible();
   await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Senha").fill(password);
+  await page.getByLabel("Senha", { exact: true }).fill(password);
   const [grant, login] = await Promise.all([
     page.waitForResponse((reply) =>
       reply.url().endsWith("/api/auth/admin-access"),
@@ -71,7 +71,7 @@ test("master autentica e navega pelo menu em desktop, tablet e celular", async (
   const { id: collaboratorId } = (await collaborator.json()) as {
     id: number;
   };
-  for (const width of [1440, 768, 390]) {
+  for (const width of [1440, 1301, 1024, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const mobile = width < 1024;
     for (const section of sections) {
@@ -92,7 +92,10 @@ test("master autentica e navega pelo menu em desktop, tablet e celular", async (
 
       if (section.action && section.path !== "/admin/reservas") {
         await expect(
-          main.getByRole("button", { name: section.action }),
+          main.getByRole(
+            section.path === "/admin/recursos" ? "link" : "button",
+            { name: section.action },
+          ),
         ).toBeVisible();
         await expect(main.getByRole("searchbox")).toBeVisible();
         await expect(
@@ -133,7 +136,7 @@ test("master autentica e navega pelo menu em desktop, tablet e celular", async (
         await expect(chart.locator("time")).toHaveCount(7);
         await expect(
           main.getByRole("link", { name: "Minha conta" }),
-        ).toHaveAttribute("href", "/app");
+        ).toHaveCount(0);
         for (const child of sections.filter(({ action }) => action)) {
           await expect(
             main.getByRole("link", { name: child.label, exact: true }),
@@ -170,8 +173,11 @@ test("master autentica e navega pelo menu em desktop, tablet e celular", async (
     await menu.getByRole("link", { name: "Recursos" }).click();
 
     const name = `Ipê ${randomUUID()}`;
-    await main.getByRole("button", { name: "Novo recurso" }).click();
-    const dialog = page.getByRole("dialog", { name: "Novo recurso" });
+    await main.getByRole("link", { name: "Novo recurso" }).click();
+    await expect(page).toHaveURL("/admin/recursos/novo");
+    const dialog = main.filter({
+      has: page.getByRole("heading", { name: "Novo recurso", exact: true }),
+    });
     for (const width of [320, 768, 1440, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(dialog).toBeVisible();
@@ -230,7 +236,7 @@ test("master autentica e navega pelo menu em desktop, tablet e celular", async (
     ).toHaveValue("17:30");
     await expect(
       dialog.getByLabel("Início de Terça-feira", { exact: true }),
-    ).toHaveCount(0);
+    ).toBeDisabled();
     const [savedResource] = await Promise.all([
       page.waitForResponse(
         (response) =>
@@ -247,8 +253,12 @@ test("master autentica e navega pelo menu em desktop, tablet e celular", async (
     await main.getByRole("button", { name: "Aplicar filtros" }).click();
     const row = main.getByRole("row").filter({ hasText: name });
     await expect(row).toBeVisible();
-    await row.getByRole("button", { name: `Editar ${name}` }).click();
-    const edit = page.getByRole("dialog", { name: "Editar recurso" });
+    await row.getByRole("link", { name: `Editar ${name}` }).click();
+    await expect(page).toHaveURL(`/admin/recursos/${resourceId}/editar`);
+    await page.reload();
+    const edit = main.filter({
+      has: page.getByRole("heading", { name: "Editar recurso", exact: true }),
+    });
     const storedImage = edit.getByAltText("Imagem atual do recurso");
     await expect(storedImage).toHaveJSProperty("naturalWidth", 3);
     await expect(
@@ -257,7 +267,7 @@ test("master autentica e navega pelo menu em desktop, tablet e celular", async (
     await edit.getByLabel("Fim de Quarta-feira", { exact: true }).fill("18:00");
     await edit.getByRole("button", { name: "Salvar" }).click();
     await expect(edit).toHaveCount(0);
-    await row.getByRole("button", { name: `Editar ${name}` }).click();
+    await row.getByRole("link", { name: `Editar ${name}` }).click();
     await expect(
       edit.getByLabel("Fim de Quarta-feira", { exact: true }),
     ).toHaveValue("18:00");
@@ -296,9 +306,9 @@ test("master autentica e navega pelo menu em desktop, tablet e celular", async (
       .selectOption(String(resourceId));
     await booking
       .getByLabel("Data", { exact: false })
-      .fill(monday.toISOString().slice(0, 10));
-    const originalSlot = booking.getByRole("radio", { name: "08:30–09:00" });
-    await originalSlot.check();
+      .fill(monday.toISOString().slice(0, 10).split("-").reverse().join("/"));
+    const originalSlot = booking.getByRole("button", { name: "08:30–09:00" });
+    await originalSlot.click();
     const purpose = "Reunião da equipe pelo navegador";
     await booking.getByRole("textbox", { name: "Finalidade" }).fill(purpose);
 
@@ -322,7 +332,7 @@ test("master autentica e navega pelo menu em desktop, tablet e celular", async (
     await expect(
       booking.getByRole("textbox", { name: "Finalidade" }),
     ).toHaveValue(purpose);
-    await booking.getByRole("radio", { name: "09:00–09:30" }).check();
+    await booking.getByRole("button", { name: "09:00–09:30" }).click();
     await booking.getByRole("button", { name: "Criar reserva" }).click();
     await expect(booking).toHaveCount(0);
 

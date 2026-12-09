@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ImagePlus } from "lucide-react";
 import { Link } from "react-router";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useId, useRef, useState, type ChangeEvent } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { InputField } from "@/components/ui/input-field";
 import {
@@ -78,6 +79,7 @@ export function ResourceForm({
     resource && !resource.category.is_active ? resource.category : undefined;
   const allowed = active.length > 0 || Boolean(existingInactive);
   const imageInput = useRef<HTMLInputElement>(null);
+  const imageId = useId();
   const [image, setImage] = useState<File>();
   const [imageError, setImageError] = useState<string>();
   const previewClass =
@@ -116,181 +118,233 @@ export function ResourceForm({
         className="grid gap-4"
         onSubmit={(event) => void handleSubmit(submit)(event)}
       >
-        <fieldset disabled={busy} className="grid min-w-0 gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <InputField
-              label="Nome"
-              required
-              error={errors.name?.message}
-              {...register("name")}
-            />
-            <InputField
-              label="Localização"
-              required
-              error={errors.location?.message}
-              {...register("location")}
-            />
-            <label className="grid min-w-0 gap-2 text-sm font-medium">
-              <span>
-                Categoria{" "}
-                <span aria-hidden="true" className="text-danger">
-                  *
-                </span>
-              </span>
-              <select
-                className={selectClass}
-                required
-                disabled={categoriesPending || categoriesError}
-                aria-invalid={Boolean(errors.category_id)}
-                aria-describedby={
-                  errors.category_id ? "resource-category-error" : undefined
-                }
-                {...register("category_id", { valueAsNumber: true })}
-              >
-                <option value={0} disabled>
-                  Selecione
-                </option>
-                {existingInactive && (
-                  <option value={existingInactive.id}>
-                    {existingInactive.name} (inativa)
-                  </option>
-                )}
-                {active.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-              {errors.category_id && (
-                <span id="resource-category-error" className="text-danger">
-                  {errors.category_id.message}
-                </span>
+        <fieldset
+          disabled={busy}
+          className="grid min-w-0 items-start gap-4 min-[1180px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+        >
+          <div className="grid min-w-0 gap-4">
+            <section
+              className="page-card grid min-w-0 gap-4 p-5"
+              aria-labelledby="resource-details-title"
+            >
+              <h2 id="resource-details-title">Dados do recurso</h2>
+              <div className="grid items-start gap-4 sm:grid-cols-2">
+                <InputField
+                  label="Nome"
+                  required
+                  error={errors.name?.message}
+                  {...register("name")}
+                />
+                <InputField
+                  label="Localização"
+                  required
+                  error={errors.location?.message}
+                  {...register("location")}
+                />
+                <label className="grid min-w-0 gap-2 text-sm font-medium">
+                  <span>
+                    Categoria{" "}
+                    <span aria-hidden="true" className="text-danger">
+                      *
+                    </span>
+                  </span>
+                  <select
+                    className={selectClass}
+                    required
+                    disabled={categoriesPending || categoriesError}
+                    aria-invalid={Boolean(errors.category_id)}
+                    aria-describedby={
+                      errors.category_id ? "resource-category-error" : undefined
+                    }
+                    {...register("category_id", { valueAsNumber: true })}
+                  >
+                    <option value={0} disabled>
+                      Selecione
+                    </option>
+                    {existingInactive && (
+                      <option value={existingInactive.id}>
+                        {existingInactive.name} (inativa)
+                      </option>
+                    )}
+                    {active.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.category_id && (
+                    <span id="resource-category-error" className="text-danger">
+                      {errors.category_id.message}
+                    </span>
+                  )}
+                </label>
+                <InputField
+                  label="Capacidade"
+                  type="number"
+                  min={1}
+                  step={1}
+                  required
+                  error={errors.capacity?.message}
+                  {...register("capacity", { valueAsNumber: true })}
+                />
+                <div className="grid min-w-0 gap-2 sm:col-span-2">
+                  <div className="flex items-baseline gap-1">
+                    <label className="field-label" htmlFor={imageId}>
+                      Imagem do recurso
+                    </label>
+                    {!resource && (
+                      <span className="text-danger" aria-hidden>
+                        *
+                      </span>
+                    )}
+                  </div>
+                  <div className="bg-surface-muted border-input grid min-w-0 justify-items-center gap-2 rounded-[9px] border border-dashed p-4 text-center">
+                    <ImagePlus className="text-primary size-5" aria-hidden />
+                    <div className="list-button focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-indigo-400 relative min-h-11 has-[:disabled]:opacity-50">
+                      <span aria-hidden>
+                        {resource ? "Trocar imagem" : "Selecionar imagem"}
+                      </span>
+                      <input
+                        ref={imageInput}
+                        id={imageId}
+                        type="file"
+                        accept={imageTypes.join(",")}
+                        required={!resource}
+                        aria-invalid={Boolean(imageError)}
+                        aria-describedby={`${imageId}-hint${imageError ? ` ${imageId}-error` : ""}`}
+                        onChange={selectImage}
+                        className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+                      />
+                    </div>
+                    <p
+                      id={`${imageId}-hint`}
+                      className="text-muted-foreground text-xs"
+                    >
+                      JPEG, PNG ou WebP de até 4 MB.
+                    </p>
+                    {image && !imageError && (
+                      <p className="min-w-0 break-all text-xs font-medium">
+                        {image.name}
+                      </p>
+                    )}
+                    {imageError && (
+                      <p
+                        id={`${imageId}-error`}
+                        role="alert"
+                        className="text-danger text-xs"
+                      >
+                        {imageError}
+                      </p>
+                    )}
+                  </div>
+                  {image && !imageError ? (
+                    <BlobImage
+                      content={image}
+                      alt="Prévia da imagem selecionada"
+                      className={previewClass}
+                      onError={() =>
+                        setImageError(
+                          "Não foi possível abrir a imagem selecionada.",
+                        )
+                      }
+                    />
+                  ) : resource?.image_url ? (
+                    <StoredResourceImage
+                      src={resource.image_url}
+                      alt="Imagem atual do recurso"
+                      className={previewClass}
+                    />
+                  ) : null}
+                </div>
+              </div>
+              {categoriesPending && (
+                <p role="status" className="text-muted-foreground text-sm">
+                  Carregando categorias…
+                </p>
               )}
-            </label>
-            <InputField
-              label="Capacidade"
-              type="number"
-              min={1}
-              step={1}
-              required
-              error={errors.capacity?.message}
-              {...register("capacity", { valueAsNumber: true })}
-            />
-            <div className="grid min-w-0 gap-3 sm:col-span-2">
-              <InputField
-                ref={imageInput}
-                label="Imagem do recurso"
-                type="file"
-                accept={imageTypes.join(",")}
-                hint="JPEG, PNG ou WebP de até 4 MB."
-                required={!resource}
-                error={imageError}
-                onChange={selectImage}
-                className="py-2 file:mr-3 file:rounded-md file:border-0 file:bg-accent file:px-3 file:py-1 file:font-medium"
-              />
-              {image && !imageError ? (
-                <BlobImage
-                  content={image}
-                  alt="Prévia da imagem selecionada"
-                  className={previewClass}
-                  onError={() =>
-                    setImageError(
-                      "Não foi possível abrir a imagem selecionada.",
-                    )
+              {categoriesError && (
+                <div
+                  role="alert"
+                  className="grid justify-items-start gap-2 text-sm"
+                >
+                  <p>Não foi possível carregar as categorias.</p>
+                  <button
+                    className="list-button"
+                    type="button"
+                    onClick={retryCategories}
+                  >
+                    Tentar novamente
+                  </button>
+                </div>
+              )}
+              {!categoriesPending && !categoriesError && !allowed && (
+                <Link
+                  to="/admin/categorias"
+                  className="text-primary w-fit text-sm underline"
+                >
+                  Cadastre uma categoria ativa
+                </Link>
+              )}
+            </section>
+            <section
+              className="page-card grid min-w-0 items-start gap-3 p-5 md:grid-cols-3"
+              aria-labelledby="booking-policy-title"
+            >
+              <h2 id="booking-policy-title" className="md:col-span-3">
+                Política de reserva
+              </h2>
+              <label className="grid min-w-0 gap-2 text-sm font-medium">
+                <span>
+                  Intervalo de início{" "}
+                  <span aria-hidden="true" className="text-danger">
+                    *
+                  </span>
+                </span>
+                <select
+                  className={selectClass}
+                  required
+                  aria-invalid={Boolean(errors.slot_interval_minutes)}
+                  aria-describedby={
+                    errors.slot_interval_minutes
+                      ? "resource-interval-error"
+                      : undefined
                   }
-                />
-              ) : resource?.image_url ? (
-                <StoredResourceImage
-                  src={resource.image_url}
-                  alt="Imagem atual do recurso"
-                  className={previewClass}
-                />
-              ) : null}
-            </div>
-          </div>
-          {categoriesPending && (
-            <p role="status" className="text-muted-foreground text-sm">
-              Carregando categorias…
-            </p>
-          )}
-          {categoriesError && (
-            <div
-              role="alert"
-              className="grid justify-items-start gap-2 text-sm"
-            >
-              <p>Não foi possível carregar as categorias.</p>
-              <button
-                className="list-button"
-                type="button"
-                onClick={retryCategories}
-              >
-                Tentar novamente
-              </button>
-            </div>
-          )}
-          {!categoriesPending && !categoriesError && !allowed && (
-            <Link
-              to="/admin/categorias"
-              className="text-primary w-fit text-sm underline"
-            >
-              Cadastre uma categoria ativa
-            </Link>
-          )}
-
-          <fieldset className="border-border grid min-w-0 gap-3 border-t pt-4 sm:grid-cols-3">
-            <legend className="pr-3 text-sm font-semibold">
-              Política de reserva
-            </legend>
-            <label className="grid min-w-0 gap-2 text-sm font-medium">
-              <span>
-                Intervalo de início{" "}
-                <span aria-hidden="true" className="text-danger">
-                  *
-                </span>
-              </span>
-              <select
-                className={selectClass}
+                  {...register("slot_interval_minutes", {
+                    valueAsNumber: true,
+                  })}
+                >
+                  {intervals.map((value) => (
+                    <option key={value} value={value}>
+                      {value} min
+                    </option>
+                  ))}
+                </select>
+                {errors.slot_interval_minutes && (
+                  <span id="resource-interval-error" className="text-danger">
+                    {errors.slot_interval_minutes.message}
+                  </span>
+                )}
+              </label>
+              <InputField
+                label="Duração mínima (min)"
+                type="number"
+                min={1}
+                step={1}
                 required
-                aria-invalid={Boolean(errors.slot_interval_minutes)}
-                aria-describedby={
-                  errors.slot_interval_minutes
-                    ? "resource-interval-error"
-                    : undefined
-                }
-                {...register("slot_interval_minutes", { valueAsNumber: true })}
-              >
-                {intervals.map((value) => (
-                  <option key={value} value={value}>
-                    {value} min
-                  </option>
-                ))}
-              </select>
-              {errors.slot_interval_minutes && (
-                <span id="resource-interval-error" className="text-danger">
-                  {errors.slot_interval_minutes.message}
-                </span>
-              )}
-            </label>
-            <InputField
-              label="Duração mínima (min)"
-              type="number"
-              min={1}
-              step={1}
-              required
-              error={errors.min_booking_minutes?.message}
-              {...register("min_booking_minutes", { valueAsNumber: true })}
-            />
-            <InputField
-              label="Duração máxima (min)"
-              type="number"
-              min={1}
-              step={1}
-              required
-              error={errors.max_booking_minutes?.message}
-              {...register("max_booking_minutes", { valueAsNumber: true })}
-            />
-          </fieldset>
-
+                error={errors.min_booking_minutes?.message}
+                {...register("min_booking_minutes", { valueAsNumber: true })}
+              />
+              <InputField
+                label="Duração máxima (min)"
+                type="number"
+                min={1}
+                step={1}
+                required
+                error={errors.max_booking_minutes?.message}
+                {...register("max_booking_minutes", { valueAsNumber: true })}
+              />
+            </section>
+          </div>
           <WeeklyHours />
         </fieldset>
         {error && (

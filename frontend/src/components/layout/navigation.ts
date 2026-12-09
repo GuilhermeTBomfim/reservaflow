@@ -70,14 +70,11 @@ export function applicationNavigation(
   role: Role | undefined,
 ): NavigationItem[] {
   if (role === "collaborator")
-    return [
-      collaboratorDashboard,
-      accountNavigation,
-      catalogNavigation,
-      ownReservations,
-    ];
+    return [collaboratorDashboard, catalogNavigation, ownReservations];
   const management = managementLinks(role);
-  return management.length
-    ? [accountNavigation, adminHome, ...management]
-    : [accountNavigation];
+  return management.length ? [adminHome, ...management] : [];
+}
+
+export function roleHome(role: Role) {
+  return role === "collaborator" ? collaboratorDashboard.to : adminHome.to;
 }

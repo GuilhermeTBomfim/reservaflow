@@ -12,12 +12,9 @@ test("master cadastra, edita, filtra e desativa administradores", async ({
   const email = `admin-${randomUUID()}@example.org`;
   await page.goto("/");
   await page.getByLabel("E-mail").fill(masterEmail);
-  await page.getByLabel("Senha").fill(masterPassword);
+  await page.getByLabel("Senha", { exact: true }).fill(masterPassword);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await page
-    .getByRole("main")
-    .getByRole("link", { name: "Área administrativa" })
-    .click();
+  await expect(page).toHaveURL("/admin");
   await page
     .getByRole("main")
     .getByRole("link", { name: "Administradores" })
