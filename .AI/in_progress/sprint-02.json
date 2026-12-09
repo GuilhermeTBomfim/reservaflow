@@ -1023,7 +1023,7 @@
     "id": "RES-201",
     "title": "Núcleo compartilhado, migrations, disponibilidade e escrita administrativa",
     "description": "Núcleo compartilhado, migrations, disponibilidade e escrita administrativa. Depende de ADM-202 e ADM-204.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "critical",
     "dependencies": [
       "ADM-202",
@@ -1049,7 +1049,7 @@
       "Verificar permissões para criar btree_gist com o usuário de migration e testar a integridade em PostgreSQL real."
     ],
     "progress": {
-      "description": "Núcleo e API administrativa validados e disponíveis no ambiente local. Aguardando aprovação humana de RES-201.",
+      "description": "Núcleo de reservas aprovado pelo desenvolvedor.",
       "completed_steps": [
         "Criada migration da tabela reservations, estados, autoria e exclusão GiST semiaberta.",
         "Política de duração, janela e alinhamento compartilhada entre listagem de horários, criação e edição de recursos.",
@@ -1057,11 +1057,10 @@
         "Respostas normalizadas em UTC e disponibilidade validada por data em America/Bahia.",
         "Concorrência validada com requisições independentes: uma reserva gravada e HTTP 409 na concorrente.",
         "Validados cancelamento, histórico de colaborador desativado e guardas que impedem invalidar reservas futuras ou desativar recursos com reservas abertas.",
-        "Migração e API aplicadas e conferidas no Compose local."
+        "Migração e API aplicadas e conferidas no Compose local.",
+        "Aprovação humana de RES-201 registrada."
       ],
-      "pending_steps": [
-        "Aguardar aprovação ou feedback humano. A aprovação libera ADM-205 e DASH-201."
-      ],
+      "pending_steps": [],
       "modified_files": [
         "backend/app/main.py",
         "backend/app/reservations/__init__.py",
@@ -1079,7 +1078,7 @@
         "frontend/src/features/resources/resources-page.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T05:38:57.061908+00:00"
+      "last_updated_at": "2026-12-09T11:56:31.890194+00:00"
     },
     "validation": {
       "commands": [
@@ -1163,15 +1162,21 @@
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "approved",
+      "feedback": [
+        {
+          "decisao": "RES-201 aprovada explicitamente pelo desenvolvedor.",
+          "referencia": "Confirmação referente ao commit 2d7f62f.",
+          "data": "2026-12-09T11:56:31.890194+00:00"
+        }
+      ]
     }
   },
   {
     "id": "ADM-205",
     "title": "Interface de reservas administrativas",
     "description": "Interface de reservas administrativas. Depende de RES-201.",
-    "status": "pending",
+    "status": "in_progress",
     "priority": "high",
     "dependencies": [
       "RES-201"
@@ -1188,12 +1193,15 @@
       "Ao receber 409, a interface informa o conflito, atualiza a disponibilidade e permite escolher outro horário."
     ],
     "progress": {
-      "description": "",
+      "description": "RES-201 aprovada. Implementar a tela administrativa de reservas.",
       "completed_steps": [],
-      "pending_steps": [],
+      "pending_steps": [
+        "Implementar histórico por colaborador, seleção e cancelamento de reservas.",
+        "Validar atualização de disponibilidade após conflito HTTP 409."
+      ],
       "modified_files": [],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-09T11:56:31.890194+00:00"
     },
     "validation": {
       "commands": [
