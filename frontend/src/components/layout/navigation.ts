@@ -22,6 +22,12 @@ export const accountNavigation: NavigationItem = {
   icon: CircleUserRound,
 };
 
+const catalogNavigation: NavigationItem = {
+  to: "/app/recursos",
+  label: "Catálogo de recursos",
+  icon: MapPinHouse,
+};
+
 const adminHome: NavigationItem = {
   to: "/admin",
   label: "Área administrativa",
@@ -51,6 +57,7 @@ export function managementLinks(role: Role | undefined): NavigationItem[] {
 export function applicationNavigation(
   role: Role | undefined,
 ): NavigationItem[] {
+  if (role === "collaborator") return [accountNavigation, catalogNavigation];
   const management = managementLinks(role);
   return management.length
     ? [accountNavigation, adminHome, ...management]

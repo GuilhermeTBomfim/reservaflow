@@ -1,0 +1,313 @@
+[
+  {
+    "id": "COL-301",
+    "title": "Catálogo e detalhe",
+    "description": "Catálogo e detalhe. Depende de ADM-204 e RES-201.",
+    "status": "in_review",
+    "priority": "high",
+    "dependencies": [
+      "ADM-204",
+      "RES-201"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Exibe recursos ativos, com filtros por nome, categoria e disponibilidade.",
+      "O filtro combina data, horário e duração ou indica a duração mínima usada como padrão.",
+      "Detalhe permite escolher dia, duração e slot, e apresenta indisponibilidade com estados acessíveis."
+    ],
+    "progress": {
+      "description": "Catálogo e detalhe do colaborador validados e disponíveis para revisão humana. A aprovação de COL-301 habilita COL-302. O arquivo permanece em in_progress enquanto houver tasks pendentes.",
+      "completed_steps": [
+        "Implementado catálogo paginado e restrito a recursos ativos, com filtros combináveis e política compartilhada de disponibilidade.",
+        "Adicionado detalhe com seleção de dia, duração e horário e estados acessíveis.",
+        "Executados typecheck, linters, checagem de formato e testes locais.",
+        "Incluída cobertura de leitura autenticada da imagem e ocultação após desativar o recurso; ajustada a jornada de autenticação para conferir o novo item de menu do colaborador.",
+        "Validado o catálogo com PostgreSQL real, inclusive paginação após aplicar disponibilidade, adjacência de intervalos, controle de acesso e imagens.",
+        "Validada a jornada em Chromium com filtros, seleção por teclado e checagem de largura em 390, 768 e 1440 px.",
+        "Registrada medição sanitizada parcial da execução em andamento."
+      ],
+      "pending_steps": [
+        "Aguardar a revisão humana de COL-301. Após aprovação, iniciar COL-302."
+      ],
+      "modified_files": [
+        ".AI/in_progress/sprint-03.json",
+        ".AI/metrics/REPORT.md",
+        ".AI/metrics/token-usage.jsonl",
+        "README.md",
+        "backend/app/main.py",
+        "backend/app/reservations/service.py",
+        "backend/app/resources/catalog.py",
+        "backend/app/resources/catalog_routes.py",
+        "backend/app/resources/routes.py",
+        "backend/app/resources/service.py",
+        "backend/tests/test_reservations.py",
+        "backend/tests/test_resources.py",
+        "frontend/e2e/auth.spec.ts",
+        "frontend/e2e/catalog.spec.ts",
+        "frontend/src/App.tsx",
+        "frontend/src/components/layout/navigation.ts",
+        "frontend/src/features/catalog/catalog-data.ts",
+        "frontend/src/features/catalog/catalog-detail.tsx",
+        "frontend/src/features/catalog/catalog-page.tsx",
+        "frontend/src/features/resources/resource-image.tsx",
+        "scripts/test_stack.sh"
+      ],
+      "blockers": [],
+      "last_updated_at": "2026-12-09T12:17:06-03:00"
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make lint-frontend",
+        "make test-frontend"
+      ],
+      "passed": true,
+      "results": [
+        {
+          "command": "make typecheck",
+          "output": "Mypy: 62 arquivos sem erros. TypeScript: tsc --noEmit aprovado.",
+          "date": "2026-12-09T12:12:26-03:00",
+          "result": "passed",
+          "error_summary": null
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff aprovado.",
+          "date": "2026-12-09T12:12:26-03:00",
+          "result": "passed",
+          "error_summary": null
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint aprovado.",
+          "date": "2026-12-09T12:12:26-03:00",
+          "result": "passed",
+          "error_summary": null
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram e 32 foram pulados no modo sem PostgreSQL.",
+          "date": "2026-12-09T12:12:26-03:00",
+          "result": "passed",
+          "error_summary": null
+        },
+        {
+          "command": "make test-frontend",
+          "output": "O Vitest não iniciou os workers com o Node 18 padrão do host.",
+          "date": "2026-12-09T12:12:26-03:00",
+          "result": "failed",
+          "error_summary": "ERR_REQUIRE_ESM em dependência do jsdom."
+        },
+        {
+          "command": "make test-frontend",
+          "output": "Com o Node 22.22.0 do projeto, 7 testes em 3 arquivos passaram.",
+          "date": "2026-12-09T12:12:26-03:00",
+          "result": "passed",
+          "error_summary": null
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier aprovados.",
+          "date": "2026-12-09T12:12:26-03:00",
+          "result": "passed",
+          "error_summary": null
+        },
+        {
+          "command": "make test-e2e",
+          "output": "34 testes integrados de backend passaram. O Playwright não iniciou com o Node 18 padrão do host.",
+          "result": "failed",
+          "date": "2026-12-09T12:15:17-03:00",
+          "error_summary": "Playwright requer Node 20 ou superior."
+        },
+        {
+          "command": "make test-e2e",
+          "output": "Com Node 22.22.0, 34 testes integrados de backend e 9 jornadas Playwright passaram; 4 jornadas falharam.",
+          "result": "failed",
+          "date": "2026-12-09T12:15:17-03:00",
+          "error_summary": "Expectativa antiga de navegação, rótulo de categoria incluindo as opções e duas jornadas afetadas pelo limite compartilhado de login da stack de testes."
+        },
+        {
+          "command": "make typecheck lint-backend lint-frontend format-check test-backend test-frontend",
+          "output": "Revalidação em Node 22.22.0: checagem de tipos, linters e formato passaram. Pytest local com 8 aprovados e 32 casos dependentes do ambiente; Vitest com 7 aprovados.",
+          "result": "passed",
+          "date": "2026-12-09T12:17:06-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-e2e",
+          "output": "Ambiente Docker descartável com PostgreSQL e Mailpit, usando Node 22.22.0. 34 testes de backend e 13 jornadas Playwright aprovados, incluindo as regressões de login, recuperação e perfil.",
+          "result": "passed",
+          "date": "2026-12-09T12:17:06-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T12:17:06-03:00",
+          "error_summary": null
+        }
+      ]
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "COL-302",
+    "title": "Criação própria, minha lista, reagendamento e cancelamento",
+    "description": "Criação própria, minha lista, reagendamento e cancelamento. Depende de COL-301 e RES-201.",
+    "status": "pending",
+    "priority": "critical",
+    "dependencies": [
+      "COL-301",
+      "RES-201"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "supabase-postgres-best-practices",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Usuário autenticado cria para si com finalidade obrigatória, consulta suas reservas e altera ou cancela as futuras.",
+      "API verifica propriedade e rejeita ID de terceiro.",
+      "Reagendamento preserva o ID, valida política e intervalo e mantém a reserva original intacta em caso de conflito.",
+      "Agenda, lista e detalhe refletem a mutação ou o 409."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make lint-frontend",
+        "make test-frontend",
+        "make test-e2e"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "COL-303",
+    "title": "Dashboard do colaborador e acesso ao perfil",
+    "description": "Dashboard do colaborador e acesso ao perfil. Depende de COL-302 e USR-201.",
+    "status": "pending",
+    "priority": "medium",
+    "dependencies": [
+      "COL-302",
+      "USR-201"
+    ],
+    "skills": [
+      "fastapi",
+      "project-architecture",
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Mostra contagens reais de próximas, concluídas e canceladas, lista da próxima/últimas reservas e ação reservar, limitadas ao usuário autenticado.",
+      "Reutiliza o perfil comum.",
+      "Gráfico mensal é opcional na especificação e fica fora da entrega prevista."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make lint-frontend",
+        "make test-frontend"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "COL-304",
+    "title": "E2E, regressão, revisão visual e documentação",
+    "description": "E2E, regressão, revisão visual e documentação. Depende de COL-303 e ADM-205.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [
+      "COL-303",
+      "ADM-205"
+    ],
+    "skills": [
+      "vercel-react-best-practices",
+      "shadcn",
+      "frontend-design",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Playwright cobre login, cadastro administrativo de recurso, reserva, conflito e cancelamento com dados isolados.",
+      "Testar reagendamento com rollback, acesso a registros de terceiros, rotas diretas e concorrência no banco.",
+      "Verificar login, cadastro, recuperação, dashboards, listas, formulários, catálogo, seleção de horário e perfil em celular/tablet/desktop, com navegação por teclado e validação de overflow.",
+      "Documentar execução e checklist visual."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make lint-frontend",
+        "make test-frontend",
+        "make test-e2e"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  }
+]

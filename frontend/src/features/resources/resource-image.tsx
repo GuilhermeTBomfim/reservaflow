@@ -2,7 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { api, useSession } from "@/features/auth/session";
 
-type ImageProps = { alt: string; className?: string; onError?: () => void };
+type ImageProps = Pick<
+  React.ComponentProps<"img">,
+  "alt" | "className" | "onError"
+>;
 
 export function BlobImage({
   content,
@@ -28,7 +31,8 @@ export function StoredResourceImage({
   ...props
 }: ImageProps & { src: string }) {
   const userId = useSession((state) => state.user?.id);
-  const uploaded = /^\/api\/admin\/resources\/\d+\/image(?:\?|$)/.test(src);
+  const uploaded =
+    /^\/api\/(?:admin|catalog)\/resources\/\d+\/image(?:\?|$)/.test(src);
   const image = useQuery({
     enabled: uploaded && userId !== undefined,
     queryKey: ["private", userId, "resource-image", src],

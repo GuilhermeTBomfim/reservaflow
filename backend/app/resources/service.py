@@ -160,13 +160,16 @@ def deactivate_resource(db: Session, resource_id: int) -> Resource:
     return resource
 
 
-def get_resource_image(db: Session, resource_id: int) -> ResourceImage:
+def get_resource_image(
+    db: Session, resource_id: int, *, active_only: bool = False
+) -> ResourceImage:
+    query = select(Resource.image_content, Resource.image_media_type).where(
+        Resource.id == resource_id
+    )
+    if active_only:
+        query = query.where(Resource.is_active.is_(True))
     with db.begin():
-        image = db.execute(
-            select(Resource.image_content, Resource.image_media_type).where(
-                Resource.id == resource_id
-            )
-        ).one_or_none()
+        image = db.execute(query).one_or_none()
     if image is None or image.image_content is None or image.image_media_type is None:
         raise ResourceNotFound
     return ResourceImage(image.image_content, image.image_media_type)

@@ -52,7 +52,10 @@ test("cadastro, login, guarda de rota e logout em sessão real", async ({
   ).toBeVisible();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
   const menu = page.getByRole("navigation", { name: "Navegação principal" });
-  await expect(menu.getByRole("link")).toHaveText(["Minha conta"]);
+  await expect(menu.getByRole("link")).toHaveText([
+    "Minha conta",
+    "Catálogo de recursos",
+  ]);
   const accessToken = (await login.json()).access_token as string;
   expect(await page.context().cookies()).toEqual(
     expect.arrayContaining([

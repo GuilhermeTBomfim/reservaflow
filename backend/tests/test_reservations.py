@@ -474,3 +474,83 @@ def test_booking_is_serialized_with_policy_edit(scenario: Scenario) -> None:
     result = race(book, edit)
     assert result in {(201, 409), (422, 200)}
     assert moment(9, 15) not in slot_starts(scenario.availability())
+
+
+def test_collaborator_catalog_filters_before_paginating(scenario: Scenario) -> None:
+    client = scenario.client
+    headers = scenario.credentials["collaborator"]
+    catalog = "/api/catalog"
+    resources = f"{catalog}/resources"
+    data = {key: value for key, value in scenario.resource.items() if key != "id"}
+    inactive_id = 0
+    for name in ("Sala Acácia", "Sala Inativa"):
+        response = client.post(
+            RESOURCES,
+            headers=scenario.admin,
+            json={**data, "name": name},
+        )
+        assert response.status_code == 201
+        if name == "Sala Inativa":
+            inactive_id = response.json()["id"]
+            assert (
+                client.post(
+                    f"{RESOURCES}/{inactive_id}/deactivate", headers=scenario.admin
+                ).status_code
+                == 200
+            )
+
+    assert inactive_id > 0
+    first = client.get(
+        resources, headers=headers, params={"search": "sala", "page_size": 1}
+    ).json()
+    assert first["total"] == 2
+    assert first["items"][0]["name"] == "Sala Acácia"
+    assert client.get(f"{resources}/{inactive_id}", headers=headers).status_code == 404
+    assert client.get(resources).status_code == 401
+    assert client.get(resources, headers=scenario.admin).status_code == 403
+    assert (
+        client.get(f"{resources}/{scenario.resource_id}", headers=headers).json()[
+            "name"
+        ]
+        == "Sala Ipê"
+    )
+
+    booking = client.post(
+        PATH,
+        headers=scenario.admin,
+        json=scenario.booking(moment(9, 45), moment(10, 45)),
+    )
+    assert booking.status_code == 201
+    query = {
+        "date": DAY,
+        "start_time": "09:15",
+        "category_id": scenario.resource["category_id"],
+        "search": "sala",
+        "page": 2,
+        "page_size": 1,
+    }
+    default_duration = client.get(resources, headers=headers, params=query).json()
+    assert default_duration["total"] == 2
+    assert default_duration["items"][0]["id"] == scenario.resource_id
+    duration = client.get(
+        resources, headers=headers, params={**query, "duration_minutes": 60}
+    ).json()
+    assert duration == {"total": 1, "items": []}
+    assert client.get(
+        resources, headers=headers, params={**query, "start_time": "09:00"}
+    ).json() == {"total": 0, "items": []}
+    assert (
+        client.get(resources, headers=headers, params={"date": DAY}).status_code == 422
+    )
+
+    params = {"date": DAY, "duration_minutes": 30, "resource_id": scenario.resource_id}
+    slots = client.get(f"{catalog}/availability", headers=headers, params=params)
+    assert slot_starts(slots) == slot_starts(scenario.availability())
+    assert (
+        client.get(
+            f"{catalog}/availability",
+            headers=headers,
+            params={**params, "resource_id": inactive_id},
+        ).status_code
+        == 404
+    )

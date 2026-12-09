@@ -297,6 +297,13 @@ def test_uploaded_image_is_validated_private_and_preserved_on_edit(
     assert fetched.status_code == 200 and fetched.content == original
     assert fetched.headers["content-type"] == "image/png"
     assert fetched.headers["x-content-type-options"] == "nosniff"
+    catalog_path = f"/api/catalog/resources/{resource['id']}"
+    detail = client.get(catalog_path, headers=collaborator)
+    assert detail.status_code == 200
+    catalog_image = detail.json()["image_url"]
+    assert catalog_image.startswith(f"{catalog_path}/image?v=")
+    assert client.get(catalog_image).status_code == 401
+    assert client.get(catalog_image, headers=collaborator).content == original
 
     edited = client.put(resource_path, headers=admin, json={**data, "capacity": 8})
     assert edited.status_code == 200 and edited.json()["image_url"] == image_url
@@ -322,3 +329,5 @@ def test_uploaded_image_is_validated_private_and_preserved_on_edit(
     latest = client.get(replaced.json()["image_url"], headers=admin)
     assert latest.status_code == 200 and latest.content == replacement
     assert latest.headers["content-type"] == "image/jpeg"
+    assert client.post(f"{resource_path}/deactivate", headers=admin).status_code == 200
+    assert client.get(catalog_image, headers=collaborator).status_code == 404

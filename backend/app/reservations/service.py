@@ -1,3 +1,5 @@
+from collections import defaultdict
+from collections.abc import Sequence
 from datetime import date, timedelta
 
 from sqlalchemy import exists, func, select
@@ -63,6 +65,23 @@ def current_policy(resource: Resource) -> BookingPolicy:
     )
 
 
+def occupied_periods(
+    db: Session, resource_ids: Sequence[int], period: Period
+) -> dict[int, list[Period]]:
+    rows = db.execute(
+        select(Reservation.resource_id, Reservation.start_at, Reservation.end_at).where(
+            Reservation.resource_id.in_(resource_ids),
+            Reservation.status.in_(BLOCKING_STATUSES),
+            Reservation.start_at < period.end_at,
+            Reservation.end_at > period.start_at,
+        )
+    )
+    occupied: dict[int, list[Period]] = defaultdict(list)
+    for resource_id, start, end in rows:
+        occupied[resource_id].append(Period(start, end))
+    return occupied
+
+
 def available_slots(
     db: Session, resource_id: int, day: date, duration_minutes: int
 ) -> list[Period]:
@@ -86,19 +105,8 @@ def available_slots(
         now = policy.utc_now()
         if window is None or window.end_at <= now or duration > window.duration:
             return []
-        occupied = db.execute(
-            select(Reservation.start_at, Reservation.end_at).where(
-                Reservation.resource_id == resource_id,
-                Reservation.status.in_(BLOCKING_STATUSES),
-                Reservation.start_at < window.end_at,
-                Reservation.end_at > window.start_at,
-            )
-        )
-        return list(
-            rules.slots(
-                window, duration, now, (Period(start, end) for start, end in occupied)
-            )
-        )
+        occupied = occupied_periods(db, [resource_id], window)
+        return list(rules.slots(window, duration, now, occupied.get(resource_id, ())))
 
 
 def create_reservation(

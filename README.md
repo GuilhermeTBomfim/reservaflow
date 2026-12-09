@@ -114,7 +114,7 @@ A API usa `/api/admin/categories`, com busca, filtro de situação, paginação 
 
 Master e administrador gerenciam **Recursos** pelo menu. O cadastro exige nome, localização, categoria ativa, capacidade inteira positiva e um arquivo JPEG, PNG ou WebP de até 4 MB. A imagem aparece no formulário assim que o arquivo é selecionado. Ao editar, é possível manter a imagem atual ou escolher outra. A política exige durações positivas múltiplas do intervalo de início. Marque os dias da semana para preencher os horários individualmente ou aplicar a mesma janela aos dias marcados. Cada janela deve começar e terminar no mesmo dia, no fuso America/Bahia.
 
-A API `/api/admin/resources` permite listar com busca, categoria e situação, cadastrar, editar e desativar recursos. A API aceita o arquivo em Base64 no campo `image_upload`. O PostgreSQL guarda a imagem com o recurso, e a leitura do arquivo enviado exige uma sessão de master ou administrador. A tabela `resource_availability` armazena uma janela por dia. As alterações de vínculo são coordenadas com a desativação de categorias por bloqueio transacional. A edição da política e a desativação aplicam as regras de proteção de reservas descritas abaixo.
+A API `/api/admin/resources` permite listar com busca, categoria e situação, cadastrar, editar e desativar recursos. A API aceita o arquivo em Base64 no campo `image_upload`. O PostgreSQL guarda a imagem com o recurso, e a leitura pela API administrativa exige uma sessão de master ou administrador. Colaboradores acessam imagens de recursos ativos pelo catálogo. A tabela `resource_availability` armazena uma janela por dia. As alterações de vínculo são coordenadas com a desativação de categorias por bloqueio transacional. A edição da política e a desativação aplicam as regras de proteção de reservas descritas abaixo.
 
 ### Núcleo de reservas administrativas
 
@@ -139,3 +139,9 @@ Em **Reservas**, escolha um colaborador para consultar o histórico. **Nova rese
 ### Dashboard administrativo
 
 A **Área administrativa** mostra recursos e colaboradores ativos, reservas de hoje e futuras, um gráfico dos últimos sete dias e até dez próximas reservas. O painel usa o início em America/Bahia para as contagens diárias, inclui dias com zero e exclui cancelamentos. O endpoint autenticado é `GET /api/admin/dashboard`.
+
+## Catálogo do colaborador
+
+No menu **Catálogo de recursos**, o colaborador consulta recursos ativos e pode combinar nome, categoria e disponibilidade. O filtro de disponibilidade usa dia e horário de início na Bahia. Com a duração em branco, verifica a duração mínima de cada recurso.
+
+Em **Ver horários**, escolha o dia e uma duração permitida para consultar os intervalos disponíveis. Horários passados e intervalos ocupados já ficam fora da seleção. A API do colaborador oferece listagens paginadas em `GET /api/catalog/resources` e `GET /api/catalog/categories`, detalhe em `GET /api/catalog/resources/{id}` e horários em `GET /api/catalog/availability`.

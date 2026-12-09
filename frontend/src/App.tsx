@@ -5,6 +5,8 @@ import { AppShell } from "@/components/layout/app-shell";
 import { AccountPage, AdminPage } from "@/features/account/account-page";
 import { ManagedUsersPage } from "@/features/user-management/managed-users-page";
 import { AccessDenied, RequireSession } from "@/features/auth/guards";
+import { CatalogPage } from "@/features/catalog/catalog-page";
+import { CatalogDetail } from "@/features/catalog/catalog-detail";
 import { CategoriesPage } from "@/features/categories/categories-page";
 import { AdminReservationsPage } from "@/features/reservations/admin-reservations-page";
 import { ResourcesPage } from "@/features/resources/resources-page";
@@ -64,6 +66,22 @@ export function App() {
           element={
             <RequireSession>
               <AccountPage />
+            </RequireSession>
+          }
+        />
+        <Route
+          path="/app/recursos"
+          element={
+            <RequireSession roles={["collaborator"]}>
+              <CatalogPage />
+            </RequireSession>
+          }
+        />
+        <Route
+          path="/app/recursos/:resourceId"
+          element={
+            <RequireSession roles={["collaborator"]}>
+              <CatalogDetail />
             </RequireSession>
           }
         />

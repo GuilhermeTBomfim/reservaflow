@@ -279,8 +279,14 @@ def deactivate(resource_id: ResourceId, db: Database) -> ResourceResponse:
     responses={200: {"content": {"image/jpeg": {}, "image/png": {}, "image/webp": {}}}},
 )
 def image(resource_id: ResourceId, db: Database) -> Response:
+    return resource_image_response(db, resource_id)
+
+
+def resource_image_response(
+    db: Database, resource_id: int, *, active_only: bool = False
+) -> Response:
     try:
-        uploaded = get_resource_image(db, resource_id)
+        uploaded = get_resource_image(db, resource_id, active_only=active_only)
     except ResourceNotFound:
         raise HTTPException(404, "Imagem não encontrada.") from None
     return Response(
