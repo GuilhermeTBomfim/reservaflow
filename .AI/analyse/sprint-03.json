@@ -23,7 +23,7 @@
       "Detalhe permite escolher dia, duração e slot, e apresenta indisponibilidade com estados acessíveis."
     ],
     "progress": {
-      "description": "Feedback do filtro atendido e correção disponível no Compose local para nova revisão humana.",
+      "description": "Busca exata da Sala em 22/12/2026 às 09:00 verificada com dados locais e campo em 24 horas no frontend atualizado. Aguardando nova revisão humana de COL-301 e aprovação da Sprint 3.",
       "completed_steps": [
         "Implementado catálogo paginado e restrito a recursos ativos, com filtros combináveis e política compartilhada de disponibilidade.",
         "Adicionado detalhe com seleção de dia, duração e horário e estados acessíveis.",
@@ -37,13 +37,19 @@
         "Registrada a aprovação humana explícita da revisão atual.",
         "Reproduzida a exigência de horário exato. Adicionada busca por qualquer vaga no dia com a política compartilhada e filtros antes da paginação.",
         "Confirmados resultado por data sem hora, duração mínima, dia lotado, cancelamento que reabre a vaga e intervalo exato.",
-        "Conferida no navegador a busca por dia com o horário em branco no Compose local."
+        "Conferida no navegador a busca por dia com o horário em branco no Compose local.",
+        "Consultada a janela e as reservas da Sala no banco local sem modificar dados ou acessar credenciais.",
+        "Confirmado contraste na busca: 09:00 retorna Sala e 21:00 não retorna. Campo independente do seletor nativo e entrada 09h normalizada para 09:00.",
+        "Adicionada regressão PostgreSQL para o recurso semanal em 22/12/2026 e teste de navegador para entrada e reaplicação do horário.",
+        "Executado make validate com regressão do caso relatado.",
+        "Atualizado apenas o frontend do Compose. Confirmado no Chromium que 09h envia 09:00, exibe Sala com dados da consulta local e permite reaplicar o mesmo filtro.",
+        "Registradas métricas sanitizadas da investigação e correção."
       ],
       "pending_steps": [
-        "Aguardar nova revisão humana de COL-301 após a correção."
+        "Aguardar nova aprovação humana de COL-301 e aprovação final da Sprint 3."
       ],
       "modified_files": [
-        ".AI/in_progress/sprint-03.json",
+        ".AI/analyse/sprint-03.json",
         ".AI/metrics/REPORT.md",
         ".AI/metrics/token-usage.jsonl",
         "README.md",
@@ -66,7 +72,7 @@
         "scripts/test_stack.sh"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T13:05:16-03:00"
+      "last_updated_at": "2026-12-09T13:58:27-03:00"
     },
     "validation": {
       "commands": [
@@ -210,6 +216,27 @@
           "result": "passed",
           "date": "2026-12-09T13:05:16-03:00",
           "error_summary": null
+        },
+        {
+          "command": "make validate",
+          "output": "Tipagem, lint, formato, schema e build passaram. 39 testes com PostgreSQL, 13 jornadas Chromium e 7 testes Vitest passaram.",
+          "result": "passed",
+          "date": "2026-12-09T13:58:27-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "docker compose up -d --no-build --no-deps --wait frontend",
+          "output": "Frontend local saudável. Consulta somente leitura do banco local confirmou Sala em 22/12/2026 às 09:00. Chromium em pt-BR e en-US confirmou o resultado com sessão simulada e respostas da consulta real.",
+          "result": "passed",
+          "date": "2026-12-09T13:58:27-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas após retornar o manifesto a analyse.",
+          "result": "passed",
+          "date": "2026-12-09T13:58:27-03:00",
+          "error_summary": null
         }
       ]
     },
@@ -224,6 +251,10 @@
         {
           "relato": "Quando pesquiso por disponibilidade do recurso, na data pesquisada não encontra o recurso sendo que existe disponibilidade.",
           "data": "2026-12-09T12:57:07-03:00"
+        },
+        {
+          "relato": "O problema persiste para Sala ao filtrar 22/12 com início 09h, apesar da janela cadastrada.",
+          "data": "2026-12-09T13:54:46-03:00"
         }
       ]
     }
@@ -519,7 +550,7 @@
     "id": "COL-304",
     "title": "E2E, regressão, revisão visual e documentação",
     "description": "E2E, regressão, revisão visual e documentação. Depende de COL-303 e ADM-205.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "high",
     "dependencies": [
       "COL-303",
@@ -539,18 +570,17 @@
       "Documentar execução e checklist visual."
     ],
     "progress": {
-      "description": "Regressões de COL-304 validadas e Sprint 3 encaminhada a analyse. A aprovação final depende das revisões humanas de COL-301 e COL-304.",
+      "description": "Regressões e checklist validados e aprovados pelo desenvolvedor.",
       "completed_steps": [
         "Ampliada a cobertura Playwright de autenticação, rotas diretas, confinamento horizontal e teclado.",
         "Adicionado teste concorrente de reagendamento, com inspeção dos dois registros persistidos.",
         "Documentado o checklist de revisão responsiva e funcional.",
         "Executado make validate completo, incluindo build, PostgreSQL real e Chromium.",
         "Verificados login, cadastro, recuperação, navegação e formulários, dashboards, catálogo e reservas entre celular, tablet e desktop.",
-        "Inspecionadas capturas do Compose local com dados simulados e registradas métricas sanitizadas."
+        "Inspecionadas capturas do Compose local com dados simulados e registradas métricas sanitizadas.",
+        "Registrada aprovação humana de COL-304."
       ],
-      "pending_steps": [
-        "Aguardar a nova revisão humana da correção de COL-301, a revisão de COL-304 e a aprovação final da Sprint 3."
-      ],
+      "pending_steps": [],
       "modified_files": [
         ".AI/analyse/sprint-03.json",
         ".AI/metrics/REPORT.md",
@@ -564,7 +594,7 @@
         "frontend/e2e/responsive.ts"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T13:05:16-03:00"
+      "last_updated_at": "2026-12-09T13:54:46-03:00"
     },
     "validation": {
       "commands": [
@@ -608,8 +638,13 @@
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "approved",
+      "feedback": [
+        {
+          "decisao": "Aprovação explícita do desenvolvedor para COL-304.",
+          "data": "2026-12-09T13:54:46-03:00"
+        }
+      ]
     }
   }
 ]

@@ -738,3 +738,41 @@ def test_concurrent_reschedules_preserve_losing_interval(scenario: Scenario) -> 
             )
         )
         assert stored[reservation_id] == expected
+
+
+def test_catalog_finds_room_at_exact_opening_on_reported_date(
+    scenario: Scenario, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    day = date(2026, 12, 22)
+    monkeypatch.setattr(policy, "utc_now", lambda: moment(13, 0, date(2026, 12, 9)))
+    room = {
+        **{key: value for key, value in scenario.resource.items() if key != "id"},
+        "name": "Sala",
+        "max_booking_minutes": 120,
+        "availability": [
+            {
+                "day_of_week": weekday,
+                "start_time": "09:00",
+                "end_time": "13:00" if weekday == 5 else "18:00",
+            }
+            for weekday in range(6)
+        ],
+    }
+    created = scenario.client.post(RESOURCES, headers=scenario.admin, json=room)
+    assert created.status_code == 201
+    room_id = created.json()["id"]
+    headers = scenario.credentials["collaborator"]
+    search = {"search": "sala", "date": day, "start_time": "09:00"}
+    response = scenario.client.get(
+        "/api/catalog/resources", headers=headers, params=search
+    )
+    assert response.status_code == 200
+    assert response.json()["total"] == 1
+    assert [item["id"] for item in response.json()["items"]] == [room_id]
+    response = scenario.client.get(
+        "/api/catalog/resources",
+        headers=headers,
+        params={**search, "start_time": "21:00"},
+    )
+    assert response.status_code == 200
+    assert response.json() == {"items": [], "total": 0}

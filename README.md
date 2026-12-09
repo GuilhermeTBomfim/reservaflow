@@ -155,7 +155,7 @@ A **Área administrativa** mostra recursos e colaboradores ativos, reservas de h
 
 ## Catálogo do colaborador
 
-No menu **Catálogo de recursos**, o colaborador consulta recursos ativos e pode combinar nome, categoria e disponibilidade. O filtro de disponibilidade usa o dia na Bahia. Com o horário em branco, procura qualquer vaga no dia. Se houver um horário informado, verifica esse início exato. Com a duração em branco, verifica a duração mínima de cada recurso.
+No menu **Catálogo de recursos**, o colaborador consulta recursos ativos e pode combinar nome, categoria e disponibilidade. O filtro de disponibilidade usa o dia na Bahia. Com o horário em branco, procura qualquer vaga no dia. Informe o início em 24 horas, como `09:00` ou `14:30`, para consultar um horário exato. Com a duração em branco, verifica a duração mínima de cada recurso.
 
 Em **Ver horários**, escolha o dia, a duração e um intervalo disponível, informe a finalidade e selecione **Reservar**. Horários passados e intervalos ocupados já ficam fora da seleção. A API do colaborador oferece listagens paginadas em `GET /api/catalog/resources` e `GET /api/catalog/categories`, detalhe em `GET /api/catalog/resources/{id}` e horários em `GET /api/catalog/availability`.
 

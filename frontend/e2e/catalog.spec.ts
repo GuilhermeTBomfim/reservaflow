@@ -106,9 +106,26 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
     page.getByText("Nenhum recurso corresponde aos filtros."),
   ).toBeVisible();
 
-  await page.getByLabel("Horário de início").fill("09:00");
+  const timeFilter = page.getByLabel("Horário de início");
+  await timeFilter.fill("24:00");
+  await apply.click();
+  await expect(timeFilter).toHaveAccessibleDescription(/entre 00:00 e 23:59/);
+
+  await timeFilter.fill("09h");
   await page.getByLabel("Duração (minutos)").fill("60");
   await apply.click();
+  await expect(page).toHaveURL(/start_time=09%3A00/);
+  await expect(timeFilter).toHaveValue("09:00");
+  await expect(resourceLink).toBeVisible();
+  const repeatedSearch = page.waitForResponse((reply) => {
+    const url = new URL(reply.url());
+    return (
+      url.pathname === "/api/catalog/resources" &&
+      url.searchParams.get("start_time") === "09:00"
+    );
+  });
+  await apply.click();
+  expect((await repeatedSearch).status()).toBe(200);
   await resourceLink.click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
   await expect(page.getByLabel(/^Dia\b/)).toHaveValue(date);

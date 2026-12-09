@@ -13,9 +13,10 @@ import {
   positiveInteger,
   reservationStaleTime,
 } from "@/features/reservations/reservation-data";
-import type {
-  CategoryOption,
-  Resource,
+import {
+  validTime,
+  type CategoryOption,
+  type Resource,
 } from "@/features/resources/resource-data";
 import { StoredResourceImage } from "@/features/resources/resource-image";
 import {
@@ -44,6 +45,16 @@ export function CatalogResourceImage({ resource }: { resource: Resource }) {
   );
 }
 
+function normalizeStartTime(value: string) {
+  const match =
+    /^(\d{1,2})(?:[:h](\d{2})|h)?$/i.exec(value) ??
+    /^(\d{2})(\d{2})$/.exec(value);
+  if (!match) return null;
+  const [, hour, minutes = "00"] = match;
+  const normalized = `${hour.padStart(2, "0")}:${minutes}`;
+  return validTime.test(normalized) ? normalized : null;
+}
+
 function CatalogFilters({
   params,
   apply,
@@ -58,6 +69,8 @@ function CatalogFilters({
   retryCategories: () => void;
 }) {
   const [error, setError] = useState("");
+  const [timeError, setTimeError] = useState("");
+  const [startTime, setStartTime] = useState(params.get("start_time") ?? "");
   const [categoryId, setCategoryId] = useState(params.get("category_id") ?? "");
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -75,6 +88,17 @@ function CatalogFilters({
       return;
     }
     setError("");
+    const time = filters.get("start_time");
+    if (time) {
+      const normalized = normalizeStartTime(time);
+      if (!normalized) {
+        setTimeError("Informe um horário entre 00:00 e 23:59.");
+        return;
+      }
+      filters.set("start_time", normalized);
+      setStartTime(normalized);
+    }
+    setTimeError("");
     apply(filters);
   }
 
@@ -140,8 +164,16 @@ function CatalogFilters({
             <InputField
               label="Horário de início"
               name="start_time"
-              type="time"
-              defaultValue={params.get("start_time") ?? ""}
+              type="text"
+              placeholder="09:00"
+              autoComplete="off"
+              hint="Formato de 24 horas. Ex.: 09:00 ou 14:30."
+              value={startTime}
+              error={timeError || undefined}
+              onChange={(event) => {
+                setStartTime(event.target.value);
+                setTimeError("");
+              }}
             />
             <InputField
               label="Duração (minutos)"
@@ -199,6 +231,11 @@ export function CatalogPage() {
     staleTime: filters.has("date") ? reservationStaleTime : undefined,
   });
 
+  function applyFilters(next: URLSearchParams) {
+    if (next.toString() === params.toString()) void resources.refetch();
+    else setParams(next);
+  }
+
   function changePage(next: number) {
     const value = new URLSearchParams(filters);
     if (next > 1) value.set("page", String(next));
@@ -214,7 +251,7 @@ export function CatalogPage() {
         <CatalogFilters
           key={filters.toString()}
           params={filters}
-          apply={setParams}
+          apply={applyFilters}
           categories={categories.data ?? []}
           categoriesFailed={categories.isError}
           retryCategories={() => void categories.refetch()}
