@@ -28,8 +28,7 @@ bootstrap-master:
 seed-master: bootstrap-master
 
 seed:
-	@echo 'make seed estará disponível na Sprint 5.' >&2
-	@exit 1
+	$(COMPOSE) run --rm --no-deps -e RESERVAFLOW_DEMO_PASSWORD backend python -m app.demo_seed
 
 lint: lint-backend lint-frontend
 

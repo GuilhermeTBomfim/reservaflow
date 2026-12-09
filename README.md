@@ -21,13 +21,33 @@ make migrate
 | Swagger | [127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) |
 | Mailpit | [127.0.0.1:8025](http://127.0.0.1:8025) |
 
-O frontend consulta `/health` pelo proxy do Vite no Compose. O PostgreSQL e o SMTP do Mailpit são acessíveis na rede interna do Compose. `.env.example` contém valores descartáveis destinados ao ambiente local. `make migrate` aplica as revisões do Alembic disponíveis, incluindo as tabelas de identidade. `make seed` fica disponível na Sprint 5. Use `docker compose stop` para parar a stack local mantendo os dados.
+O frontend consulta `/health` pelo proxy do Vite no Compose. O PostgreSQL e o SMTP do Mailpit são acessíveis na rede interna do Compose. `.env.example` contém valores descartáveis destinados ao ambiente local. `make migrate` aplica as revisões do Alembic disponíveis, incluindo as tabelas de identidade. Use `docker compose stop` para parar a stack local mantendo os dados.
 
 ### Provisionamento da conta master
 
-Depois de `make migrate`, injete `RESERVAFLOW_MASTER_NAME`, `RESERVAFLOW_MASTER_LAST_NAME`, `RESERVAFLOW_MASTER_EMAIL` e `RESERVAFLOW_MASTER_PASSWORD` no ambiente do comando por meio do seu gerenciador de segredos. Execute `make seed-master` para criar somente a conta master no banco local. O alvo reutiliza `make bootstrap-master` e é independente da carga de demonstração da Sprint 5. A senha inicial deve ter pelo menos oito caracteres. Para executar fora do Compose, use as mesmas variáveis e a configuração do banco com `uv run --project backend --locked python -m app.auth.bootstrap`.
+Depois de `make migrate`, injete `RESERVAFLOW_MASTER_NAME`, `RESERVAFLOW_MASTER_LAST_NAME`, `RESERVAFLOW_MASTER_EMAIL` e `RESERVAFLOW_MASTER_PASSWORD` no ambiente do comando por meio do seu gerenciador de segredos. Execute `make seed-master` para criar somente a conta master no banco local. O alvo reutiliza `make bootstrap-master` e é independente da carga de demonstração. A senha inicial deve ter pelo menos oito caracteres. Para executar fora do Compose, use as mesmas variáveis e a configuração do banco com `uv run --project backend --locked python -m app.auth.bootstrap`.
 
 O provisionamento normaliza o e-mail e armazena a senha com Argon2id. Uma nova execução para o mesmo e-mail preserva a conta e a senha atuais. Um e-mail diferente do master existente ou pertencente a outra conta encerra o comando com erro. As variáveis de provisionamento são usadas pelo comando dedicado.
+
+### Dados de demonstração
+
+Use um projeto Compose local separado e um banco novo chamado `reservaflow_demo`. Execute os comandos no mesmo terminal para manter a configuração da stack.
+
+```sh
+export COMPOSE_PROJECT_NAME=reservaflow-demo POSTGRES_DB=reservaflow_demo
+export RESERVAFLOW_AUTH_JWT_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+export RESERVAFLOW_AUTH_COOKIE_SECURE=false
+make dev
+make migrate
+read -rs RESERVAFLOW_DEMO_PASSWORD
+export RESERVAFLOW_DEMO_PASSWORD
+make seed
+unset RESERVAFLOW_DEMO_PASSWORD
+```
+
+Informe uma senha local de pelo menos oito caracteres quando o terminal aguardar a entrada silenciosa. Entre com essa senha em `master@demo.example.org`, `admin@demo.example.org` ou em uma das contas de `colaborador01@demo.example.org` a `colaborador10@demo.example.org`. Se o master demo já foi provisionado com o mesmo e-mail, ele conserva a senha anterior.
+
+A carga inicial cria cinco categorias, vinte recursos e setenta reservas, com datas relativas à primeira execução em America/Bahia. Reexecutar `make seed` preserva os registros, inclusive após a virada do dia. O comando recusa bancos fora do destino demo e conflitos com dados de outro conjunto. A carga é explícita e separada de `make dev` e `make migrate`.
 
 ### API de autenticação
 

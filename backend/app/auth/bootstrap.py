@@ -9,7 +9,7 @@ from pydantic import (
     field_validator,
 )
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from sqlalchemy import Engine, select
+from sqlalchemy import Connection, Engine, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -46,6 +46,11 @@ class MasterConflictError(Exception):
 
 
 def bootstrap_master(engine: Engine, config: MasterSettings) -> bool:
+    with engine.begin() as connection:
+        return ensure_master(connection, config)
+
+
+def ensure_master(connection: Connection, config: MasterSettings) -> bool:
     email = normalize_email(config.email)
     statement = (
         insert(User)
@@ -60,15 +65,14 @@ def bootstrap_master(engine: Engine, config: MasterSettings) -> bool:
         .returning(User.id)
     )
     # O índice parcial e a unicidade do e-mail arbitram provisionamentos concorrentes.
-    with engine.begin() as connection:
-        if connection.scalar(statement) is not None:
-            return True
-        existing = connection.scalar(select(User.email).where(User.role == Role.MASTER))
-        if existing == email:
-            return False
-        raise MasterConflictError(
-            "O e-mail configurado conflita com uma conta existente ou com o master atual."
-        )
+    if connection.scalar(statement) is not None:
+        return True
+    existing = connection.scalar(select(User.email).where(User.role == Role.MASTER))
+    if existing == email:
+        return False
+    raise MasterConflictError(
+        "O e-mail configurado conflita com uma conta existente ou com o master atual."
+    )
 
 
 def main() -> int:

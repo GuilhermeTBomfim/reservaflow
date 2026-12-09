@@ -1,0 +1,144 @@
+[
+  {
+    "id": "SEED-501",
+    "title": "Seed determinístico, idempotente e local, executado por `make seed`",
+    "description": "Seed determinístico, idempotente e local, executado por `make seed`. Depende de JOB-401.",
+    "status": "in_review",
+    "priority": "high",
+    "dependencies": [
+      "JOB-401"
+    ],
+    "skills": [
+      "project-architecture",
+      "supabase-postgres-best-practices",
+      "project-security",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Banco demo limpo recebe 1 master, 1 admin, 10 colaboradores, 5 categorias, 20 recursos e 70 reservas, sendo 40 finished, 20 futuras e 10 canceladas.",
+      "Dados fictícios com datas relativas à execução inicial e geração determinística a partir da data-base.",
+      "Reservas respeitam as políticas e a constraint de não sobreposição.",
+      "Reexecução no mesmo banco preserva IDs, registros e contagens, inclusive com a virada do dia.",
+      "Bootstrap e seed convergem para um master.",
+      "Seed não altera dados reais nem roda automaticamente em produção ou em make migrate.",
+      "Credenciais de demonstração ficam restritas ao ambiente local.",
+      "Usar uma âncora da primeira carga no conjunto demo. Abortar se os identificadores colidirem com registros externos ao conjunto."
+    ],
+    "progress": {
+      "description": "SEED-501 implementada e validada. A Sprint 5 está em andamento e DEL-501 depende da aprovação de SEED-501.",
+      "completed_steps": [
+        "Conferidos planejamento, critérios e fluxo de provisionamento existente.",
+        "Implementado make seed com destino demo explícito, senha recebida do ambiente e transação compartilhada com o provisionamento do master.",
+        "Definida âncora pela data de criação das categorias demo e cobertura de virada do dia, concorrência, conflitos e rollback.",
+        "Confirmadas duas execuções simultâneas, reexecução na virada do dia sem alterações, convergência com bootstrap nas duas ordens e recusa de conflitos sem escritas.",
+        "Verificados o rollback após gravação parcial simulada, a política de todas as reservas e os totais em banco descartável.",
+        "Executados make migrate e make seed duas vezes em Compose exclusivo. Confirmados 1 master, 1 admin, 10 colaboradores, 5 categorias, 20 recursos, 40 reservas concluídas, 20 futuras e 10 canceladas. A reexecução preservou os registros.",
+        "Verificados login dos três perfis e catálogo com 20 recursos usando a API real."
+      ],
+      "pending_steps": [
+        "Aguardar aprovação humana de SEED-501 para iniciar DEL-501."
+      ],
+      "modified_files": [
+        ".AI/in_progress/sprint-05.json",
+        "Makefile",
+        "README.md",
+        "backend/app/auth/bootstrap.py",
+        "backend/app/demo_seed.py",
+        "backend/tests/test_demo_seed.py",
+        ".AI/metrics/REPORT.md",
+        ".AI/metrics/token-usage.jsonl"
+      ],
+      "blockers": [],
+      "last_updated_at": "2026-12-09T14:47:13-03:00"
+    },
+    "validation": {
+      "commands": [
+        "make typecheck",
+        "make lint-backend",
+        "make test-backend",
+        "make test-e2e"
+      ],
+      "passed": true,
+      "results": [
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript passaram.",
+          "result": "passed",
+          "date": "2026-12-09T14:47:13-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff passou.",
+          "result": "passed",
+          "date": "2026-12-09T14:47:13-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-backend",
+          "output": "10 testes locais passaram. Verificações de integração executadas em make test-e2e.",
+          "result": "passed",
+          "date": "2026-12-09T14:47:13-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-e2e",
+          "output": "47 testes de backend em Compose, 13 jornadas Chromium e o teste separado de reinício do scheduler passaram.",
+          "result": "passed",
+          "date": "2026-12-09T14:47:13-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make migrate ; make seed ; make seed",
+          "output": "PostgreSQL descartável confirmado vazio após a migração. Contagens aprovadas e comparação de todos os registros igual após a reexecução. Login real dos três perfis e leitura do catálogo confirmados.",
+          "result": "passed",
+          "date": "2026-12-09T14:47:13-03:00",
+          "error_summary": null
+        }
+      ]
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  },
+  {
+    "id": "DEL-501",
+    "title": "Validação, documentação, métricas e entrega Git",
+    "description": "Validação, documentação, métricas e entrega Git. Depende de SEED-501.",
+    "status": "pending",
+    "priority": "high",
+    "dependencies": [
+      "SEED-501"
+    ],
+    "skills": [
+      "task-execution",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Executar a suíte completa a partir de ambiente limpo, smoke pós-seed e reexecução do seed.",
+      "README orienta configuração local de credenciais demo, recuperação no Mailpit, comandos, testes e scheduler.",
+      "Documentação modular registra endpoints, arquitetura e regras pertinentes.",
+      "Consolidar métricas reais e registrar a entrega em Git após a revisão, com atualização do relatório depois que a última execução do agente encerrar."
+    ],
+    "progress": {
+      "description": "",
+      "completed_steps": [],
+      "pending_steps": [],
+      "modified_files": [],
+      "blockers": [],
+      "last_updated_at": null
+    },
+    "validation": {
+      "commands": [
+        "make validate"
+      ],
+      "passed": null,
+      "results": []
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  }
+]
