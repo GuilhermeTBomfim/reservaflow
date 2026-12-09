@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app.auth.routes import router as auth_router
+from app.categories.routes import router as categories_router
 from app.users.routes import administrators, collaborators, profile
 
 
@@ -17,6 +18,7 @@ app = FastAPI(title="ReservaFlow")
 app.include_router(auth_router)
 app.include_router(administrators)
 app.include_router(collaborators)
+app.include_router(categories_router)
 app.include_router(profile)
 
 

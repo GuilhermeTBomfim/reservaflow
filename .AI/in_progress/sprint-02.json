@@ -341,7 +341,7 @@
     "id": "ADM-203",
     "title": "Gestão de categorias",
     "description": "Gestão de categorias. Depende de ADM-201.",
-    "status": "in_progress",
+    "status": "in_review",
     "priority": "high",
     "dependencies": [
       "ADM-201"
@@ -362,15 +362,38 @@
       "Normalizar o nome com trim e comparação sem distinguir maiúsculas e minúsculas, preservando acentos."
     ],
     "progress": {
-      "description": "ADM-201 aprovada. Implementar categorias e a proteção transacional de vínculos ativos enquanto a validação de ADM-202 termina.",
-      "completed_steps": [],
-      "pending_steps": [
-        "Implementar persistência, operações e interface.",
-        "Validar normalização, desativação e vínculo em PostgreSQL."
+      "description": "Categorias implementadas e validadas. A instância local está atualizada. Aguardando revisão humana.",
+      "completed_steps": [
+        "Nomes validados com trim, comparação sem distinção de caixa e acentos preservados.",
+        "Desativação transacional consulta recursos ativos após bloquear a categoria.",
+        "A tabela de recursos foi antecipada para validar a integridade dos vínculos; operações de recursos e horários seguem em ADM-204.",
+        "Adicionadas validações HTTP e browser, incluindo reversão e reaplicação da migration.",
+        "Migração aplicada na instância local preservando a conta master. Acesso às três listagens confirmado."
       ],
-      "modified_files": [],
+      "pending_steps": [
+        "Aguardar aprovação ou feedback humano.",
+        "Revalidar a proteção ao integrar criação, alteração e ativação de recursos em ADM-204."
+      ],
+      "modified_files": [
+        "README.md",
+        "backend/app/main.py",
+        "backend/app/categories/__init__.py",
+        "backend/app/categories/models.py",
+        "backend/app/categories/routes.py",
+        "backend/app/categories/service.py",
+        "backend/app/resources/__init__.py",
+        "backend/app/resources/models.py",
+        "backend/migrations/versions/0003_categories_resources.py",
+        "backend/tests/test_auth.py",
+        "backend/tests/test_identity.py",
+        "frontend/e2e/categories.spec.ts",
+        "frontend/src/App.tsx",
+        "frontend/src/features/account/account-page.tsx",
+        "frontend/src/features/categories/categories-page.tsx",
+        "frontend/src/features/categories/category-form.tsx"
+      ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T00:51:17.916516+00:00"
+      "last_updated_at": "2026-12-09T00:56:07.561943+00:00"
     },
     "validation": {
       "commands": [
@@ -380,8 +403,86 @@
         "make lint-frontend",
         "make test-frontend"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make typecheck",
+          "output": "Mypy sinalizou reatribuição com tipo opcional na edição de categoria.",
+          "result": "failed",
+          "date": "2026-12-09T00:54:25.455722+00:00",
+          "error_summary": "Tratado o valor retornado por Session.get antes de atribuir à variável de resposta."
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy sinalizou um retorno opcional de Session.get na conferência de vínculo do teste de categorias.",
+          "result": "failed",
+          "date": "2026-12-09T00:55:51.491129+00:00",
+          "error_summary": "O teste usa uma variável própria e verifica que o recurso existe antes de conferir o vínculo."
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T00:55:51.491129+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make typecheck",
+          "output": "Mypy e TypeScript sem erros.",
+          "result": "passed",
+          "date": "2026-12-09T00:55:51.491129+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-backend",
+          "output": "Ruff sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T00:55:51.491129+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-backend",
+          "output": "8 testes passaram. 19 integrações foram executadas no PostgreSQL pelo make test-e2e.",
+          "result": "passed",
+          "date": "2026-12-09T00:55:51.491129+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make lint-frontend",
+          "output": "ESLint sem problemas.",
+          "result": "passed",
+          "date": "2026-12-09T00:55:51.491129+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-frontend",
+          "output": "7 testes passaram.",
+          "result": "passed",
+          "date": "2026-12-09T00:55:51.491129+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make format-check",
+          "output": "Ruff e Prettier passaram.",
+          "result": "passed",
+          "date": "2026-12-09T00:55:51.491129+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make test-e2e",
+          "output": "21 testes backend com PostgreSQL e 12 jornadas Playwright passaram. A migração reverteu e reaplicou em schema descartável.",
+          "result": "passed",
+          "date": "2026-12-09T00:55:51.491129+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "make dev && make migrate; smoke HTTP pelo frontend local",
+          "output": "O master existente autenticou. As listagens de administradores, colaboradores e categorias retornaram 200 no banco local atualizado.",
+          "result": "passed",
+          "date": "2026-12-09T00:56:07.561943+00:00",
+          "error_summary": ""
+        }
+      ]
     },
     "review": {
       "status": "pending",

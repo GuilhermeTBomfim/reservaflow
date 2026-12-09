@@ -42,6 +42,8 @@ def test_migrate_reverse_and_reapply(identity_db: tuple[Engine, Config]) -> None
         "refresh_tokens",
         "password_reset_tokens",
         "auth_attempt_counters",
+        "categories",
+        "resources",
     }
     assert set(inspect(engine).get_table_names()) == tables
     command.downgrade(config, "base")

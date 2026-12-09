@@ -105,6 +105,12 @@ export function AdminPage() {
             >
               Colaboradores
             </Link>
+            <Link
+              to="/admin/categorias"
+              className="text-primary w-fit underline"
+            >
+              Categorias
+            </Link>
             <Link to="/app" className="text-primary w-fit underline">
               Minha conta
             </Link>

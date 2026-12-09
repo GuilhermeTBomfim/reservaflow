@@ -26,6 +26,7 @@ from app.auth.tokens import (
     read_access_token,
 )
 from app.main import app
+from app.resources.models import Resource
 from app.users.identity import Role
 from app.users.models import User
 
@@ -736,3 +737,124 @@ def test_staff_manage_collaborators_without_crossing_role_boundaries(
             select(RefreshSession).where(RefreshSession.user_id == target)
         )
         assert session and session.revoked_at is not None
+
+
+def test_categories_preserve_accents_and_guard_active_resources(
+    configured_auth: tuple[Engine, AuthSettings],
+) -> None:
+    engine, _ = configured_auth
+    password = token_hex(16)
+    email = "gestao@example.org"
+    with Session(engine) as db, db.begin():
+        db.add(
+            User(
+                name="Pessoa",
+                last_name="Gestora",
+                email=email,
+                role=Role.ADMIN,
+                password_hash=password_hash.hash(password),
+            )
+        )
+
+    path = "/api/admin/categories"
+    with TestClient(app, base_url=ORIGIN) as client:
+        login = client.post(
+            f"{AUTH_PATH}/login",
+            headers=ORIGIN_HEADER,
+            json={"email": email, "password": password},
+        )
+        assert login.status_code == 200
+        headers = bearer(login.json()["access_token"])
+        assert client.get(path).status_code == 401
+        collaborator_password = create_account(client, "outra-pessoa@example.org")
+        login_collaborator = client.post(
+            f"{AUTH_PATH}/login",
+            headers=ORIGIN_HEADER,
+            json={
+                "email": "outra-pessoa@example.org",
+                "password": collaborator_password,
+            },
+        )
+        assert login_collaborator.status_code == 200
+        denied = bearer(login_collaborator.json()["access_token"])
+        assert client.get(path, headers=denied).status_code == 403
+        assert (
+            client.post(path, headers=denied, json={"name": "Salas"}).status_code == 403
+        )
+
+        first = client.post(path, headers=headers, json={"name": " Áudio "})
+        assert first.status_code == 201 and first.json()["name"] == "Áudio"
+        target = first.json()["id"]
+        assert (
+            client.post(path, headers=headers, json={"name": "áUDIO"}).status_code
+            == 409
+        )
+        second = client.post(path, headers=headers, json={"name": "Audio"})
+        assert second.status_code == 201
+        assert (
+            client.put(
+                f"{path}/{second.json()['id']}", headers=headers, json={"name": "ÁUDIO"}
+            ).status_code
+            == 409
+        )
+        changed = client.put(
+            f"{path}/{target}", headers=headers, json={"name": "Áudio e vídeo"}
+        )
+        assert changed.status_code == 200
+        filtered = client.get(path, headers=headers, params={"search": "ÁUDIO"}).json()
+        assert filtered == {"items": [changed.json()], "total": 1}
+        for page in (1, 2):
+            result = client.get(
+                path,
+                headers=headers,
+                params={"search": "udio", "page_size": 1, "page": page},
+            ).json()
+            assert result["total"] == 2 and len(result["items"]) == 1
+
+        with Session(engine, expire_on_commit=False) as db, db.begin():
+            resource = Resource(
+                category_id=target,
+                name="Projetor",
+                location="Térreo",
+                capacity=1,
+                image_url="/imagens/projetor.png",
+                min_booking_minutes=30,
+                max_booking_minutes=60,
+                slot_interval_minutes=30,
+            )
+            db.add(resource)
+            db.flush()
+            resource_id = resource.id
+
+        blocked = client.post(f"{path}/{target}/deactivate", headers=headers)
+        assert blocked.status_code == 409
+        assert client.get(path, headers=headers, params={"search": "Áudio"}).json()[
+            "items"
+        ][0]["is_active"]
+        with Session(engine) as db, db.begin():
+            db.execute(
+                update(Resource)
+                .where(Resource.id == resource_id)
+                .values(is_active=False)
+            )
+        inactive = client.post(f"{path}/{target}/deactivate", headers=headers)
+        assert inactive.status_code == 200 and inactive.json()["is_active"] is False
+        assert (
+            client.post(f"{path}/{target}/deactivate", headers=headers).status_code
+            == 200
+        )
+        assert (
+            client.post(
+                path, headers=headers, json={"name": " ÁUDIO E VÍDEO "}
+            ).status_code
+            == 409
+        )
+        result = client.get(path, headers=headers, params={"active": False}).json()
+        assert result == {"items": [inactive.json()], "total": 1}
+        with Session(engine) as db:
+            stored = db.get(Resource, resource_id)
+            assert (
+                stored is not None
+                and stored.category_id == target
+                and not stored.is_active
+            )

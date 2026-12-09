@@ -4,6 +4,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { AccountPage, AdminPage } from "@/features/account/account-page";
 import { ManagedUsersPage } from "@/features/user-management/managed-users-page";
 import { AccessDenied, RequireSession } from "@/features/auth/guards";
+import { CategoriesPage } from "@/features/categories/categories-page";
 import { HomePage } from "@/features/home/home-page";
 
 const LoginPage = lazy(() =>
@@ -82,6 +83,14 @@ export function App() {
           element={
             <RequireSession roles={["master", "admin"]}>
               <ManagedUsersPage key="collaborator" type="collaborator" />
+            </RequireSession>
+          }
+        />
+        <Route
+          path="/admin/categorias"
+          element={
+            <RequireSession roles={["master", "admin"]}>
+              <CategoriesPage />
             </RequireSession>
           }
         />

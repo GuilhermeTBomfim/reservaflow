@@ -84,6 +84,8 @@ uv run --project backend --locked python scripts/token_metrics.py collect \
 
 Versione apenas [os registros sanitizados e o relatório](.AI/metrics/REPORT.md). Os logs originais do Codex permanecem na máquina que executou o agente.
 
+## Funcionalidades
+
 ### Gestão de administradores
 
 Na área administrativa, o master encontra **Administradores** para buscar, filtrar por situação, cadastrar com senha inicial e editar nome, sobrenome e e-mail. A desativação preserva o cadastro e revoga as sessões. O e-mail permanece único inclusive quando a conta está inativa.
@@ -99,3 +101,9 @@ Em **Minha conta**, qualquer pessoa autenticada pode editar o próprio nome, sob
 ### Gestão de colaboradores
 
 Na área administrativa, master e administrador podem buscar, filtrar, cadastrar, editar e desativar colaboradores. A desativação mantém o registro e revoga as sessões. A API usa `/api/admin/collaborators` e os mesmos métodos, parâmetros de listagem e ações da gestão de administradores.
+
+### Gestão de categorias
+
+Master e administrador podem buscar, filtrar, cadastrar, renomear e desativar categorias em **Área administrativa → Categorias**. Nomes são comparados sem espaços nas pontas e sem distinção de maiúsculas e minúsculas, com os acentos preservados. Uma categoria com recurso ativo vinculado permanece ativa.
+
+A API usa `/api/admin/categories`, com busca, filtro de situação, paginação e desativação lógica. A desativação consulta os vínculos ativos sob o bloqueio da categoria no PostgreSQL.
