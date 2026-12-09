@@ -6,19 +6,19 @@ e permanecem nos totais informados pelo Codex. Um modelo ou contador ausente apa
 
 | Agrupamento | Entrada | Entrada em cache | Saída | Raciocínio | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Total geral | 186985206* | 185111424* | 501268* | 145677* | 187486474* |
+| Total geral | 191467684* | 189577984* | 506869* | 147736* | 191974553* |
 | Etapa correction | 48820827 | 48345600 | 79420 | 28580 | 48900247 |
-| Etapa implementation | 111090292* | 110214400* | 335820* | 95933* | 111426112* |
+| Etapa implementation | 112332689* | 111454720* | 337039* | 96115* | 112669728* |
 | Etapa planning | 512642 | 479616 | 13314 | 1415 | 525956 |
 | Etapa preparation | 11571649 | 11472128 | 51901 | 14930 | 11623550 |
-| Etapa review | 14989796* | 14599680* | 20813* | 4819* | 15010609* |
-| Modelo gpt-6.2-sol | 186985206* | 185111424* | 501268* | 145677* | 187486474* |
+| Etapa review | 18229877* | 17825920* | 25195* | 6696* | 18255072* |
+| Modelo gpt-6.2-sol | 191467684* | 189577984* | 506869* | 147736* | 191974553* |
 | Sprint 00 | 12084291 | 11951744 | 65215 | 16345 | 12149506 |
 | Sprint 01 | 45390865* | 44851072* | 106424* | 31190* | 45497289* |
 | Sprint 02 | 72645725* | 71906304* | 192029* | 60511* | 72837754* |
 | Sprint 03 | 40830363* | 40531328* | 88485* | 20661* | 40918848* |
 | Sprint 04 | 7099196 | 6999424 | 22481 | 6158 | 7121677 |
-| Sprint 05 | 8934766* | 8871552* | 26634* | 10812* | 8961400* |
+| Sprint 05 | 13417244* | 13338112* | 32235* | 12871* | 13449479* |
 
 ## Execuções
 
@@ -55,4 +55,5 @@ e permanecem nos totais informados pelo Codex. Um modelo ou contador ausente apa
 - `01a25bce-c4d4-7910-9b97-aecab3753934` · implementation · gpt-6.2-sol · completed · início 2026-12-09T17:16:47.218000+00:00 · duração 503636 ms.
 - `01a25bda-7168-7a41-9907-96224977f0b5` · review · gpt-6.2-sol · completed · início 2026-12-09T17:29:32.272000+00:00 · duração 202158 ms.
 - `01a25be3-d95d-7f53-8bf4-079e13113947` · implementation · gpt-6.2-sol · completed · início 2026-12-09T17:39:48.708000+00:00 · duração 475090 ms.
-- `01a25c03-4ccf-72f1-b621-5edb7e0f05ef` · implementation · gpt-6.2-sol · in_progress · início 2026-12-09T18:14:09.883000+00:00 · duração n/d ms. Medição parcial, disponível antes do encerramento do turno. Metadados indisponíveis: ended_at, duration_ms.
+- `01a25c03-4ccf-72f1-b621-5edb7e0f05ef` · implementation · gpt-6.2-sol · completed · início 2026-12-09T18:14:09.883000+00:00 · duração 399889 ms.
+- `01a25c0a-55cc-7f41-824b-673a6210a68f` · review · gpt-6.2-sol · in_progress · início 2026-12-09T18:21:50.938000+00:00 · duração n/d ms. Medição parcial, disponível antes do encerramento do turno. Metadados indisponíveis: ended_at, duration_ms.

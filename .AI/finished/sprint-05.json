@@ -110,7 +110,7 @@
     "id": "DEL-501",
     "title": "Validação, documentação, métricas e entrega Git",
     "description": "Validação, documentação, métricas e entrega Git. Depende de SEED-501.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "high",
     "dependencies": [
       "SEED-501"
@@ -126,7 +126,7 @@
       "Consolidar métricas reais e registrar a entrega em Git após a revisão, com atualização do relatório depois que a última execução do agente encerrar."
     ],
     "progress": {
-      "description": "DEL-501 validada em checkout limpo e enviada à revisão humana. A Sprint 5 está em análise final.",
+      "description": "DEL-501 aprovada e Sprint 5 encerrada com validação integral e integração à main autorizada.",
       "completed_steps": [
         "Conferida a base aprovada da Sprint 4 e os critérios de entrega da Sprint 5.",
         "Documentados módulos, endpoints e regras de consistência. Conferidas 13 entradas no OpenAPI e validados os links locais.",
@@ -134,21 +134,22 @@
         "Instaladas dependências pelos locks e Chromium em checkout descartável, sem reaproveitar o ambiente local.",
         "Executada make validate com Python 3.12.3, Node 22.22.0, Compose isolado e PostgreSQL em tmpfs.",
         "Verificados banco vazio após make migrate, carga inicial e reexecução com os mesmos registros, login dos três perfis e catálogo com 20 recursos em projeto demo descartável.",
-        "Gerado relatório sanitizado com execuções encerradas consolidadas e medição parcial do turno corrente."
+        "Gerado relatório sanitizado com execuções encerradas consolidadas e medição parcial do turno corrente.",
+        "Registrada aprovação humana da DEL-501 com autorização de integração à main local.",
+        "Reexecutada a suíte completa de fechamento com os resultados aprovados.",
+        "Consolidadas as medições definitivas dos turnos encerrados de implementação e validação da Sprint 5."
       ],
-      "pending_steps": [
-        "Receber a revisão humana da DEL-501 após a apresentação das evidências.",
-        "Consolidar a medição definitiva do turno após seu encerramento e registrar o fechamento autorizado em Git."
-      ],
+      "pending_steps": [],
       "modified_files": [
-        ".AI/analyse/sprint-05.json",
+        ".AI/finished/sprint-05.json",
         ".AI/metrics/REPORT.md",
         ".AI/metrics/token-usage.jsonl",
         "README.md",
-        "docs/architecture.md"
+        "docs/architecture.md",
+        ".AI/planning/SPRINT-05.md"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T15:19:50-03:00"
+      "last_updated_at": "2026-12-09T15:25:26-03:00"
     },
     "validation": {
       "commands": [
@@ -183,12 +184,24 @@
           "result": "passed",
           "date": "2026-12-09T15:19:50-03:00",
           "error_summary": null
+        },
+        {
+          "command": "make validate",
+          "output": "Lint, formatação, tipagem, 10 testes locais de backend, 7 Vitest, 47 testes de backend em Compose, 13 jornadas Chromium, o teste de retomada do scheduler e os builds Vite e Docker passaram.",
+          "result": "passed",
+          "date": "2026-12-09T15:25:26-03:00",
+          "error_summary": null
         }
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "approved",
+      "feedback": [
+        {
+          "decisao": "Aprovado, pode seguir com merge com a main",
+          "data": "2026-12-09T15:22:23-03:00"
+        }
+      ]
     }
   }
 ]
