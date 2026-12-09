@@ -463,7 +463,7 @@
       "Documentar autenticação e execução."
     ],
     "progress": {
-      "description": "Feedback visual do login atendido e verificado na stack local. Sprint 1 em revisão final.",
+      "description": "Aprovação humana da revisão atual da AUTH-104 recebida na conversa. Sprint 1 aguarda aprovação final.",
       "completed_steps": [
         "Dependências, critérios, revisões, Skills e fluxo de autenticação conferidos.",
         "Implementados login, cadastro, pedido de recuperação e redefinição com Zod, campos compartilhados e feedback acessível.",
@@ -477,10 +477,12 @@
         "Feedback da conversa atendido: / abre o login para visitante, com acesso a cadastro e recuperação; uma sessão ativa abre /app.",
         "Diagnóstico da API preservado em /status e alias /entrar mantido. Rotas privadas e fluxo de saída encaminham ao login na raiz.",
         "Atualizados o frontend e o backend de desenvolvimento em 127.0.0.1:5173. Configurada a chave local fora do Git e migrado o banco local vazio; navegação verificada diretamente no Chromium.",
-        "Feedback da conversa atendido: marca alinhada ao canto superior esquerdo e card do login mais próximo do centro da página. Layout conferido na stack local em 320, 768 e 1440 px."
+        "Feedback da conversa atendido: marca alinhada ao canto superior esquerdo e card do login mais próximo do centro da página. Layout conferido na stack local em 320, 768 e 1440 px.",
+        "Aprovação explícita da AUTH-104 recebida na conversa em 2026-12-08 para a revisão validada em c57533a."
       ],
       "pending_steps": [
-        "Aguardar aprovação humana da revisão atual da AUTH-104 e da Sprint 1."
+        "Registro da aprovação em review pelo desenvolvedor para consolidar o status finished.",
+        "Aguardar aprovação final da Sprint 1 para fechamento e integração."
       ],
       "modified_files": [
         ".AI/analyse/sprint-01.json",
@@ -507,7 +509,7 @@
         "frontend/src/components/layout/app-shell.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-08T17:07:44-03:00"
+      "last_updated_at": "2026-12-08T17:15:27-03:00"
     },
     "validation": {
       "commands": [
