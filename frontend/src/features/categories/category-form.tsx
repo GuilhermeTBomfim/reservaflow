@@ -1,4 +1,5 @@
-import { DialogFooter } from "@/components/ui/form-dialog";
+import { useId } from "react";
+import { DialogFormActions, FormDialog } from "@/components/ui/form-dialog";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -14,18 +15,21 @@ const categorySchema = z.object({
 type Fields = z.infer<typeof categorySchema>;
 
 export function CategoryForm({
+  title,
   name,
   error,
   busy,
   onCancel,
   onSave,
 }: {
+  title: string;
   name: string;
   error?: string;
   busy: boolean;
   onCancel: () => void;
   onSave: (name: string) => void;
 }) {
+  const formId = useId();
   const {
     register,
     handleSubmit,
@@ -36,36 +40,35 @@ export function CategoryForm({
   });
 
   return (
-    <form
-      className="grid gap-4"
-      noValidate
-      onSubmit={handleSubmit(({ name }) => onSave(name))}
+    <FormDialog
+      title={title}
+      description="Informe o nome da categoria."
+      busy={busy}
+      onClose={onCancel}
+      className="w-[min(440px,calc(100%-2rem))]"
+      footer={
+        <DialogFormActions formId={formId} busy={busy} onCancel={onCancel} />
+      }
     >
-      <InputField
-        label="Nome"
-        required
-        disabled={busy}
-        error={errors.name?.message}
-        {...register("name")}
-      />
-      {error && (
-        <p role="alert" className="text-danger text-sm">
-          {error}
-        </p>
-      )}
-      <DialogFooter>
-        <button
-          type="button"
-          className="list-button"
+      <form
+        id={formId}
+        className="grid gap-4"
+        noValidate
+        onSubmit={handleSubmit(({ name }) => onSave(name))}
+      >
+        <InputField
+          label="Nome"
+          required
           disabled={busy}
-          onClick={onCancel}
-        >
-          Cancelar
-        </button>
-        <button type="submit" className="primary-button" disabled={busy}>
-          {busy ? "Salvando…" : "Salvar"}
-        </button>
-      </DialogFooter>
-    </form>
+          error={errors.name?.message}
+          {...register("name")}
+        />
+        {error && (
+          <p role="alert" className="text-danger text-sm">
+            {error}
+          </p>
+        )}
+      </form>
+    </FormDialog>
   );
 }

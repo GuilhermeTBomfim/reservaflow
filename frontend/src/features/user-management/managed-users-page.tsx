@@ -339,62 +339,52 @@ export function ManagedUsersPage({
           </p>
         )}
       </div>
-      {action && (
+      {action?.type === "deactivate" && (
         <FormDialog
-          destructive={action.type === "deactivate"}
+          title={`Desativar ${singular}`}
+          description={`${action.user.name} ${action.user.last_name} perderá o acesso ao ReservaFlow.`}
+          destructive
           busy={mutation.isPending}
           onClose={closeDialog}
-          title={
-            action.type === "create"
-              ? `Novo ${singular}`
-              : action.type === "edit"
-                ? `Editar ${singular}`
-                : `Desativar ${singular}`
-          }
-          description={
-            action.type === "deactivate"
-              ? `${action.user.name} ${action.user.last_name} perderá o acesso ao ReservaFlow.`
-              : "Preencha os dados da conta."
-          }
         >
-          {action.type === "deactivate" ? (
-            <div className="grid gap-4">
-              {error && (
-                <p className="text-danger text-sm" role="alert">
-                  {error}
-                </p>
-              )}
-              <DialogFooter>
-                <button
-                  type="button"
-                  className="list-button"
-                  disabled={mutation.isPending}
-                  onClick={closeDialog}
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="button"
-                  className="danger-button"
-                  disabled={mutation.isPending}
-                  onClick={() => mutation.mutate({ action })}
-                >
-                  {mutation.isPending
-                    ? "Desativando…"
-                    : "Confirmar desativação"}
-                </button>
-              </DialogFooter>
-            </div>
-          ) : (
-            <ManagedUserForm
-              user={action.type === "edit" ? action.user : undefined}
-              busy={mutation.isPending}
-              error={error}
-              onCancel={closeDialog}
-              onSubmit={(values) => mutation.mutate({ action, values })}
-            />
-          )}
+          <div className="grid gap-4">
+            {error && (
+              <p className="text-danger text-sm" role="alert">
+                {error}
+              </p>
+            )}
+            <DialogFooter>
+              <button
+                type="button"
+                className="list-button"
+                disabled={mutation.isPending}
+                onClick={closeDialog}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="danger-button"
+                disabled={mutation.isPending}
+                onClick={() => mutation.mutate({ action })}
+              >
+                {mutation.isPending ? "Desativando…" : "Confirmar desativação"}
+              </button>
+            </DialogFooter>
+          </div>
         </FormDialog>
+      )}
+      {action && action.type !== "deactivate" && (
+        <ManagedUserForm
+          title={
+            action.type === "create" ? `Novo ${singular}` : `Editar ${singular}`
+          }
+          user={action.type === "edit" ? action.user : undefined}
+          busy={mutation.isPending}
+          error={error}
+          onCancel={closeDialog}
+          onSubmit={(values) => mutation.mutate({ action, values })}
+        />
       )}
     </AppShell>
   );

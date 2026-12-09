@@ -20,6 +20,37 @@ export function DialogFooter({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
+export function DialogFormActions({
+  formId,
+  busy,
+  onCancel,
+}: {
+  formId: string;
+  busy: boolean;
+  onCancel: () => void;
+}) {
+  return (
+    <>
+      <button
+        type="button"
+        className="list-button"
+        disabled={busy}
+        onClick={onCancel}
+      >
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        form={formId}
+        className="primary-button"
+        disabled={busy}
+      >
+        {busy ? "Salvando…" : "Salvar"}
+      </button>
+    </>
+  );
+}
+
 export function FormDialog({
   title,
   description,
@@ -28,6 +59,7 @@ export function FormDialog({
   children,
   className,
   destructive = false,
+  footer,
 }: {
   title: string;
   description: string;
@@ -36,6 +68,7 @@ export function FormDialog({
   children: ReactNode;
   className?: string;
   destructive?: boolean;
+  footer?: ReactNode;
 }) {
   const trigger = useRef<HTMLElement | null>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -102,9 +135,20 @@ export function FormDialog({
               </button>
             </Dialog.Close>
           </div>
-          <div ref={body} className="min-h-0 overflow-y-auto px-5 pt-5">
+          <div
+            ref={body}
+            className={cn(
+              "min-h-0 overflow-y-auto px-5 pt-5",
+              footer && "pb-6",
+            )}
+          >
             {children}
           </div>
+          {footer && (
+            <div className="border-border flex shrink-0 flex-wrap justify-end gap-2 border-t px-5 py-3">
+              {footer}
+            </div>
+          )}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

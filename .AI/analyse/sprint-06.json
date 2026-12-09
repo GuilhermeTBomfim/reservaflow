@@ -24,7 +24,7 @@
       "Executar validação acumulada e registrar verificação visual e limitações."
     ],
     "progress": {
-      "description": "Afastado o rodapé do conteúdo nos modais. Ajuste validado e aguardando nova revisão humana.",
+      "description": "Rodapé dos modais de cadastro e edição separado do corpo e validado. Aguardando nova revisão humana.",
       "completed_steps": [
         "Conferidas instruções, especificação, planejamento anterior, base Git e referências disponíveis.",
         "Atualizados tokens, campos, modais, navegação por perfil, autenticação e perfil.",
@@ -34,7 +34,8 @@
         "Ajustadas as cores do gráfico, as linhas do editor semanal e a apresentação do upload após a comparação visual.",
         "Executadas as validações completas no estado final e verificadas as jornadas por perfil.",
         "Geradas e comparadas 42 capturas usando dados de teste da API em um ambiente Compose descartável.",
-        "Atendido o feedback de revisão sobre afastar o rodapé dos modais. Adicionados 12 px de margem superior e retirado o recuo inferior que deslocava o rodapé. Capturas verificadas."
+        "Atendido o feedback de revisão sobre afastar o rodapé dos modais. Adicionados 12 px de margem superior e retirado o recuo inferior que deslocava o rodapé. Capturas verificadas.",
+        "Atendida a especificação do feedback para os cadastros e edições. O rodapé fica abaixo do corpo rolável, com 24 px após os campos e textos de ajuda em Novo administrador e Editar administrador."
       ],
       "pending_steps": [
         "Aguardar nova revisão humana da task e da Sprint 6."
@@ -95,7 +96,7 @@
         "scripts/validate_sprints.py"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T16:45:33.884832-03:00"
+      "last_updated_at": "2026-12-09T16:52:30.655380-03:00"
     },
     "validation": {
       "commands": [
@@ -158,6 +159,20 @@
           "result": "passed",
           "date": "2026-12-09T16:45:33.884832-03:00",
           "error_summary": null
+        },
+        {
+          "command": "make validate",
+          "output": "Aprovado após o ajuste nos formulários de cadastro e edição. Lint, tipagem, formatação, 10 testes locais, 7 Vitest, 47 testes integrados, 13 jornadas Chromium, scheduler e builds Vite e Docker.",
+          "result": "passed",
+          "date": "2026-12-09T16:52:30.655380-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "Validação visual em Chromium com Compose isolado",
+          "output": "Medidos 24 px entre o último campo ou texto de ajuda e o rodapé tanto em Novo administrador como em Editar administrador, a 1301 × 614 e 390 × 500 px. As ações permaneceram visíveis durante a rolagem. Foram atualizadas as 42 capturas do redesign.",
+          "result": "passed",
+          "date": "2026-12-09T16:52:30.655380-03:00",
+          "error_summary": null
         }
       ]
     },
@@ -166,6 +181,9 @@
       "feedback": [
         {
           "pedido": "Só falta apenas um ajuste, que é afastar o footer do body do modal."
+        },
+        {
+          "pedido": "O problema do modal está sendo nos cadastros e edição. As imagens mostram o rodapé encostado no e-mail em Editar administrador e no texto de ajuda da senha em Novo administrador."
         }
       ]
     }

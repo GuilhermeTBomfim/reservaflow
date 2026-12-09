@@ -296,57 +296,51 @@ export function CategoriesPage() {
           </p>
         )}
       </div>
-      {action && (
+      {action?.type === "deactivate" && (
         <FormDialog
-          title={title[action.type]}
-          description={
-            action.type === "deactivate"
-              ? `${action.category.name} ficará inativa.`
-              : "Informe o nome da categoria."
-          }
+          title={title.deactivate}
+          description={`${action.category.name} ficará inativa.`}
           className="w-[min(440px,calc(100%-2rem))]"
-          destructive={action.type === "deactivate"}
+          destructive
           busy={mutation.isPending}
           onClose={close}
         >
-          {action.type === "deactivate" ? (
-            <div className="grid gap-4">
-              {error && (
-                <p role="alert" className="text-danger text-sm">
-                  {error}
-                </p>
-              )}
-              <DialogFooter>
-                <button
-                  type="button"
-                  className="list-button"
-                  disabled={mutation.isPending}
-                  onClick={close}
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="button"
-                  className="danger-button"
-                  disabled={mutation.isPending}
-                  onClick={() => mutation.mutate({ action })}
-                >
-                  {mutation.isPending
-                    ? "Desativando…"
-                    : "Confirmar desativação"}
-                </button>
-              </DialogFooter>
-            </div>
-          ) : (
-            <CategoryForm
-              name={action.type === "edit" ? action.category.name : ""}
-              busy={mutation.isPending}
-              error={error}
-              onCancel={close}
-              onSave={(name) => mutation.mutate({ action, name })}
-            />
-          )}
+          <div className="grid gap-4">
+            {error && (
+              <p role="alert" className="text-danger text-sm">
+                {error}
+              </p>
+            )}
+            <DialogFooter>
+              <button
+                type="button"
+                className="list-button"
+                disabled={mutation.isPending}
+                onClick={close}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="danger-button"
+                disabled={mutation.isPending}
+                onClick={() => mutation.mutate({ action })}
+              >
+                {mutation.isPending ? "Desativando…" : "Confirmar desativação"}
+              </button>
+            </DialogFooter>
+          </div>
         </FormDialog>
+      )}
+      {action && action.type !== "deactivate" && (
+        <CategoryForm
+          title={title[action.type]}
+          name={action.type === "edit" ? action.category.name : ""}
+          busy={mutation.isPending}
+          error={error}
+          onCancel={close}
+          onSave={(name) => mutation.mutate({ action, name })}
+        />
       )}
     </AppShell>
   );

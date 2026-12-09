@@ -1,5 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+
+async function expectFooterSpacing(field: Locator, save: Locator) {
+  const footer = save.locator("..");
+  await expect(footer).toBeInViewport();
+  const footerTop = (await footer.boundingBox())!.y;
+  const lastField = (await field.boundingBox())!;
+  expect(footerTop - lastField.y - lastField.height).toBeGreaterThanOrEqual(24);
+}
 
 test("master cadastra, edita, filtra e desativa administradores", async ({
   page,
@@ -21,8 +29,24 @@ test("master cadastra, edita, filtra e desativa administradores", async ({
     .click();
 
   const create = page.getByRole("button", { name: "Novo administrador" });
+  await page.setViewportSize({ width: 1301, height: 614 });
   await create.click();
   const dialog = page.getByRole("dialog");
+  const save = dialog.getByRole("button", { name: "Salvar" });
+  const guidance = dialog.getByText("Use pelo menos 8 caracteres.");
+  await expectFooterSpacing(guidance, save);
+
+  await page.setViewportSize({ width: 390, height: 500 });
+  const scroll = dialog.locator("form").locator("..");
+  await expect(save).toBeInViewport();
+  const savePosition = await save.boundingBox();
+  await scroll.evaluate((body) => {
+    body.scrollTop = body.scrollHeight;
+  });
+  await expect(guidance).toBeInViewport();
+  await expectFooterSpacing(guidance, save);
+  expect((await save.boundingBox())?.y).toBe(savePosition?.y);
+  await page.setViewportSize({ width: 1301, height: 614 });
   await expect(
     dialog.getByRole("textbox", { name: "Nome", exact: true }),
   ).toBeFocused();
@@ -42,6 +66,7 @@ test("master cadastra, edita, filtra e desativa administradores", async ({
   const row = page.getByRole("row").filter({ hasText: email });
   await expect(row).toBeVisible();
   await row.getByRole("button", { name: "Editar Ana Oliveira" }).click();
+  await expectFooterSpacing(dialog.getByLabel("E-mail"), save);
   await dialog
     .getByRole("textbox", { name: "Nome", exact: true })
     .fill("Ana Maria");
