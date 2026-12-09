@@ -1,14 +1,24 @@
 from collections import defaultdict
-from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from collections.abc import Sequence
 from datetime import date, timedelta
 
 from sqlalchemy import exists, func, select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.reservations import policy
+from app.reservations.errors import (
+    CollaboratorNotFound,
+    ReservableResourceNotFound,
+    ReservationNotFound,
+)
 from app.reservations.models import Reservation
+from app.reservations.persistence import (
+    lock_active_collaborator,
+    lock_active_resource,
+    lock_owned_resource,
+    lock_reservation,
+    reservation_write,
+)
 from app.reservations.policy import (
     BookingPolicy,
     Period,
@@ -22,23 +32,7 @@ from app.users.models import User
 BLOCKING_STATUSES = (ReservationStatus.RESERVED, ReservationStatus.FINISHED)
 
 
-class ReservationNotFound(Exception):
-    pass
-
-
-class ReservableResourceNotFound(Exception):
-    pass
-
-
-class CollaboratorNotFound(Exception):
-    pass
-
-
 class BookingPolicyViolation(Exception):
-    pass
-
-
-class ReservationOverlap(Exception):
     pass
 
 
@@ -129,34 +123,6 @@ def slots_for_resource(
     return list(rules.slots(window, duration, now, occupied.get(resource.id, ())))
 
 
-@contextmanager
-def reservation_write(db: Session) -> Iterator[None]:
-    try:
-        with db.begin():
-            yield
-    except IntegrityError as error:
-        diagnostic = getattr(error.orig, "diag", None)
-        if (
-            getattr(error.orig, "sqlstate", None) == "23P01"
-            and getattr(diagnostic, "constraint_name", None)
-            == "ex_reservations_resource_period"
-        ):
-            raise ReservationOverlap from None
-        raise
-
-
-def lock_active_collaborator(db: Session, user_id: int) -> None:
-    user = db.scalar(
-        select(User.id)
-        .where(
-            User.id == user_id, User.role == Role.COLLABORATOR, User.is_active.is_(True)
-        )
-        .with_for_update()
-    )
-    if user is None:
-        raise CollaboratorNotFound
-
-
 def validate_period(resource: Resource, period: Period) -> None:
     if period.start_at <= policy.utc_now():
         raise BookingPolicyViolation("Escolha um horário futuro.")
@@ -228,19 +194,9 @@ def reschedule_reservation(
     db: Session, reservation_id: int, user_id: int, period: Period
 ) -> tuple[Reservation, str]:
     with reservation_write(db):
-        # Match the resource-first ordering of other writes on its schedule.
-        resource = db.scalar(
-            select(Resource)
-            .join(Reservation, Reservation.resource_id == Resource.id)
-            .where(Reservation.id == reservation_id, Reservation.user_id == user_id)
-            .with_for_update(of=Resource)
-        )
-        if resource is None:
-            raise ReservationNotFound
+        resource = lock_owned_resource(db, reservation_id, user_id)
         lock_active_collaborator(db, user_id)
-        reservation = db.get(Reservation, reservation_id, with_for_update=True)
-        if reservation is None:
-            raise ReservationNotFound
+        reservation = lock_reservation(db, reservation_id)
         require_reschedulable(reservation)
         if not resource.is_active:
             raise ReservableResourceNotFound
@@ -261,14 +217,7 @@ def create_reservation(
     purpose: str,
 ) -> tuple[Reservation, str]:
     with reservation_write(db):
-        # Resource updates share this lock. Collaborator deactivation takes the user lock.
-        resource = db.scalar(
-            select(Resource)
-            .where(Resource.id == resource_id, Resource.is_active.is_(True))
-            .with_for_update()
-        )
-        if resource is None:
-            raise ReservableResourceNotFound
+        resource = lock_active_resource(db, resource_id)
         lock_active_collaborator(db, user_id)
         validate_period(resource, period)
 
@@ -330,9 +279,7 @@ def cancel_reservation(
         resource_name = db.scalar(resource_query)
         if resource_name is None:
             raise ReservationNotFound
-        reservation = db.get(Reservation, reservation_id, with_for_update=True)
-        if reservation is None:
-            raise ReservationNotFound
+        reservation = lock_reservation(db, reservation_id)
         if reservation.status != ReservationStatus.CANCELED:
             now = policy.utc_now()
             if (

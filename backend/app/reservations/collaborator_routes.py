@@ -5,6 +5,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from app.auth.dependencies import CurrentUser, Database, require_roles
 from app.reservations import policy
+from app.reservations.errors import (
+    CollaboratorNotFound,
+    ReservableResourceNotFound,
+    ReservationNotFound,
+    ReservationOverlap,
+)
 from app.reservations.policy import Period
 from app.reservations.routes import (
     MAX_INT,
@@ -20,11 +26,7 @@ from app.reservations.routes import (
 )
 from app.reservations.service import (
     BookingPolicyViolation,
-    CollaboratorNotFound,
     RescheduleClosed,
-    ReservableResourceNotFound,
-    ReservationNotFound,
-    ReservationOverlap,
     list_reservations,
     read_owned_reservation,
     reschedule_reservation,

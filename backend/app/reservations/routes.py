@@ -15,15 +15,17 @@ from pydantic import (
 
 from app.auth.dependencies import CurrentUser, Database, require_roles
 from app.reservations import policy
+from app.reservations.errors import (
+    CollaboratorNotFound,
+    ReservableResourceNotFound,
+    ReservationNotFound,
+    ReservationOverlap,
+)
 from app.reservations.models import Reservation
 from app.reservations.policy import Period, ReservationDisplayStatus, ReservationStatus
 from app.reservations.service import (
     BookingPolicyViolation,
     CancellationClosed,
-    CollaboratorNotFound,
-    ReservableResourceNotFound,
-    ReservationNotFound,
-    ReservationOverlap,
     available_slots,
     cancel_reservation,
     create_reservation,
