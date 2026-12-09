@@ -53,22 +53,6 @@ async function saveResource(data: ResourceData, image?: File, id?: number) {
     : (await api.put<Resource>(`${resourceEndpoint}/${id}`, payload)).data;
 }
 
-async function findResource(id: number, signal: AbortSignal, name?: string) {
-  const pageSize = 100;
-  for (const search of name ? [name, undefined] : [undefined]) {
-    for (let page = 1; ; page++) {
-      const { data } = await api.get<ResourcePage>(resourceEndpoint, {
-        signal,
-        params: { page, page_size: pageSize, search },
-      });
-      const resource = data.items.find((item) => item.id === id);
-      if (resource) return resource;
-      if (data.items.length < pageSize || page * pageSize >= data.total) break;
-    }
-  }
-  return null;
-}
-
 function Thumbnail({ src }: { src: string }) {
   const [failed, setFailed] = useState(false);
   return (
@@ -165,7 +149,12 @@ export function ResourcesPage() {
       void client.invalidateQueries({
         queryKey: [...reservationKey(userId), "dashboard"],
       });
-      await client.invalidateQueries({ queryKey: key });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: key }),
+        client.invalidateQueries({
+          queryKey: [...reservationKey(userId), "availability", updated.id],
+        }),
+      ]);
       setNotice("Recurso desativado.");
       close();
     },
@@ -352,7 +341,6 @@ export function ResourcesPage() {
                             to={`${resourcesPath}/${resource.id}/editar`}
                             state={{
                               listSearch: params.toString(),
-                              resourceName: resource.name,
                             }}
                           >
                             Editar
@@ -442,15 +430,14 @@ export function ResourceEditor({ editing = false }: { editing?: boolean }) {
   const client = useQueryClient();
   const userId = useSession((session) => session.user?.id);
   const id = positiveInteger(resourceId ?? null);
-  const resourceName =
-    typeof state?.resourceName === "string" ? state.resourceName : undefined;
   const listSearch =
     typeof state?.listSearch === "string" ? state.listSearch : "";
   const list = { pathname: resourcesPath, search: listSearch };
   const resource = useQuery({
     enabled: editing && id !== undefined,
     queryKey: ["private", userId, "resources", "detail", id],
-    queryFn: ({ signal }) => findResource(id!, signal, resourceName),
+    queryFn: async ({ signal }) =>
+      (await api.get<Resource>(`${resourceEndpoint}/${id}`, { signal })).data,
   });
   const categories = useQuery({
     queryKey: ["private", userId, "categories", "resource-options"],
@@ -471,6 +458,9 @@ export function ResourceEditor({ editing = false }: { editing?: boolean }) {
         }),
         client.invalidateQueries({
           queryKey: [...reservationKey(userId), "dashboard"],
+        }),
+        client.invalidateQueries({
+          queryKey: [...reservationKey(userId), "availability", updated.id],
         }),
       ]);
       void navigate(list, {
@@ -511,29 +501,32 @@ export function ResourceEditor({ editing = false }: { editing?: boolean }) {
             </Link>
           )}
         </div>
-        {editing && (id === undefined || resource.data === null) && (
-          <p role="alert">Recurso não encontrado.</p>
-        )}
+        {editing &&
+          (id === undefined || responseStatus(resource.error) === 404) && (
+            <p role="alert">Recurso não encontrado.</p>
+          )}
         {editing && id !== undefined && resource.isPending && (
           <p role="status">Carregando recurso…</p>
         )}
-        {editing && resource.isError && (
-          <div role="alert" className="grid justify-items-start gap-2">
-            <p className="text-danger">
-              {apiMessage(
-                resource.error,
-                "Não foi possível carregar o recurso.",
-              )}
-            </p>
-            <button
-              type="button"
-              className="list-button"
-              onClick={() => void resource.refetch()}
-            >
-              Tentar novamente
-            </button>
-          </div>
-        )}
+        {editing &&
+          resource.isError &&
+          responseStatus(resource.error) !== 404 && (
+            <div role="alert" className="grid justify-items-start gap-2">
+              <p className="text-danger">
+                {apiMessage(
+                  resource.error,
+                  "Não foi possível carregar o recurso.",
+                )}
+              </p>
+              <button
+                type="button"
+                className="list-button"
+                onClick={() => void resource.refetch()}
+              >
+                Tentar novamente
+              </button>
+            </div>
+          )}
         {(!editing || resource.data) && (
           <ResourceForm
             key={id ?? "new"}

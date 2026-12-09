@@ -255,12 +255,28 @@ test("master autentica e navega pelo menu em desktop, tablet e celular", async (
     await expect(row).toBeVisible();
     await row.getByRole("link", { name: `Editar ${name}` }).click();
     await expect(page).toHaveURL(`/admin/recursos/${resourceId}/editar`);
+    const detailReads: string[] = [];
+    const recordResourceRead = (
+      request: import("@playwright/test").Request,
+    ) => {
+      const pathname = new URL(request.url()).pathname;
+      if (
+        request.method() === "GET" &&
+        ["/api/admin/resources", `/api/admin/resources/${resourceId}`].includes(
+          pathname,
+        )
+      )
+        detailReads.push(pathname);
+    };
+    page.on("request", recordResourceRead);
     await page.reload();
     const edit = main.filter({
       has: page.getByRole("heading", { name: "Editar recurso", exact: true }),
     });
     const storedImage = edit.getByAltText("Imagem atual do recurso");
     await expect(storedImage).toHaveJSProperty("naturalWidth", 3);
+    page.off("request", recordResourceRead);
+    expect(detailReads).toEqual([`/api/admin/resources/${resourceId}`]);
     await expect(
       edit.getByLabel("Início de Quarta-feira", { exact: true }),
     ).toHaveValue("08:30");
@@ -308,6 +324,39 @@ test("master autentica e navega pelo menu em desktop, tablet e celular", async (
       .getByLabel("Data", { exact: false })
       .fill(monday.toISOString().slice(0, 10).split("-").reverse().join("/"));
     const originalSlot = booking.getByRole("button", { name: "08:30–09:00" });
+    await expect(originalSlot).toBeVisible();
+    await booking.getByRole("button", { name: "Fechar" }).click();
+
+    async function changeMondayOpening(opening: string) {
+      await page.getByRole("button", { name: "Abrir menu" }).click();
+      await menu.getByRole("link", { name: "Recursos" }).click();
+      await row.getByRole("link", { name: `Editar ${name}` }).click();
+      await edit
+        .getByLabel("Início de Segunda-feira", { exact: true })
+        .fill(opening);
+      await edit.getByRole("button", { name: "Salvar" }).click();
+      await expect(edit).toHaveCount(0);
+      await page.getByRole("button", { name: "Abrir menu" }).click();
+      await menu.getByRole("link", { name: "Reservas" }).click();
+      await main.getByRole("button", { name: "Nova reserva" }).click();
+      await booking
+        .getByRole("combobox", { name: "Colaborador" })
+        .selectOption(String(collaboratorId));
+      await booking
+        .getByRole("combobox", { name: "Recurso" })
+        .selectOption(String(resourceId));
+      await booking
+        .getByLabel("Data", { exact: false })
+        .fill(monday.toISOString().slice(0, 10).split("-").reverse().join("/"));
+    }
+
+    await changeMondayOpening("09:00");
+    await expect(
+      booking.getByRole("button", { name: "09:00–09:30" }),
+    ).toBeEnabled();
+    await expect(originalSlot).toHaveCount(0);
+    await booking.getByRole("button", { name: "Fechar" }).click();
+    await changeMondayOpening("08:30");
     await originalSlot.click();
     const purpose = "Reunião da equipe pelo navegador";
     await booking.getByRole("textbox", { name: "Finalidade" }).fill(purpose);

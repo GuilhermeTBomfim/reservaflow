@@ -98,6 +98,11 @@ def test_manage_resources_and_verify_category_dependency(
     assert first.status_code == 201
     resource = first.json()
     resource_id = resource["id"]
+    detail_path = f"{PATH}/{resource_id}"
+    assert client.get(detail_path).status_code == 401
+    assert client.get(detail_path, headers=collaborator).status_code == 403
+    assert client.get(detail_path, headers=admin).json() == resource
+    assert client.get(f"{PATH}/2147483647", headers=admin).status_code == 404
     assert resource["category"] == category.json()
     assert resource["name"] == "Sala Ipê" and resource["is_active"]
     assert [window["day_of_week"] for window in resource["availability"]] == [0, 2]
@@ -175,6 +180,7 @@ def test_manage_resources_and_verify_category_dependency(
     ).json() == {"items": [], "total": 1}
     disabled = client.post(f"{PATH}/{resource_id}/deactivate", headers=admin)
     assert disabled.status_code == 200 and disabled.json()["is_active"] is False
+    assert client.get(detail_path, headers=admin).json() == disabled.json()
     assert (
         client.post(f"{CATEGORIES}/{other}/deactivate", headers=admin).status_code
         == 200

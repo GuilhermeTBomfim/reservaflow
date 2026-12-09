@@ -35,6 +35,7 @@ from app.resources.service import (
     deactivate_resource,
     get_resource_image,
     list_resources,
+    read_resource,
     save_resource,
 )
 from app.users.identity import Role
@@ -214,6 +215,18 @@ def index(
     return ResourcePage(
         items=[ResourceResponse.model_validate(row) for row in rows], total=total
     )
+
+
+@router.get("/{resource_id}")
+def detail(
+    resource_id: ResourceId, response: Response, db: Database
+) -> ResourceResponse:
+    try:
+        resource = read_resource(db, resource_id)
+    except ResourceNotFound:
+        raise HTTPException(404, "Recurso não encontrado.") from None
+    response.headers["Cache-Control"] = "no-store"
+    return ResourceResponse.model_validate(resource)
 
 
 def _save(

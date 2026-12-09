@@ -121,10 +121,18 @@ export function BookingForm({
         })
       ).data,
     async onError(error) {
-      if (responseStatus(error) === 409) {
-        setConflict(true);
+      const status = responseStatus(error);
+      if (status === 409 || status === 422) {
+        setConflict(status === 409);
         setStart(undefined);
-        await client.invalidateQueries({ queryKey: key });
+        await Promise.all([
+          client.invalidateQueries({
+            queryKey: [...key, "availability", resourceId],
+          }),
+          client.invalidateQueries({
+            queryKey: ["private", userId, "resources", "booking-options"],
+          }),
+        ]);
       }
     },
     onSuccess(reservation) {

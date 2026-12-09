@@ -73,6 +73,14 @@ def list_resources(
         return list(resources), total or 0
 
 
+def read_resource(db: Session, resource_id: int) -> Resource:
+    with db.begin():
+        resource = db.get(Resource, resource_id)
+        if resource is None:
+            raise ResourceNotFound
+        return resource
+
+
 def _replace_availability(
     resource: Resource, windows: tuple[WeeklyWindow, ...]
 ) -> None:
