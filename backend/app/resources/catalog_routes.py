@@ -49,12 +49,8 @@ def resources(
     page: Annotated[int, Query(ge=1, le=MAX_INT)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> ResourcePage:
-    if (day is None) != (start_time is None) or (
-        duration_minutes is not None and day is None
-    ):
-        raise HTTPException(
-            422, "Informe a data e o horário para filtrar por disponibilidade."
-        )
+    if day is None and (start_time is not None or duration_minutes is not None):
+        raise HTTPException(422, "Informe o dia para filtrar por disponibilidade.")
     rows, total = list_catalog(
         db,
         search=search.strip(),

@@ -539,8 +539,16 @@ def test_collaborator_catalog_filters_before_paginating(scenario: Scenario) -> N
     assert client.get(
         resources, headers=headers, params={**query, "start_time": "09:00"}
     ).json() == {"total": 0, "items": []}
+    day_query = {key: value for key, value in query.items() if key != "start_time"}
+    any_slot = client.get(resources, headers=headers, params=day_query)
+    assert any_slot.status_code == 200
+    assert any_slot.json()["total"] == 2
+    assert any_slot.json()["items"][0]["id"] == scenario.resource_id
     assert (
-        client.get(resources, headers=headers, params={"date": DAY}).status_code == 422
+        client.get(
+            resources, headers=headers, params={"start_time": "09:15"}
+        ).status_code
+        == 422
     )
 
     params = {"date": DAY, "duration_minutes": 30, "resource_id": scenario.resource_id}
@@ -642,3 +650,44 @@ def test_collaborator_manages_only_own_reservations_and_conflict_rolls_back(
     monkeypatch.setattr(policy, "utc_now", lambda: moment(11, 15))
     assert client.put(active, headers=headers, json=new_time).status_code == 409
     assert client.post(f"{active}/cancel", headers=headers).status_code == 409
+
+
+def test_catalog_day_filter_excludes_full_day_and_reopens_after_cancel(
+    scenario: Scenario,
+) -> None:
+    client = scenario.client
+    resources = "/api/catalog/resources"
+    headers = scenario.credentials["collaborator"]
+
+    def by_day(day: date = DAY, duration: int | None = None) -> list[int]:
+        params: dict[str, date | int] = {"date": day}
+        if duration is not None:
+            params["duration_minutes"] = duration
+        response = client.get(resources, headers=headers, params=params)
+        assert response.status_code == 200
+        return [resource["id"] for resource in response.json()["items"]]
+
+    morning = client.post(
+        PATH,
+        headers=scenario.admin,
+        json=scenario.booking(moment(9, 15), moment(10, 45)),
+    )
+    assert morning.status_code == 201
+    assert by_day(duration=90) == [scenario.resource_id]
+    assert by_day(duration=45) == []
+    assert by_day(DAY + timedelta(days=1)) == []
+    assert by_day(DAY - timedelta(days=7)) == []
+    late = client.post(
+        PATH,
+        headers=scenario.admin,
+        json=scenario.booking(moment(10, 45), moment(12, 15)),
+    )
+    assert late.status_code == 201
+    assert by_day() == []
+    assert (
+        client.post(
+            f"{PATH}/{morning.json()['id']}/cancel", headers=scenario.admin
+        ).status_code
+        == 200
+    )
+    assert by_day() == [scenario.resource_id]

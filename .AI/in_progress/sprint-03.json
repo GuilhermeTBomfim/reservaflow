@@ -3,7 +3,7 @@
     "id": "COL-301",
     "title": "Catálogo e detalhe",
     "description": "Catálogo e detalhe. Depende de ADM-204 e RES-201.",
-    "status": "finished",
+    "status": "in_review",
     "priority": "high",
     "dependencies": [
       "ADM-204",
@@ -23,7 +23,7 @@
       "Detalhe permite escolher dia, duração e slot, e apresenta indisponibilidade com estados acessíveis."
     ],
     "progress": {
-      "description": "Implementação validada e aprovada pelo desenvolvedor.",
+      "description": "Feedback do filtro atendido. A data agora encontra qualquer slot válido quando o horário é omitido. Horário exato e duração continuam operando em conjunto com os outros filtros. Aguardando nova decisão humana.",
       "completed_steps": [
         "Implementado catálogo paginado e restrito a recursos ativos, com filtros combináveis e política compartilhada de disponibilidade.",
         "Adicionado detalhe com seleção de dia, duração e horário e estados acessíveis.",
@@ -34,9 +34,13 @@
         "Registrada medição sanitizada parcial da execução em andamento.",
         "Feedback do menu atendido. Imagens locais anteriores à Sprint 3 substituídas e o catálogo confirmado no bundle e na API servidos em 127.0.0.1:5173.",
         "Menu do bundle servido pelo Compose confirmado em Chromium desktop e celular; autenticação real e navegação confirmadas em ambiente descartável.",
-        "Registrada a aprovação humana explícita da revisão atual."
+        "Registrada a aprovação humana explícita da revisão atual.",
+        "Reproduzida a exigência de horário exato. Adicionada busca por qualquer vaga no dia com a política compartilhada e filtros antes da paginação.",
+        "Confirmados resultado por data sem hora, duração mínima, dia lotado, cancelamento que reabre a vaga e intervalo exato."
       ],
-      "pending_steps": [],
+      "pending_steps": [
+        "Aguardar nova revisão humana de COL-301 após a correção."
+      ],
       "modified_files": [
         ".AI/in_progress/sprint-03.json",
         ".AI/metrics/REPORT.md",
@@ -61,7 +65,7 @@
         "scripts/test_stack.sh"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T12:42:24-03:00"
+      "last_updated_at": "2026-12-09T13:00:18-03:00"
     },
     "validation": {
       "commands": [
@@ -170,16 +174,48 @@
           "result": "passed",
           "date": "2026-12-09T12:36:33-03:00",
           "error_summary": null
+        },
+        {
+          "command": "make typecheck lint-backend lint-frontend",
+          "output": "Mypy, TypeScript, Ruff e ESLint aprovados.",
+          "result": "passed",
+          "date": "2026-12-09T13:00:18-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-backend test-frontend",
+          "output": "8 testes locais de backend e 7 testes frontend passaram. Os 35 casos condicionais foram executados no Compose descartável.",
+          "result": "passed",
+          "date": "2026-12-09T13:00:18-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make test-e2e",
+          "output": "37 testes de backend com PostgreSQL e 13 jornadas Playwright passaram, incluindo busca por dia com horário em branco.",
+          "result": "passed",
+          "date": "2026-12-09T13:00:18-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas.",
+          "result": "passed",
+          "date": "2026-12-09T13:00:18-03:00",
+          "error_summary": null
         }
       ]
     },
     "review": {
-      "status": "approved",
+      "status": "changes_requested",
       "feedback": [
         "O catálogo não aparece no menu do colaborador. Corrigir e prosseguir para COL-302 antes da validação humana das tasks já feitas na Sprint 3.",
         {
           "decisao": "Aprovação explícita do desenvolvedor para COL-301 e COL-302.",
           "data": "2026-12-09T12:42:24-03:00"
+        },
+        {
+          "relato": "Quando pesquiso por disponibilidade do recurso, na data pesquisada não encontra o recurso sendo que existe disponibilidade.",
+          "data": "2026-12-09T12:57:07-03:00"
         }
       ]
     }
@@ -335,7 +371,7 @@
     "id": "COL-303",
     "title": "Dashboard do colaborador e acesso ao perfil",
     "description": "Dashboard do colaborador e acesso ao perfil. Depende de COL-302 e USR-201.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "medium",
     "dependencies": [
       "COL-302",
@@ -356,18 +392,17 @@
       "Gráfico mensal é opcional na especificação e fica fora da entrega prevista."
     ],
     "progress": {
-      "description": "Dashboard validado e servido pelo Compose local em /app/painel. Aguarda aprovação humana. COL-304 depende dessa aprovação.",
+      "description": "Implementação validada e aprovada pelo desenvolvedor.",
       "completed_steps": [
         "Implementada consulta de indicadores e reservas próprias no snapshot do PostgreSQL.",
         "Adicionado Meu painel à navegação do colaborador, com ação Reservar e acesso ao formulário comum em Minha conta.",
         "Verificadas contagens reais, separação por titular, limites de horário, estados sem reservas, acesso ao perfil e atualização dos indicadores após mutação.",
         "Testada a jornada do colaborador com autenticação real e sem overflow em celular, tablet e desktop no Compose descartável.",
         "Atualizado o Compose local preservando o banco; confirmados API autenticada e painel servido em Chromium com sessão e dados simulados.",
-        "Registradas as métricas sanitizadas."
+        "Registradas as métricas sanitizadas.",
+        "Registrada a aprovação humana explícita da revisão atual."
       ],
-      "pending_steps": [
-        "Aguardar aprovação humana de COL-303 para iniciar COL-304."
-      ],
+      "pending_steps": [],
       "modified_files": [
         ".AI/in_progress/sprint-03.json",
         ".AI/metrics/REPORT.md",
@@ -385,7 +420,7 @@
         "frontend/src/features/dashboard/collaborator-dashboard.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T12:47:03-03:00"
+      "last_updated_at": "2026-12-09T12:57:07-03:00"
     },
     "validation": {
       "commands": [
@@ -463,15 +498,20 @@
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "approved",
+      "feedback": [
+        {
+          "decisao": "Aprovação explícita de COL-303 (painel do colaborador), confirmada pelo desenvolvedor após esclarecimento da referência inicial a COL-304.",
+          "data": "2026-12-09T12:57:07-03:00"
+        }
+      ]
     }
   },
   {
     "id": "COL-304",
     "title": "E2E, regressão, revisão visual e documentação",
     "description": "E2E, regressão, revisão visual e documentação. Depende de COL-303 e ADM-205.",
-    "status": "pending",
+    "status": "in_progress",
     "priority": "high",
     "dependencies": [
       "COL-303",
@@ -491,12 +531,14 @@
       "Documentar execução e checklist visual."
     ],
     "progress": {
-      "description": "",
+      "description": "COL-304 iniciada após confirmação explícita de COL-303 e verificação de ADM-205 aprovada. A referência inicial a COL-304 foi esclarecida como aprovação de COL-303.",
       "completed_steps": [],
-      "pending_steps": [],
+      "pending_steps": [
+        "Consolidar regressões funcionais e visuais, executar a suíte completa e preparar a revisão final."
+      ],
       "modified_files": [],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-09T13:00:18-03:00"
     },
     "validation": {
       "commands": [

@@ -90,6 +90,14 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
     .getByLabel("Categoria", { exact: true })
     .selectOption(String(categoryId));
   await page.getByLabel(/^Dia\b/).fill(date);
+  await apply.click();
+  const resourceLink = page.getByRole("link", {
+    name: `Ver horários de ${name}`,
+  });
+  await expect(resourceLink).toBeVisible();
+  await expect(page).toHaveURL(/date=/);
+  await expect(page).not.toHaveURL(/start_time=/);
+
   await page.getByLabel("Horário de início").fill("09:15");
   await apply.click();
   await expect(
@@ -99,7 +107,7 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   await page.getByLabel("Horário de início").fill("09:00");
   await page.getByLabel("Duração (minutos)").fill("60");
   await apply.click();
-  await page.getByRole("link", { name: `Ver horários de ${name}` }).click();
+  await resourceLink.click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
   await expect(page.getByLabel(/^Dia\b/)).toHaveValue(date);
   const duration = page.getByLabel("Duração (minutos)");
@@ -125,7 +133,7 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   );
   await page.getByRole("link", { name: "Voltar ao catálogo" }).click();
   await expect(page.getByLabel("Horário de início")).toHaveValue("09:00");
-  await page.getByRole("link", { name: `Ver horários de ${name}` }).click();
+  await resourceLink.click();
 
   const book = page.getByRole("button", { name: "Reservar", exact: true });
   await page.getByText("09:00–10:00", { exact: true }).click();

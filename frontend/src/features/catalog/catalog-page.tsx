@@ -68,12 +68,10 @@ function CatalogFilters({
         filters.set(name, value.trim());
     }
     if (
-      filters.has("date") !== filters.has("start_time") ||
-      (filters.has("duration_minutes") && !filters.has("date"))
+      !filters.has("date") &&
+      (filters.has("start_time") || filters.has("duration_minutes"))
     ) {
-      setError(
-        "Informe dia e horário de início para filtrar por disponibilidade.",
-      );
+      setError("Informe o dia para filtrar por disponibilidade.");
       return;
     }
     setError("");
@@ -156,8 +154,9 @@ function CatalogFilters({
             />
           </div>
           <p className="text-muted-foreground text-sm">
-            Horário da Bahia. Se a duração ficar em branco, a busca usa o mínimo
-            de cada recurso.
+            Horário da Bahia. Deixe o horário em branco para buscar qualquer
+            vaga no dia. Se a duração ficar em branco, a busca usa o mínimo de
+            cada recurso.
           </p>
         </fieldset>
         {error && (
