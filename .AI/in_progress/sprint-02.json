@@ -3,7 +3,7 @@
     "id": "ADM-201",
     "title": "Listagem e gestão de administradores pelo master",
     "description": "Listagem e gestão de administradores pelo master. Depende de AUTH-104.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "high",
     "dependencies": [
       "AUTH-104"
@@ -24,7 +24,7 @@
       "Primeira listagem estabelece tabela, formulário, filtros, busca, paginação e estados reutilizáveis."
     ],
     "progress": {
-      "description": "Feedback de navegação atendido e validado no Compose local. Aguardando nova revisão humana.",
+      "description": "Revisão atual aprovada pelo desenvolvedor.",
       "completed_steps": [
         "API restrita ao master com paginação, busca, filtros, criação, edição e desativação transacional.",
         "Interface com tabela, filtros na URL, formulário e confirmação de desativação.",
@@ -33,11 +33,10 @@
         "Aprovação humana registrada conforme mensagem do desenvolvedor.",
         "Conta master provisionada no Compose local para testes manuais. A reexecução preservou a conta existente.",
         "Revalidação do fluxo de administradores após extração do padrão comum para ADM-202.",
-        "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada."
+        "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada.",
+        "Registrada a nova aprovação humana após a correção de navegação."
       ],
-      "pending_steps": [
-        "Aguardar nova aprovação ou feedback humano."
-      ],
+      "pending_steps": [],
       "modified_files": [
         "README.md",
         "backend/app/main.py",
@@ -60,7 +59,7 @@
         "frontend/src/features/user-management/managed-users-page.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T01:08:48.206288+00:00"
+      "last_updated_at": "2026-12-09T01:17:10.097998+00:00"
     },
     "validation": {
       "commands": [
@@ -285,7 +284,7 @@
       ]
     },
     "review": {
-      "status": "changes_requested",
+      "status": "approved",
       "feedback": [
         {
           "decisao": "Aprovação explícita do desenvolvedor nesta revisão.",
@@ -297,6 +296,11 @@
           "pedido": "Master só vê Início na barra lateral após entrar; a área administrativa não oferece um caminho claro. Corrigir o menu e validar no navegador o conteúdo das páginas acessadas.",
           "reproducao": "No Compose local, Chromium mostrou somente Início no menu pós-login. As três telas estavam acessíveis por links dentro da página de área administrativa.",
           "data": "2026-12-09T01:03:55.882930+00:00"
+        },
+        {
+          "decisao": "Aprovada a revisão atual após a correção do menu.",
+          "referencia": "Confirmação explícita do desenvolvedor para as quatro tarefas validadas no commit 94c8806.",
+          "data": "2026-12-09T01:17:10.097998+00:00"
         }
       ]
     }
@@ -305,7 +309,7 @@
     "id": "ADM-202",
     "title": "Gestão de colaboradores",
     "description": "Gestão de colaboradores. Depende de ADM-201.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "high",
     "dependencies": [
       "ADM-201"
@@ -326,16 +330,16 @@
       "RBAC impede escalada de privilégio e o e-mail continua único entre ativos e inativos."
     ],
     "progress": {
-      "description": "Feedback de navegação atendido e validado no Compose local. Aguardando nova revisão humana.",
+      "description": "Revisão atual aprovada pelo desenvolvedor.",
       "completed_steps": [
         "Gestão de colaboradores disponível para master e admin com busca e filtros.",
         "Operações limitadas ao papel da rota, com desativação e revogação transacionais.",
         "Testes de API e navegador adicionados.",
         "Validada a autorização de master/admin, a revogação de access e refresh e a unicidade de e-mail no PostgreSQL.",
-        "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada."
+        "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada.",
+        "Registrada a nova aprovação humana após a correção de navegação."
       ],
       "pending_steps": [
-        "Aguardar nova aprovação ou feedback humano.",
         "Validar rejeição de colaborador inativo e preservação de reservas na integração com RES-201."
       ],
       "modified_files": [
@@ -355,7 +359,7 @@
         "frontend/e2e/navigation.spec.ts"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T01:08:48.206288+00:00"
+      "last_updated_at": "2026-12-09T01:17:10.097998+00:00"
     },
     "validation": {
       "commands": [
@@ -503,12 +507,17 @@
       ]
     },
     "review": {
-      "status": "changes_requested",
+      "status": "approved",
       "feedback": [
         {
           "pedido": "Master só vê Início na barra lateral após entrar; a área administrativa não oferece um caminho claro. Corrigir o menu e validar no navegador o conteúdo das páginas acessadas.",
           "reproducao": "No Compose local, Chromium mostrou somente Início no menu pós-login. As três telas estavam acessíveis por links dentro da página de área administrativa.",
           "data": "2026-12-09T01:03:55.882930+00:00"
+        },
+        {
+          "decisao": "Aprovada a revisão atual após a correção do menu.",
+          "referencia": "Confirmação explícita do desenvolvedor para as quatro tarefas validadas no commit 94c8806.",
+          "data": "2026-12-09T01:17:10.097998+00:00"
         }
       ]
     }
@@ -517,7 +526,7 @@
     "id": "ADM-203",
     "title": "Gestão de categorias",
     "description": "Gestão de categorias. Depende de ADM-201.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "high",
     "dependencies": [
       "ADM-201"
@@ -538,17 +547,17 @@
       "Normalizar o nome com trim e comparação sem distinguir maiúsculas e minúsculas, preservando acentos."
     ],
     "progress": {
-      "description": "Feedback de navegação atendido e validado no Compose local. Aguardando nova revisão humana.",
+      "description": "Revisão atual aprovada pelo desenvolvedor.",
       "completed_steps": [
         "Nomes validados com trim, comparação sem distinção de caixa e acentos preservados.",
         "Desativação transacional consulta recursos ativos após bloquear a categoria.",
         "A tabela de recursos foi antecipada para validar a integridade dos vínculos; operações de recursos e horários seguem em ADM-204.",
         "Adicionadas validações HTTP e browser, incluindo reversão e reaplicação da migration.",
         "Migração aplicada na instância local preservando a conta master. Acesso às três listagens confirmado.",
-        "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada."
+        "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada.",
+        "Registrada a nova aprovação humana após a correção de navegação."
       ],
       "pending_steps": [
-        "Aguardar nova aprovação ou feedback humano.",
         "Revalidar a proteção ao integrar criação, alteração e ativação de recursos em ADM-204."
       ],
       "modified_files": [
@@ -573,7 +582,7 @@
         "frontend/e2e/navigation.spec.ts"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T01:08:48.206288+00:00"
+      "last_updated_at": "2026-12-09T01:17:10.097998+00:00"
     },
     "validation": {
       "commands": [
@@ -742,12 +751,17 @@
       ]
     },
     "review": {
-      "status": "changes_requested",
+      "status": "approved",
       "feedback": [
         {
           "pedido": "Master só vê Início na barra lateral após entrar; a área administrativa não oferece um caminho claro. Corrigir o menu e validar no navegador o conteúdo das páginas acessadas.",
           "reproducao": "No Compose local, Chromium mostrou somente Início no menu pós-login. As três telas estavam acessíveis por links dentro da página de área administrativa.",
           "data": "2026-12-09T01:03:55.882930+00:00"
+        },
+        {
+          "decisao": "Aprovada a revisão atual após a correção do menu.",
+          "referencia": "Confirmação explícita do desenvolvedor para as quatro tarefas validadas no commit 94c8806.",
+          "data": "2026-12-09T01:17:10.097998+00:00"
         }
       ]
     }
@@ -756,7 +770,7 @@
     "id": "ADM-204",
     "title": "Recursos, política e horários semanais",
     "description": "Recursos, política e horários semanais. Depende de ADM-203.",
-    "status": "pending",
+    "status": "in_progress",
     "priority": "high",
     "dependencies": [
       "ADM-203"
@@ -778,12 +792,15 @@
       "Os guardas que consultam reservas são entregues em RES-201 e são obrigatórios para o fechamento da Sprint 2."
     ],
     "progress": {
-      "description": "",
+      "description": "ADM-203 aprovada. Implementar cadastro e gestão de recursos, políticas de duração e horários semanais.",
       "completed_steps": [],
-      "pending_steps": [],
+      "pending_steps": [
+        "Implementar schema, API e gestão de recursos no menu administrativo.",
+        "Validar regras, concorrência com desativação de categorias e fluxo do navegador."
+      ],
       "modified_files": [],
       "blockers": [],
-      "last_updated_at": null
+      "last_updated_at": "2026-12-09T01:17:10.097998+00:00"
     },
     "validation": {
       "commands": [
@@ -900,7 +917,7 @@
     "id": "USR-201",
     "title": "Perfil compartilhado entre master, admin e colaborador",
     "description": "Perfil compartilhado entre master, admin e colaborador. Depende de AUTH-104.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "high",
     "dependencies": [
       "AUTH-104"
@@ -920,7 +937,7 @@
       "Formulário e operações reaproveitados na Sprint 3."
     ],
     "progress": {
-      "description": "Feedback de navegação atendido e validado no Compose local. Aguardando nova revisão humana.",
+      "description": "Revisão atual aprovada pelo desenvolvedor.",
       "completed_steps": [
         "Criação de PUT /api/users/me vinculado à sessão, com confirmação da senha atual para mudanças de credenciais.",
         "Integração do formulário em Minha conta e atualização do usuário em memória.",
@@ -928,11 +945,10 @@
         "Validado o perfil dos três papéis e a invalidação de links de recuperação anteriores quando e-mail ou senha são alterados.",
         "Aprovação humana registrada conforme mensagem do desenvolvedor.",
         "Conta master provisionada no Compose local para testes manuais. A reexecução preservou a conta existente.",
-        "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada."
+        "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada.",
+        "Registrada a nova aprovação humana após a correção de navegação."
       ],
-      "pending_steps": [
-        "Aguardar nova aprovação ou feedback humano."
-      ],
+      "pending_steps": [],
       "modified_files": [
         "README.md",
         "backend/app/main.py",
@@ -949,7 +965,7 @@
         "frontend/e2e/auth.spec.ts"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T01:08:48.206288+00:00"
+      "last_updated_at": "2026-12-09T01:17:10.097998+00:00"
     },
     "validation": {
       "commands": [
@@ -1097,7 +1113,7 @@
       ]
     },
     "review": {
-      "status": "changes_requested",
+      "status": "approved",
       "feedback": [
         {
           "decisao": "Aprovação explícita do desenvolvedor nesta revisão.",
@@ -1109,6 +1125,11 @@
           "pedido": "Master só vê Início na barra lateral após entrar; a área administrativa não oferece um caminho claro. Corrigir o menu e validar no navegador o conteúdo das páginas acessadas.",
           "reproducao": "No Compose local, Chromium mostrou somente Início no menu pós-login. As três telas estavam acessíveis por links dentro da página de área administrativa.",
           "data": "2026-12-09T01:03:55.882930+00:00"
+        },
+        {
+          "decisao": "Aprovada a revisão atual após a correção do menu.",
+          "referencia": "Confirmação explícita do desenvolvedor para as quatro tarefas validadas no commit 94c8806.",
+          "data": "2026-12-09T01:17:10.097998+00:00"
         }
       ]
     }
