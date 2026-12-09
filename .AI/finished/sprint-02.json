@@ -24,7 +24,7 @@
       "Primeira listagem estabelece tabela, formulário, filtros, busca, paginação e estados reutilizáveis."
     ],
     "progress": {
-      "description": "Revisão atual aprovada pelo desenvolvedor.",
+      "description": "Tarefa finalizada após aprovação humana e validação completa da Sprint 2.",
       "completed_steps": [
         "API restrita ao master com paginação, busca, filtros, criação, edição e desativação transacional.",
         "Interface com tabela, filtros na URL, formulário e confirmação de desativação.",
@@ -34,7 +34,8 @@
         "Conta master provisionada no Compose local para testes manuais. A reexecução preservou a conta existente.",
         "Revalidação do fluxo de administradores após extração do padrão comum para ADM-202.",
         "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada.",
-        "Registrada a nova aprovação humana após a correção de navegação."
+        "Registrada a nova aprovação humana após a correção de navegação.",
+        "Suíte de fechamento aprovada e manifesto movido para .AI/finished."
       ],
       "pending_steps": [],
       "modified_files": [
@@ -59,7 +60,7 @@
         "frontend/src/features/user-management/managed-users-page.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T01:17:10.097998+00:00"
+      "last_updated_at": "2026-12-09T12:03:14-03:00"
     },
     "validation": {
       "commands": [
@@ -280,6 +281,13 @@
           "result": "passed",
           "date": "2026-12-09T01:08:48.206288+00:00",
           "error_summary": ""
+        },
+        {
+          "command": "make validate",
+          "output": "Fechamento da Sprint 2: lint, formatação, tipos, 8 testes na suíte base, 7 Vitest, 33 testes com PostgreSQL, 12 jornadas Chromium e builds Vite e Docker passaram.",
+          "result": "passed",
+          "date": "2026-12-09T12:03:14-03:00",
+          "error_summary": ""
         }
       ]
     },
@@ -330,18 +338,18 @@
       "RBAC impede escalada de privilégio e o e-mail continua único entre ativos e inativos."
     ],
     "progress": {
-      "description": "Revisão atual aprovada pelo desenvolvedor.",
+      "description": "Tarefa finalizada após aprovação humana e validação completa da Sprint 2.",
       "completed_steps": [
         "Gestão de colaboradores disponível para master e admin com busca e filtros.",
         "Operações limitadas ao papel da rota, com desativação e revogação transacionais.",
         "Testes de API e navegador adicionados.",
         "Validada a autorização de master/admin, a revogação de access e refresh e a unicidade de e-mail no PostgreSQL.",
         "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada.",
-        "Registrada a nova aprovação humana após a correção de navegação."
+        "Registrada a nova aprovação humana após a correção de navegação.",
+        "RES-201 e a suíte de fechamento verificaram a rejeição de novas reservas para colaborador inativo e a preservação do histórico.",
+        "Suíte de fechamento aprovada e manifesto movido para .AI/finished."
       ],
-      "pending_steps": [
-        "Validar rejeição de colaborador inativo e preservação de reservas na integração com RES-201."
-      ],
+      "pending_steps": [],
       "modified_files": [
         "README.md",
         "backend/app/main.py",
@@ -359,7 +367,7 @@
         "frontend/e2e/navigation.spec.ts"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T01:17:10.097998+00:00"
+      "last_updated_at": "2026-12-09T12:03:14-03:00"
     },
     "validation": {
       "commands": [
@@ -503,6 +511,13 @@
           "result": "passed",
           "date": "2026-12-09T01:08:48.206288+00:00",
           "error_summary": ""
+        },
+        {
+          "command": "make validate",
+          "output": "Fechamento da Sprint 2: lint, formatação, tipos, 8 testes na suíte base, 7 Vitest, 33 testes com PostgreSQL, 12 jornadas Chromium e builds Vite e Docker passaram.",
+          "result": "passed",
+          "date": "2026-12-09T12:03:14-03:00",
+          "error_summary": ""
         }
       ]
     },
@@ -547,7 +562,7 @@
       "Normalizar o nome com trim e comparação sem distinguir maiúsculas e minúsculas, preservando acentos."
     ],
     "progress": {
-      "description": "Revisão atual aprovada pelo desenvolvedor.",
+      "description": "Tarefa finalizada após aprovação humana e validação completa da Sprint 2.",
       "completed_steps": [
         "Nomes validados com trim, comparação sem distinção de caixa e acentos preservados.",
         "Desativação transacional consulta recursos ativos após bloquear a categoria.",
@@ -555,11 +570,11 @@
         "Adicionadas validações HTTP e browser, incluindo reversão e reaplicação da migration.",
         "Migração aplicada na instância local preservando a conta master. Acesso às três listagens confirmado.",
         "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada.",
-        "Registrada a nova aprovação humana após a correção de navegação."
+        "Registrada a nova aprovação humana após a correção de navegação.",
+        "ADM-204 e a suíte de fechamento verificaram no PostgreSQL a criação de recurso concorrente com a desativação da categoria.",
+        "Suíte de fechamento aprovada e manifesto movido para .AI/finished."
       ],
-      "pending_steps": [
-        "Revalidar a proteção ao integrar criação, alteração e ativação de recursos em ADM-204."
-      ],
+      "pending_steps": [],
       "modified_files": [
         "README.md",
         "backend/app/main.py",
@@ -582,7 +597,7 @@
         "frontend/e2e/navigation.spec.ts"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T01:17:10.097998+00:00"
+      "last_updated_at": "2026-12-09T12:03:14-03:00"
     },
     "validation": {
       "commands": [
@@ -747,6 +762,13 @@
           "result": "passed",
           "date": "2026-12-09T01:08:48.206288+00:00",
           "error_summary": ""
+        },
+        {
+          "command": "make validate",
+          "output": "Fechamento da Sprint 2: lint, formatação, tipos, 8 testes na suíte base, 7 Vitest, 33 testes com PostgreSQL, 12 jornadas Chromium e builds Vite e Docker passaram.",
+          "result": "passed",
+          "date": "2026-12-09T12:03:14-03:00",
+          "error_summary": ""
         }
       ]
     },
@@ -792,7 +814,7 @@
       "Os guardas que consultam reservas são entregues em RES-201 e são obrigatórios para o fechamento da Sprint 2."
     ],
     "progress": {
-      "description": "Revisão aprovada pelo desenvolvedor.",
+      "description": "Tarefa finalizada após aprovação humana e validação completa da Sprint 2.",
       "completed_steps": [
         "Persistência de uma janela por dia com chaves estrangeiras e constraints.",
         "API protegida por papel com validação de imagem, capacidade, duração e horários.",
@@ -804,11 +826,11 @@
         "Campo de arquivo com prévia local imediata e imagem persistida exibida na edição.",
         "Imagem validada pelo conteúdo e vinculada ao recurso no PostgreSQL. Edições sem arquivo preservam a imagem.",
         "Feedback de upload atendido. Prévia local, persistência e preservação ao editar validadas; Compose local atualizado.",
-        "Registrada a aprovação humana da revisão com upload e prévia."
+        "Registrada a aprovação humana da revisão com upload e prévia.",
+        "RES-201 e a suíte de fechamento verificaram os guardas de reservas futuras e em andamento na edição de política e desativação de recurso.",
+        "Suíte de fechamento aprovada e manifesto movido para .AI/finished."
       ],
-      "pending_steps": [
-        "Implementar em RES-201 os guardas que consultam reservas futuras ou em andamento."
-      ],
+      "pending_steps": [],
       "modified_files": [
         "backend/app/main.py",
         "backend/app/resources/models.py",
@@ -836,7 +858,7 @@
         "frontend/src/features/resources/resource-image.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T05:29:13.079067+00:00"
+      "last_updated_at": "2026-12-09T12:03:14-03:00"
     },
     "validation": {
       "commands": [
@@ -1001,6 +1023,13 @@
           "result": "passed",
           "date": "2026-12-09T05:22:37.344910+00:00",
           "error_summary": ""
+        },
+        {
+          "command": "make validate",
+          "output": "Fechamento da Sprint 2: lint, formatação, tipos, 8 testes na suíte base, 7 Vitest, 33 testes com PostgreSQL, 12 jornadas Chromium e builds Vite e Docker passaram.",
+          "result": "passed",
+          "date": "2026-12-09T12:03:14-03:00",
+          "error_summary": ""
         }
       ]
     },
@@ -1049,7 +1078,7 @@
       "Verificar permissões para criar btree_gist com o usuário de migration e testar a integridade em PostgreSQL real."
     ],
     "progress": {
-      "description": "Núcleo de reservas aprovado pelo desenvolvedor.",
+      "description": "Tarefa finalizada após aprovação humana e validação completa da Sprint 2.",
       "completed_steps": [
         "Criada migration da tabela reservations, estados, autoria e exclusão GiST semiaberta.",
         "Política de duração, janela e alinhamento compartilhada entre listagem de horários, criação e edição de recursos.",
@@ -1058,7 +1087,8 @@
         "Concorrência validada com requisições independentes: uma reserva gravada e HTTP 409 na concorrente.",
         "Validados cancelamento, histórico de colaborador desativado e guardas que impedem invalidar reservas futuras ou desativar recursos com reservas abertas.",
         "Migração e API aplicadas e conferidas no Compose local.",
-        "Aprovação humana de RES-201 registrada."
+        "Aprovação humana de RES-201 registrada.",
+        "Suíte de fechamento aprovada e manifesto movido para .AI/finished."
       ],
       "pending_steps": [],
       "modified_files": [
@@ -1078,7 +1108,7 @@
         "frontend/src/features/resources/resources-page.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T11:56:31.890194+00:00"
+      "last_updated_at": "2026-12-09T12:03:14-03:00"
     },
     "validation": {
       "commands": [
@@ -1158,6 +1188,13 @@
           "result": "passed",
           "date": "2026-12-09T05:38:57.061908+00:00",
           "error_summary": ""
+        },
+        {
+          "command": "make validate",
+          "output": "Fechamento da Sprint 2: lint, formatação, tipos, 8 testes na suíte base, 7 Vitest, 33 testes com PostgreSQL, 12 jornadas Chromium e builds Vite e Docker passaram.",
+          "result": "passed",
+          "date": "2026-12-09T12:03:14-03:00",
+          "error_summary": ""
         }
       ]
     },
@@ -1176,7 +1213,7 @@
     "id": "ADM-205",
     "title": "Interface de reservas administrativas",
     "description": "Interface de reservas administrativas. Depende de RES-201.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "high",
     "dependencies": [
       "RES-201"
@@ -1193,17 +1230,16 @@
       "Ao receber 409, a interface informa o conflito, atualiza a disponibilidade e permite escolher outro horário."
     ],
     "progress": {
-      "description": "Implementação validada na suíte completa e no Compose local. Aguardando revisão humana.",
+      "description": "Tarefa finalizada após aprovação humana e validação completa da Sprint 2.",
       "completed_steps": [
         "Histórico por colaborador, agendamento com horários e cancelamento disponíveis no menu.",
         "Tratamento de HTTP 409 limpa o horário escolhido, atualiza disponibilidade e preserva os demais campos.",
         "Fluxo de conflito, criação e cancelamento verificado em navegador com PostgreSQL real.",
         "Opções do seletor e páginas da gestão usam caches distintos e são atualizadas após alteração de colaborador.",
-        "Master local abriu Reservas pelo menu e acessou o formulário de agendamento."
+        "Master local abriu Reservas pelo menu e acessou o formulário de agendamento.",
+        "Suíte de fechamento aprovada e manifesto movido para .AI/finished."
       ],
-      "pending_steps": [
-        "Aguardar a decisão humana para esta revisão."
-      ],
+      "pending_steps": [],
       "modified_files": [
         "README.md",
         "frontend/e2e/navigation.spec.ts",
@@ -1216,7 +1252,7 @@
         "frontend/src/features/user-management/managed-users-page.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T09:14:41-03:00"
+      "last_updated_at": "2026-12-09T12:03:14-03:00"
     },
     "validation": {
       "commands": [
@@ -1296,12 +1332,26 @@
           "result": "passed",
           "date": "2026-12-09T09:14:41-03:00",
           "error_summary": ""
+        },
+        {
+          "command": "make validate",
+          "output": "Fechamento da Sprint 2: lint, formatação, tipos, 8 testes na suíte base, 7 Vitest, 33 testes com PostgreSQL, 12 jornadas Chromium e builds Vite e Docker passaram.",
+          "result": "passed",
+          "date": "2026-12-09T12:03:14-03:00",
+          "error_summary": ""
         }
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "approved",
+      "feedback": [
+        {
+          "decisao": "Aprovada na revisão final da Sprint 2 pelo desenvolvedor.",
+          "referencia": "Aprovado a sprint 2, pode seguir com a finalizaÇão da sprint respeitando o planejamento aprovado, as depêndencias, as prioridades, os critêrios de aceitação e o fluxo de revisão e aprovação humana, baseado nos documentos AGENTS.md e PROMPT.md",
+          "commit": "f3045a1",
+          "data": "2026-12-09T12:01:37-03:00"
+        }
+      ]
     }
   },
   {
@@ -1328,7 +1378,7 @@
       "Formulário e operações reaproveitados na Sprint 3."
     ],
     "progress": {
-      "description": "Revisão atual aprovada pelo desenvolvedor.",
+      "description": "Tarefa finalizada após aprovação humana e validação completa da Sprint 2.",
       "completed_steps": [
         "Criação de PUT /api/users/me vinculado à sessão, com confirmação da senha atual para mudanças de credenciais.",
         "Integração do formulário em Minha conta e atualização do usuário em memória.",
@@ -1337,7 +1387,8 @@
         "Aprovação humana registrada conforme mensagem do desenvolvedor.",
         "Conta master provisionada no Compose local para testes manuais. A reexecução preservou a conta existente.",
         "Feedback de navegação atendido. Menu por papel e atalhos da área administrativa revalidados no navegador, inclusive na instância local com a conta master provisionada.",
-        "Registrada a nova aprovação humana após a correção de navegação."
+        "Registrada a nova aprovação humana após a correção de navegação.",
+        "Suíte de fechamento aprovada e manifesto movido para .AI/finished."
       ],
       "pending_steps": [],
       "modified_files": [
@@ -1356,7 +1407,7 @@
         "frontend/e2e/auth.spec.ts"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T01:17:10.097998+00:00"
+      "last_updated_at": "2026-12-09T12:03:14-03:00"
     },
     "validation": {
       "commands": [
@@ -1500,6 +1551,13 @@
           "result": "passed",
           "date": "2026-12-09T01:08:48.206288+00:00",
           "error_summary": ""
+        },
+        {
+          "command": "make validate",
+          "output": "Fechamento da Sprint 2: lint, formatação, tipos, 8 testes na suíte base, 7 Vitest, 33 testes com PostgreSQL, 12 jornadas Chromium e builds Vite e Docker passaram.",
+          "result": "passed",
+          "date": "2026-12-09T12:03:14-03:00",
+          "error_summary": ""
         }
       ]
     },
@@ -1529,7 +1587,7 @@
     "id": "DASH-201",
     "title": "Dashboard administrativo",
     "description": "Dashboard administrativo. Depende de RES-201.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "medium",
     "dependencies": [
       "RES-201"
@@ -1551,18 +1609,17 @@
       "Usar a data de início no fuso America/Bahia para contagens diárias. O gráfico inclui hoje e os seis dias anteriores, inclusive dias com zero. Próximas reservas começam depois do instante atual."
     ],
     "progress": {
-      "description": "Implementação validada na suíte completa e no Compose local. Aguardando revisão humana.",
+      "description": "Tarefa finalizada após aprovação humana e validação completa da Sprint 2.",
       "completed_steps": [
         "API de indicadores, totais por dia e lista de próximas reservas protegida para master/admin.",
         "Contagens classificadas por início em America/Bahia. Série de sete dias completa e exclusão de canceladas.",
         "Cards, gráfico responsivo e lista integrados à área administrativa. Cache do dashboard revalidado após mutações relacionadas.",
         "Incluídos testes de fronteiras de fuso e da tela com reservas reais.",
         "O teste Playwright verificou os indicadores, a lista de próximas reservas e o ajuste da largura do gráfico.",
-        "Master local conferiu os quatro indicadores com a API e o gráfico em três larguras."
+        "Master local conferiu os quatro indicadores com a API e o gráfico em três larguras.",
+        "Suíte de fechamento aprovada e manifesto movido para .AI/finished."
       ],
-      "pending_steps": [
-        "Aguardar a decisão humana para esta revisão."
-      ],
+      "pending_steps": [],
       "modified_files": [
         "README.md",
         "backend/app/dashboard/__init__.py",
@@ -1584,7 +1641,7 @@
         "frontend/src/features/reservations/admin-reservations-page.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T09:14:41-03:00"
+      "last_updated_at": "2026-12-09T12:03:14-03:00"
     },
     "validation": {
       "commands": [
@@ -1623,12 +1680,26 @@
           "result": "passed",
           "date": "2026-12-09T09:14:41-03:00",
           "error_summary": ""
+        },
+        {
+          "command": "make validate",
+          "output": "Fechamento da Sprint 2: lint, formatação, tipos, 8 testes na suíte base, 7 Vitest, 33 testes com PostgreSQL, 12 jornadas Chromium e builds Vite e Docker passaram.",
+          "result": "passed",
+          "date": "2026-12-09T12:03:14-03:00",
+          "error_summary": ""
         }
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "approved",
+      "feedback": [
+        {
+          "decisao": "Aprovada na revisão final da Sprint 2 pelo desenvolvedor.",
+          "referencia": "Aprovado a sprint 2, pode seguir com a finalizaÇão da sprint respeitando o planejamento aprovado, as depêndencias, as prioridades, os critêrios de aceitação e o fluxo de revisão e aprovação humana, baseado nos documentos AGENTS.md e PROMPT.md",
+          "commit": "f3045a1",
+          "data": "2026-12-09T12:01:37-03:00"
+        }
+      ]
     }
   }
 ]
