@@ -22,10 +22,44 @@ from app.auth.sessions import (
     start_session,
 )
 from app.auth.tokens import hash_token
+from app.users.administration import create_managed_user, edit_managed_user
+from app.users.identity import Role
 from app.users.models import User
 
 EMAIL = "recovery@example.org"
 AUTH_PATH = "/api/auth"
+
+
+@pytest.mark.parametrize("role", [Role.ADMIN, Role.COLLABORATOR])
+def test_managed_email_change_invalidates_pending_recovery(
+    identity_db: tuple[Engine, Config], role: Role
+) -> None:
+    engine, _ = identity_db
+    now = datetime.now(UTC)
+    new_email = "changed@example.org"
+    with Session(engine, expire_on_commit=False) as db:
+        user = create_managed_user(
+            db,
+            name="Conta",
+            last_name="Teste",
+            email=EMAIL,
+            role=role,
+            password=token_hex(16),
+        )
+        assert issue_reset_token(db, EMAIL, now) is not None
+        edit_managed_user(
+            db, user.id, role=role, name="Nome", last_name="Teste", email=EMAIL
+        )
+        with db.begin():
+            assert db.scalars(select(PasswordResetToken)).one().used_at is None
+
+        edit_managed_user(
+            db, user.id, role=role, name="Nome", last_name="Teste", email=new_email
+        )
+        with db.begin():
+            assert db.scalars(select(PasswordResetToken)).one().used_at is not None
+        assert issue_reset_token(db, EMAIL, now) is None
+        assert issue_reset_token(db, new_email, now) is not None
 
 
 def test_reset_race_consumes_one_token_and_revokes_every_session(

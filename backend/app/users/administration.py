@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.models import RefreshSession
 from app.auth.passwords import password_hash
+from app.auth.recovery import invalidate_reset_tokens
 from app.auth.sessions import EmailAlreadyUsed
 from app.users.identity import Role
 from app.users.models import User
@@ -82,13 +83,17 @@ def edit_managed_user(
     try:
         with db.begin():
             user = db.scalar(
-                update(User)
+                select(User)
                 .where(User.id == user_id, User.role == role)
-                .values(name=name, last_name=last_name, email=email)
-                .returning(User)
+                .with_for_update()
             )
             if user is None:
                 raise AccountNotFound
+            if user.email != email:
+                invalidate_reset_tokens(db, user.id, datetime.now(UTC))
+            user.name = name
+            user.last_name = last_name
+            user.email = email
     except IntegrityError as error:
         if is_duplicate_email(error):
             raise EmailAlreadyUsed from None

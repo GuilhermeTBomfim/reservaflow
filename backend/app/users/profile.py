@@ -1,11 +1,11 @@
 from datetime import datetime
 
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.auth.models import PasswordResetToken
 from app.auth.passwords import password_hash
+from app.auth.recovery import invalidate_reset_tokens
 from app.auth.sessions import EmailAlreadyUsed, InvalidSession
 from app.users.administration import is_duplicate_email
 from app.users.models import User
@@ -45,14 +45,7 @@ def update_profile(
                 if new_password is not None:
                     user.password_hash = password_hash.hash(new_password)
                 # Links issued for prior credentials must no longer reset this account.
-                db.execute(
-                    update(PasswordResetToken)
-                    .where(
-                        PasswordResetToken.user_id == user.id,
-                        PasswordResetToken.used_at.is_(None),
-                    )
-                    .values(used_at=now)
-                )
+                invalidate_reset_tokens(db, user.id, now)
             user.name = name
             user.last_name = last_name
             user.email = email

@@ -91,14 +91,7 @@ def reset_password(db: Session, token: str, password: str, now: datetime) -> Non
             raise InvalidResetToken
 
         user.password_hash = new_hash
-        db.execute(
-            update(PasswordResetToken)
-            .where(
-                PasswordResetToken.user_id == user_id,
-                PasswordResetToken.used_at.is_(None),
-            )
-            .values(used_at=now)
-        )
+        invalidate_reset_tokens(db, user_id, now)
         db.execute(
             update(RefreshSession)
             .where(
@@ -106,3 +99,15 @@ def reset_password(db: Session, token: str, password: str, now: datetime) -> Non
             )
             .values(revoked_at=now, updated_at=now)
         )
+
+
+def invalidate_reset_tokens(db: Session, user_id: int, now: datetime) -> None:
+    """Invalidate outstanding links while the caller holds the user row lock."""
+    db.execute(
+        update(PasswordResetToken)
+        .where(
+            PasswordResetToken.user_id == user_id,
+            PasswordResetToken.used_at.is_(None),
+        )
+        .values(used_at=now)
+    )
