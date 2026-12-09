@@ -25,7 +25,7 @@ O frontend consulta `/health` pelo proxy do Vite no Compose. O PostgreSQL e o SM
 
 ### Provisionamento da conta master
 
-Depois de `make migrate`, injete `RESERVAFLOW_MASTER_NAME`, `RESERVAFLOW_MASTER_LAST_NAME`, `RESERVAFLOW_MASTER_EMAIL` e `RESERVAFLOW_MASTER_PASSWORD` no ambiente do comando por meio do seu gerenciador de segredos. Execute `make bootstrap-master`. A senha inicial deve ter pelo menos oito caracteres. Para executar fora do Compose, use as mesmas variáveis e a configuração do banco com `uv run --project backend --locked python -m app.auth.bootstrap`.
+Depois de `make migrate`, injete `RESERVAFLOW_MASTER_NAME`, `RESERVAFLOW_MASTER_LAST_NAME`, `RESERVAFLOW_MASTER_EMAIL` e `RESERVAFLOW_MASTER_PASSWORD` no ambiente do comando por meio do seu gerenciador de segredos. Execute `make seed-master` para criar somente a conta master no banco local. O alvo reutiliza `make bootstrap-master` e é independente da carga de demonstração da Sprint 5. A senha inicial deve ter pelo menos oito caracteres. Para executar fora do Compose, use as mesmas variáveis e a configuração do banco com `uv run --project backend --locked python -m app.auth.bootstrap`.
 
 O provisionamento normaliza o e-mail e armazena a senha com Argon2id. Uma nova execução para o mesmo e-mail preserva a conta e a senha atuais. Um e-mail diferente do master existente ou pertencente a outra conta encerra o comando com erro. As variáveis de provisionamento são usadas pelo comando dedicado.
 

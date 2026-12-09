@@ -3,7 +3,7 @@
     "id": "ADM-201",
     "title": "Listagem e gestão de administradores pelo master",
     "description": "Listagem e gestão de administradores pelo master. Depende de AUTH-104.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "high",
     "dependencies": [
       "AUTH-104"
@@ -24,16 +24,16 @@
       "Primeira listagem estabelece tabela, formulário, filtros, busca, paginação e estados reutilizáveis."
     ],
     "progress": {
-      "description": "Gestão de administradores implementada e validada. Aguardando revisão humana.",
+      "description": "Aprovada pelo desenvolvedor. Testes manuais pelo desenvolvedor após a seed local, com reabertura em caso de feedback.",
       "completed_steps": [
         "API restrita ao master com paginação, busca, filtros, criação, edição e desativação transacional.",
         "Interface com tabela, filtros na URL, formulário e confirmação de desativação.",
         "Cobertura HTTP/PostgreSQL e jornada de navegador adicionadas.",
-        "Corrigido o foco inicial do diálogo e revalidadas a navegação por teclado, a listagem responsiva e a jornada de administração."
+        "Corrigido o foco inicial do diálogo e revalidadas a navegação por teclado, a listagem responsiva e a jornada de administração.",
+        "Aprovação humana registrada conforme mensagem do desenvolvedor.",
+        "Conta master provisionada no Compose local para testes manuais. A reexecução preservou a conta existente."
       ],
-      "pending_steps": [
-        "Aguardar aprovação ou feedback humano."
-      ],
+      "pending_steps": [],
       "modified_files": [
         "README.md",
         "backend/app/main.py",
@@ -52,7 +52,7 @@
         "frontend/src/index.css"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T00:33:42.071834+00:00"
+      "last_updated_at": "2026-12-09T00:48:15.552414+00:00"
     },
     "validation": {
       "commands": [
@@ -126,12 +126,33 @@
           "result": "passed",
           "date": "2026-12-09T00:33:42.071834+00:00",
           "error_summary": ""
+        },
+        {
+          "command": "make seed-master (duas execuções)",
+          "output": "Primeira execução criou a conta master; segunda preservou a conta.",
+          "result": "passed",
+          "date": "2026-12-09T00:48:15.552414+00:00",
+          "error_summary": ""
+        },
+        {
+          "command": "Smoke HTTP pelo frontend local",
+          "output": "Login aceito; /api/auth/me retornou papel master e /api/admin/administrators respondeu 200.",
+          "result": "passed",
+          "date": "2026-12-09T00:48:15.552414+00:00",
+          "error_summary": ""
         }
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "approved",
+      "feedback": [
+        {
+          "decisao": "Aprovação explícita do desenvolvedor nesta revisão.",
+          "ressalva": "O desenvolvedor vai testar após o provisionamento da conta master. Eventuais problemas encontrados poderão reabrir a task.",
+          "solicitacao": "Antecipar e executar uma seed da conta master no ambiente local para os testes.",
+          "data": "2026-12-09T00:47:13.316660+00:00"
+        }
+      ]
     }
   },
   {
@@ -378,7 +399,7 @@
     "id": "USR-201",
     "title": "Perfil compartilhado entre master, admin e colaborador",
     "description": "Perfil compartilhado entre master, admin e colaborador. Depende de AUTH-104.",
-    "status": "in_review",
+    "status": "finished",
     "priority": "high",
     "dependencies": [
       "AUTH-104"
@@ -398,16 +419,16 @@
       "Formulário e operações reaproveitados na Sprint 3."
     ],
     "progress": {
-      "description": "Perfil compartilhado implementado e validado. Aguardando revisão humana.",
+      "description": "Aprovada pelo desenvolvedor. Testes manuais pelo desenvolvedor após a seed local, com reabertura em caso de feedback.",
       "completed_steps": [
         "Criação de PUT /api/users/me vinculado à sessão, com confirmação da senha atual para mudanças de credenciais.",
         "Integração do formulário em Minha conta e atualização do usuário em memória.",
         "Adição de testes para os três papéis, persistência, senha atual e jornada de navegador.",
-        "Validado o perfil dos três papéis e a invalidação de links de recuperação anteriores quando e-mail ou senha são alterados."
+        "Validado o perfil dos três papéis e a invalidação de links de recuperação anteriores quando e-mail ou senha são alterados.",
+        "Aprovação humana registrada conforme mensagem do desenvolvedor.",
+        "Conta master provisionada no Compose local para testes manuais. A reexecução preservou a conta existente."
       ],
-      "pending_steps": [
-        "Aguardar aprovação ou feedback humano."
-      ],
+      "pending_steps": [],
       "modified_files": [
         "README.md",
         "backend/app/main.py",
@@ -420,7 +441,7 @@
         "frontend/src/features/account/profile-form.tsx"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T00:37:15.992708+00:00"
+      "last_updated_at": "2026-12-09T00:48:15.552414+00:00"
     },
     "validation": {
       "commands": [
@@ -491,8 +512,15 @@
       ]
     },
     "review": {
-      "status": "pending",
-      "feedback": []
+      "status": "approved",
+      "feedback": [
+        {
+          "decisao": "Aprovação explícita do desenvolvedor nesta revisão.",
+          "ressalva": "O desenvolvedor vai testar após o provisionamento da conta master. Eventuais problemas encontrados poderão reabrir a task.",
+          "solicitacao": "Antecipar e executar uma seed da conta master no ambiente local para os testes.",
+          "data": "2026-12-09T00:47:13.316660+00:00"
+        }
+      ]
     }
   },
   {

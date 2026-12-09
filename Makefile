@@ -5,7 +5,7 @@ UV ?= uv
 NPM ?= npm
 COMPOSE ?= docker compose
 
-.PHONY: setup dev migrate bootstrap-master seed lint lint-backend lint-frontend typecheck format-check \
+.PHONY: setup dev migrate bootstrap-master seed-master seed lint lint-backend lint-frontend typecheck format-check \
 	test-backend test-frontend test-e2e build validate validate-sprints metrics-collect metrics-report
 
 setup:
@@ -24,6 +24,8 @@ bootstrap-master:
 		-e RESERVAFLOW_MASTER_NAME -e RESERVAFLOW_MASTER_LAST_NAME \
 		-e RESERVAFLOW_MASTER_EMAIL -e RESERVAFLOW_MASTER_PASSWORD \
 		backend python -m app.auth.bootstrap
+
+seed-master: bootstrap-master
 
 seed:
 	@echo 'make seed estará disponível na Sprint 5.' >&2
