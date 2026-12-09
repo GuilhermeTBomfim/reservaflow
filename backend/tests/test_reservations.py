@@ -691,3 +691,50 @@ def test_catalog_day_filter_excludes_full_day_and_reopens_after_cancel(
         == 200
     )
     assert by_day() == [scenario.resource_id]
+
+
+def test_concurrent_reschedules_preserve_losing_interval(scenario: Scenario) -> None:
+    endpoint = "/api/reservations"
+    headers = scenario.credentials["collaborator"]
+    originals: dict[int, datetime] = {}
+    for first_minute, last_minute in ((15, 45), (45, 75)):
+        start = moment(9, 0) + timedelta(minutes=first_minute)
+        end = moment(9, 0) + timedelta(minutes=last_minute)
+        data = scenario.booking(start, end)
+        del data["user_id"]
+        response = scenario.client.post(endpoint, headers=headers, json=data)
+        assert response.status_code == 201
+        originals[int(response.json()["id"])] = start
+    first_id, second_id = originals
+    target_start, target_end = moment(10, 45), moment(11, 15)
+
+    def reschedule(reservation_id: int) -> int:
+        with TestClient(app) as client:
+            response = client.put(
+                f"{endpoint}/{reservation_id}",
+                headers=headers,
+                json={
+                    "start_at": target_start.isoformat(),
+                    "end_at": target_end.isoformat(),
+                },
+            )
+            return int(response.status_code)
+
+    statuses = race(lambda: reschedule(first_id), lambda: reschedule(second_id))
+    assert sorted(statuses) == [200, 409]
+    with Session(scenario.engine) as db:
+        stored = {
+            reservation.id: (reservation.start_at, reservation.end_at)
+            for reservation in db.scalars(select(Reservation))
+        }
+    assert stored.keys() == originals.keys()
+    for reservation_id, status in zip((first_id, second_id), statuses, strict=True):
+        expected = (
+            (target_start, target_end)
+            if status == 200
+            else (
+                originals[reservation_id],
+                originals[reservation_id] + timedelta(minutes=30),
+            )
+        )
+        assert stored[reservation_id] == expected

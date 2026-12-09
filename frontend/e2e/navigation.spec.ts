@@ -19,7 +19,7 @@ const sections = [
   { label: "Minha conta", path: "/app" },
 ];
 
-test("master autentica e navega pelo menu no desktop e no celular", async ({
+test("master autentica e navega pelo menu em desktop, tablet e celular", async ({
   page,
 }) => {
   const email = process.env.RESERVAFLOW_E2E_MASTER_EMAIL;
@@ -71,7 +71,7 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
   const { id: collaboratorId } = (await collaborator.json()) as {
     id: number;
   };
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const mobile = width < 1024;
     for (const section of sections) {
@@ -394,4 +394,11 @@ test("master autentica e navega pelo menu no desktop e no celular", async ({
     await deactivate.click();
     await expect(row).toContainText("Inativo");
   });
+
+  for (const path of ["/app/painel", "/app/recursos", "/app/reservas"]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("heading", { name: "Acesso negado" }),
+    ).toBeVisible();
+  }
 });

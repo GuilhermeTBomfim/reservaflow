@@ -66,6 +66,19 @@ make validate
 
 `make validate` reúne esses alvos em modo não interativo. A suíte E2E encerra o projeto temporário que ela criou. O workflow de CI define os grupos Test e Build. O fluxo de branches, checkpoints e revisão humana está em [`AGENTS.md`](AGENTS.md).
 
+### Checklist de revisão da Sprint 3
+
+Execute `make test-e2e` para validar a jornada com contas fictícias, banco descartável e Mailpit. O comando `make validate` também agrega tipagem, lint, formatação, testes unitários e build. Para revisar em navegador, suba o checkout com `make dev`, aplique `make migrate` e use contas locais distintas de master e colaborador.
+
+| Tela ou fluxo | O que conferir em celular, tablet e desktop |
+| --- | --- |
+| Login, cadastro e recuperação | Percorra os campos com Tab e Shift+Tab. Confira rótulos, foco, erros e confirmação. Abra no Mailpit a mensagem de recuperação e conclua a troca de senha. |
+| Painéis, navegação e perfil | Confira indicadores com dados conhecidos, áreas permitidas por perfil, menu recolhível, acesso a Minha conta e ausência de rolagem horizontal na página. |
+| Listas e formulários administrativos | Confira filtros, paginação, foco no diálogo e o cadastro de recurso com imagem e janela semanal. Tabelas largas devem rolar dentro da região da lista. |
+| Catálogo e seleção de horário | Filtre por data sem horário e depois por horário exato. Confira dias sem vaga, duração padrão e navegação pelos horários com Tab, setas e Espaço. |
+| Minhas reservas e privacidade | Crie, reagende e cancele uma reserva futura. Confira a atualização do painel e da lista. Com duas contas, abra o endereço direto de uma reserva alheia e confira a ausência dos dados. |
+| Conflito e concorrência | Confirme o HTTP 409 ao disputar um intervalo. O reagendamento recusado preserva o horário original e a agenda volta a mostrar apenas alternativas válidas. O Pytest verifica o resultado persistido sob requisições concorrentes. |
+
 ## Métricas do Codex CLI
 
 Execute a importação indicando explicitamente o arquivo local de sessão e o ID do turno. Os valores de `PHASE` são `planning`, `preparation`, `implementation`, `review` e `correction`.
@@ -142,7 +155,7 @@ A **Área administrativa** mostra recursos e colaboradores ativos, reservas de h
 
 ## Catálogo do colaborador
 
-No menu **Catálogo de recursos**, o colaborador consulta recursos ativos e pode combinar nome, categoria e disponibilidade. O filtro de disponibilidade usa o dia na Bahia. Com o horário em branco, procura qualquer vaga no dia; se houver um horário informado, verifica esse início exato. Com a duração em branco, verifica a duração mínima de cada recurso.
+No menu **Catálogo de recursos**, o colaborador consulta recursos ativos e pode combinar nome, categoria e disponibilidade. O filtro de disponibilidade usa o dia na Bahia. Com o horário em branco, procura qualquer vaga no dia. Se houver um horário informado, verifica esse início exato. Com a duração em branco, verifica a duração mínima de cada recurso.
 
 Em **Ver horários**, escolha o dia, a duração e um intervalo disponível, informe a finalidade e selecione **Reservar**. Horários passados e intervalos ocupados já ficam fora da seleção. A API do colaborador oferece listagens paginadas em `GET /api/catalog/resources` e `GET /api/catalog/categories`, detalhe em `GET /api/catalog/resources/{id}` e horários em `GET /api/catalog/availability`.
 

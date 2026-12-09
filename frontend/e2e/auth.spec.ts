@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { expectResponsive } from "./responsive";
 
 test("cadastro, login, guarda de rota e logout em sessão real", async ({
   page,
@@ -16,14 +17,29 @@ test("cadastro, login, guarda de rota e logout em sessão real", async ({
   await expect(
     page.getByRole("link", { name: "Esqueci minha senha" }),
   ).toHaveAttribute("href", "/recuperar-senha");
-  await page.goto("/app");
-  await expect(page).toHaveURL("/");
+  await expectResponsive(
+    page,
+    page.getByRole("button", { name: "Entrar", exact: true }),
+  );
+  for (const path of [
+    "/app",
+    "/app/painel",
+    "/app/recursos/1",
+    "/app/reservas/1",
+  ]) {
+    await page.goto(path);
+    await expect(page).toHaveURL("/");
+  }
   await page.getByRole("link", { name: "Faça seu cadastro" }).click();
-  await page.getByRole("button", { name: "Criar conta" }).click();
+  const register = page.getByRole("button", { name: "Criar conta" });
+  await expectResponsive(page, register);
+  await register.click();
   await expect(
     page.getByRole("textbox", { name: "Nome", exact: true }),
   ).toBeFocused();
   await page.getByRole("textbox", { name: "Nome", exact: true }).fill("Ana");
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Sobrenome")).toBeFocused();
   await page.getByLabel("Sobrenome").fill("Teste");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill(password);
@@ -125,10 +141,14 @@ test("recuperação no celular usa o link entregue pelo Mailpit", async ({
   await expect(
     page.getByRole("heading", { name: "Recuperar senha" }),
   ).toBeVisible();
+  const sendRecovery = page.getByRole("button", {
+    name: "Enviar link de recuperação",
+  });
+  await expectResponsive(page, sendRecovery);
   await page.getByLabel("E-mail").fill(email);
-  await page
-    .getByRole("button", { name: "Enviar link de recuperação" })
-    .click();
+  await page.keyboard.press("Tab");
+  await expect(sendRecovery).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toContainText(
     "Se houver uma conta ativa",
   );
@@ -141,8 +161,9 @@ test("recuperação no celular usa o link entregue pelo Mailpit", async ({
   if (!link) throw new Error("O e-mail não contém o link esperado.");
   await page.goto(link);
   await expect(page).toHaveURL(/\/redefinir-senha$/);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    320,
+  await expectResponsive(
+    page,
+    page.getByRole("button", { name: "Salvar nova senha" }),
   );
   const password = randomUUID();
   await page.getByLabel(/^Nova senha/).fill(password);

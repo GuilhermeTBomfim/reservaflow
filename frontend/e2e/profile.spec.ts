@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { expectResponsive } from "./responsive";
 
 test("colaborador atualiza o próprio perfil e confirma a senha atual", async ({
   page,
@@ -41,13 +42,10 @@ test("colaborador atualiza o próprio perfil e confirma a senha atual", async ({
   await expect(profile.getByRole("status")).toHaveText("Perfil atualizado.");
   await expect(profile.getByLabel("Nova senha")).toHaveValue("");
 
-  for (const width of [390, 768, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    await expect(profile).toBeVisible();
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBeLessThanOrEqual(width);
-  }
+  await expectResponsive(page, profile);
+  await profile.getByLabel(/^Nome\b/).focus();
+  await page.keyboard.press("Tab");
+  await expect(profile.getByLabel("Sobrenome")).toBeFocused();
 
   await page.getByRole("button", { name: "Sair" }).click();
   await page.getByLabel("E-mail").fill(newEmail);

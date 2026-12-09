@@ -23,7 +23,7 @@
       "Detalhe permite escolher dia, duração e slot, e apresenta indisponibilidade com estados acessíveis."
     ],
     "progress": {
-      "description": "Feedback do filtro atendido. A data agora encontra qualquer slot válido quando o horário é omitido. Horário exato e duração continuam operando em conjunto com os outros filtros. Aguardando nova decisão humana.",
+      "description": "Feedback do filtro atendido e correção disponível no Compose local para nova revisão humana.",
       "completed_steps": [
         "Implementado catálogo paginado e restrito a recursos ativos, com filtros combináveis e política compartilhada de disponibilidade.",
         "Adicionado detalhe com seleção de dia, duração e horário e estados acessíveis.",
@@ -36,7 +36,8 @@
         "Menu do bundle servido pelo Compose confirmado em Chromium desktop e celular; autenticação real e navegação confirmadas em ambiente descartável.",
         "Registrada a aprovação humana explícita da revisão atual.",
         "Reproduzida a exigência de horário exato. Adicionada busca por qualquer vaga no dia com a política compartilhada e filtros antes da paginação.",
-        "Confirmados resultado por data sem hora, duração mínima, dia lotado, cancelamento que reabre a vaga e intervalo exato."
+        "Confirmados resultado por data sem hora, duração mínima, dia lotado, cancelamento que reabre a vaga e intervalo exato.",
+        "Conferida no navegador a busca por dia com o horário em branco no Compose local."
       ],
       "pending_steps": [
         "Aguardar nova revisão humana de COL-301 após a correção."
@@ -65,7 +66,7 @@
         "scripts/test_stack.sh"
       ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T13:00:18-03:00"
+      "last_updated_at": "2026-12-09T13:05:16-03:00"
     },
     "validation": {
       "commands": [
@@ -201,6 +202,13 @@
           "output": "5 sprints e 20 tasks válidas.",
           "result": "passed",
           "date": "2026-12-09T13:00:18-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "docker compose up -d --no-build --wait frontend backend scheduler",
+          "output": "Ambiente local atualizado com as imagens validadas. Revisão do catálogo em 320 e 1440 px e painel em 768 px com interface servida localmente e dados simulados. Validação funcional com autenticação real feita no Compose descartável.",
+          "result": "passed",
+          "date": "2026-12-09T13:05:16-03:00",
           "error_summary": null
         }
       ]
@@ -511,7 +519,7 @@
     "id": "COL-304",
     "title": "E2E, regressão, revisão visual e documentação",
     "description": "E2E, regressão, revisão visual e documentação. Depende de COL-303 e ADM-205.",
-    "status": "in_progress",
+    "status": "in_review",
     "priority": "high",
     "dependencies": [
       "COL-303",
@@ -531,14 +539,32 @@
       "Documentar execução e checklist visual."
     ],
     "progress": {
-      "description": "COL-304 iniciada após confirmação explícita de COL-303 e verificação de ADM-205 aprovada. A referência inicial a COL-304 foi esclarecida como aprovação de COL-303.",
-      "completed_steps": [],
-      "pending_steps": [
-        "Consolidar regressões funcionais e visuais, executar a suíte completa e preparar a revisão final."
+      "description": "Regressões de COL-304 validadas e Sprint 3 encaminhada a analyse. A aprovação final depende das revisões humanas de COL-301 e COL-304.",
+      "completed_steps": [
+        "Ampliada a cobertura Playwright de autenticação, rotas diretas, confinamento horizontal e teclado.",
+        "Adicionado teste concorrente de reagendamento, com inspeção dos dois registros persistidos.",
+        "Documentado o checklist de revisão responsiva e funcional.",
+        "Executado make validate completo, incluindo build, PostgreSQL real e Chromium.",
+        "Verificados login, cadastro, recuperação, navegação e formulários, dashboards, catálogo e reservas entre celular, tablet e desktop.",
+        "Inspecionadas capturas do Compose local com dados simulados e registradas métricas sanitizadas."
       ],
-      "modified_files": [],
+      "pending_steps": [
+        "Aguardar a nova revisão humana da correção de COL-301, a revisão de COL-304 e a aprovação final da Sprint 3."
+      ],
+      "modified_files": [
+        ".AI/analyse/sprint-03.json",
+        ".AI/metrics/REPORT.md",
+        ".AI/metrics/token-usage.jsonl",
+        "README.md",
+        "backend/tests/test_reservations.py",
+        "frontend/e2e/auth.spec.ts",
+        "frontend/e2e/catalog.spec.ts",
+        "frontend/e2e/navigation.spec.ts",
+        "frontend/e2e/profile.spec.ts",
+        "frontend/e2e/responsive.ts"
+      ],
       "blockers": [],
-      "last_updated_at": "2026-12-09T13:00:18-03:00"
+      "last_updated_at": "2026-12-09T13:05:16-03:00"
     },
     "validation": {
       "commands": [
@@ -549,8 +575,37 @@
         "make test-frontend",
         "make test-e2e"
       ],
-      "passed": null,
-      "results": []
+      "passed": true,
+      "results": [
+        {
+          "command": "make validate",
+          "output": "Primeira execução interrompida na checagem de tipos.",
+          "result": "failed",
+          "date": "2026-12-09T13:02:19-03:00",
+          "error_summary": "Tipagem do status no teste concorrente corrigida para retorno explícito de int."
+        },
+        {
+          "command": "make validate",
+          "output": "Schema da sprint, lint, tipagem, formatação, testes locais e build aprovados. No Compose descartável passaram 38 testes de backend com PostgreSQL e 13 jornadas Playwright. Vitest: 7 testes aprovados.",
+          "result": "passed",
+          "date": "2026-12-09T13:05:16-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "docker compose up -d --no-build --wait frontend backend scheduler",
+          "output": "Ambiente local atualizado com as imagens validadas. Revisão do catálogo em 320 e 1440 px e painel em 768 px com interface servida localmente e dados simulados. Validação funcional com autenticação real feita no Compose descartável.",
+          "result": "passed",
+          "date": "2026-12-09T13:05:16-03:00",
+          "error_summary": null
+        },
+        {
+          "command": "make validate-sprints",
+          "output": "5 sprints e 20 tasks válidas após mover o manifesto para analyse.",
+          "result": "passed",
+          "date": "2026-12-09T13:05:16-03:00",
+          "error_summary": null
+        }
+      ]
     },
     "review": {
       "status": "pending",

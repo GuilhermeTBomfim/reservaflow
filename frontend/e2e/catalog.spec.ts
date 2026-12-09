@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { expectResponsive } from "./responsive";
 
 test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   page,
@@ -97,6 +98,7 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   await expect(resourceLink).toBeVisible();
   await expect(page).toHaveURL(/date=/);
   await expect(page).not.toHaveURL(/start_time=/);
+  await expectResponsive(page, resourceLink);
 
   await page.getByLabel("Horário de início").fill("09:15");
   await apply.click();
@@ -119,12 +121,10 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("radio", { name: "09:30–10:30" })).toBeChecked();
 
-  for (const width of [390, 768, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBeLessThanOrEqual(width);
-  }
+  await expectResponsive(
+    page,
+    page.getByRole("group", { name: "Horários disponíveis · Bahia" }),
+  );
   await page
     .getByLabel(/^Dia\b/)
     .fill(new Date(future.getTime() + 86_400_000).toISOString().slice(0, 10));
@@ -143,11 +143,11 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
 
   const { id: resourceId } = (await resource.json()) as { id: number };
   const { id: collaboratorId } = (await collaborator.json()) as { id: number };
-  const blockSlot = (start: string, end: string) =>
+  const blockSlot = (start: string, end: string, userId = collaboratorId) =>
     request.post("/api/admin/reservations", {
       headers,
       data: {
-        user_id: collaboratorId,
+        user_id: userId,
         resource_id: resourceId,
         start_at: `${date}T${start}:00-03:00`,
         end_at: `${date}T${end}:00-03:00`,
@@ -199,6 +199,7 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   const row = page.getByRole("row").filter({ hasText: "Reunião da equipe" });
   await expect(row).toContainText("Cancelada");
   await expect(row).toContainText("10:30–11:00");
+  await expectResponsive(page, page.getByRole("table"));
   await menu.getByRole("link", { name: "Meu painel" }).click();
   await expect(metrics.locator("dd")).toHaveText(["2", "0", "1"]);
   await expect(
@@ -207,10 +208,29 @@ test("colaborador filtra, reserva, reagenda e cancela pelo catálogo", async ({
   await expect(
     page.getByRole("region", { name: "Reservas recentes" }),
   ).toContainText("Cancelada");
-  for (const width of [390, 768, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBeLessThanOrEqual(width);
-  }
+  await expectResponsive(
+    page,
+    page.getByRole("region", { name: "Próxima reserva", exact: true }),
+  );
+
+  const other = await request.post("/api/admin/collaborators", {
+    headers,
+    data: {
+      name: "Outra",
+      last_name: "Pessoa",
+      email: `outra-${suffix}@example.org`,
+      password: randomUUID(),
+    },
+  });
+  expect(other.status()).toBe(201);
+  const { id: otherId } = (await other.json()) as { id: number };
+  const foreign = await blockSlot("10:00", "10:30", otherId);
+  expect(foreign.status()).toBe(201);
+  const { id: foreignId } = (await foreign.json()) as { id: number };
+  await page.goto(`/app/reservas/${foreignId}`);
+  await expect(page.getByRole("alert")).toHaveText("Reserva não encontrada.");
+  await expect(page.getByRole("button", { name: "Reagendar" })).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Cancelar reserva" }),
+  ).toHaveCount(0);
 });
