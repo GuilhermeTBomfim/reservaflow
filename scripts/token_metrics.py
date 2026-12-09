@@ -324,7 +324,7 @@ def main() -> int:
     collect.add_argument("--rollout", type=Path, required=True)
     collect.add_argument("--run", required=True)
     collect.add_argument("--phase", choices=PHASES, required=True)
-    collect.add_argument("--sprint", type=int, choices=range(6), required=True)
+    collect.add_argument("--sprint", type=int, choices=range(7), required=True)
     collect.add_argument("--task", action="append", default=[])
     collect.add_argument(
         "--wait", action="store_true", help="Aguarda o evento terminal do turno."

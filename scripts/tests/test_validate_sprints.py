@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.validate_sprints import ROOT, validate
+from scripts.validate_sprints import EXPECTED_SPRINTS, ROOT, validate
 
 
 @pytest.fixture
@@ -15,7 +15,7 @@ def project(tmp_path: Path) -> Path:
     skill.write_text("---\nname: example\ndescription: Fixture\n---\n")
     sprints = tmp_path / ".AI/sprints"
     sprints.mkdir()
-    for number in range(1, 6):
+    for number in sorted(EXPECTED_SPRINTS):
         task = {
             "id": f"TASK-{number:03d}",
             "title": "Exemplo",
@@ -46,7 +46,7 @@ def project(tmp_path: Path) -> Path:
 
 def test_planned_sprints_pass(project: Path) -> None:
     count, errors = validate(project)
-    assert count == 5
+    assert count == len(EXPECTED_SPRINTS)
     assert errors == []
 
 

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "UI-601",
+    "title": "Redesign do ReservaFlow",
+    "description": "Implementar o escopo visual e funcional solicitado com prototipo.html e telas/ sobre as rotas e contratos atuais.",
+    "status": "in_progress",
+    "priority": "high",
+    "dependencies": [],
+    "skills": [
+      "task-execution",
+      "frontend-design",
+      "project-architecture",
+      "shadcn",
+      "vercel-react-best-practices",
+      "project-testing"
+    ],
+    "acceptance_criteria": [
+      "Preservar fluxos, campos, permissões e validações dos perfis.",
+      "Aplicar sidebar, logout e destinos por perfil.",
+      "Reagendar em página própria com atualização atômica existente.",
+      "Criar e editar recursos em páginas próprias preservando o envio único.",
+      "Alinhar campos e exibir datas e horários em pt-BR e America/Bahia.",
+      "Reproduzir a referência com dados reais e interface responsiva e acessível.",
+      "Executar validação acumulada e registrar verificação visual e limitações."
+    ],
+    "progress": {
+      "description": "Frontend implementado na branch sprint/06-redesign. Correções de labels e foco aplicadas durante a validação. Suíte e comparação visual em andamento.",
+      "completed_steps": [
+        "Conferidas instruções, especificação, planejamento anterior, base Git e referências disponíveis.",
+        "Atualizados tokens, campos, modais, navegação por perfil, autenticação e perfil.",
+        "Aplicado o redesign às jornadas do colaborador e da administração. Reagendamento e editor de recursos têm rotas dedicadas.",
+        "Atualizadas jornadas Playwright para testar as novas rotas, slots selecionáveis e entradas de data em português.",
+        "Corrigido seletor exato de senha separando o indicador de obrigatoriedade da label."
+      ],
+      "pending_steps": [
+        "Concluir make validate após correções.",
+        "Gerar e comparar capturas reais desktop e mobile.",
+        "Submeter a sprint à revisão humana após validar."
+      ],
+      "modified_files": [
+        "docs/architecture.md",
+        "frontend/e2e/administrators.spec.ts",
+        "frontend/e2e/auth.spec.ts",
+        "frontend/e2e/catalog.spec.ts",
+        "frontend/e2e/categories.spec.ts",
+        "frontend/e2e/collaborators.spec.ts",
+        "frontend/e2e/navigation.spec.ts",
+        "frontend/e2e/profile.spec.ts",
+        "frontend/src/App.test.tsx",
+        "frontend/src/App.tsx",
+        "frontend/src/components/layout/app-shell.tsx",
+        "frontend/src/components/layout/navigation.ts",
+        "frontend/src/components/ui/avatar.tsx",
+        "frontend/src/components/ui/card.tsx",
+        "frontend/src/components/ui/data-table.tsx",
+        "frontend/src/components/ui/date-field.tsx",
+        "frontend/src/components/ui/form-dialog.tsx",
+        "frontend/src/components/ui/input-field.tsx",
+        "frontend/src/components/ui/metric-card.tsx",
+        "frontend/src/components/ui/page-header.tsx",
+        "frontend/src/components/ui/status-badge.tsx",
+        "frontend/src/features/account/account-page.tsx",
+        "frontend/src/features/account/profile-form.tsx",
+        "frontend/src/features/auth/auth-layout.tsx",
+        "frontend/src/features/auth/auth-pages.tsx",
+        "frontend/src/features/catalog/catalog-detail.tsx",
+        "frontend/src/features/catalog/catalog-page.tsx",
+        "frontend/src/features/categories/categories-page.tsx",
+        "frontend/src/features/categories/category-form.tsx",
+        "frontend/src/features/dashboard/collaborator-dashboard.tsx",
+        "frontend/src/features/dashboard/dashboard-overview.tsx",
+        "frontend/src/features/reservations/admin-reservations-page.tsx",
+        "frontend/src/features/reservations/booking-form.tsx",
+        "frontend/src/features/reservations/collaborator-booking-form.tsx",
+        "frontend/src/features/reservations/own-reservations-page.tsx",
+        "frontend/src/features/reservations/reservation-data.ts",
+        "frontend/src/features/reservations/reservation-status.tsx",
+        "frontend/src/features/reservations/time-slot-grid.tsx",
+        "frontend/src/features/resources/resource-form.tsx",
+        "frontend/src/features/resources/resources-page.tsx",
+        "frontend/src/features/resources/weekly-hours.tsx",
+        "frontend/src/features/user-management/managed-user-form.tsx",
+        "frontend/src/features/user-management/managed-users-page.tsx",
+        "frontend/src/index.css",
+        "scripts/tests/test_validate_sprints.py",
+        "scripts/token_metrics.py",
+        "scripts/validate_sprints.py"
+      ],
+      "blockers": [],
+      "last_updated_at": "2026-12-09T18:39:39.646728+00:00"
+    },
+    "validation": {
+      "commands": [
+        "make validate"
+      ],
+      "passed": null,
+      "results": [
+        {
+          "command": "make validate",
+          "output": "Lint, tipagem, formatação, 10 testes locais, 7 testes Vitest e 47 testes integrados passaram. Playwright falhou em seletores exatos de senha com o marcador na label. Quatro testes smoke passaram; o build final e o teste separado de retomada do scheduler não rodaram nesta tentativa.",
+          "result": "failed",
+          "date": "2026-12-09T18:39:39.646728+00:00",
+          "error_summary": "getByLabel de senha não encontrava o campo porque Playwright incluía o marcador de obrigatoriedade no texto da label."
+        }
+      ]
+    },
+    "review": {
+      "status": "pending",
+      "feedback": []
+    }
+  }
+]

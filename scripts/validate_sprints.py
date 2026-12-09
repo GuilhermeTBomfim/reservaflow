@@ -10,7 +10,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORIES = ("sprints", "in_progress", "analyse", "finished")
-EXPECTED_SPRINTS = set(range(1, 6))
+EXPECTED_SPRINTS = set(range(1, 7))
 
 
 def read_sprints(
@@ -25,7 +25,7 @@ def read_sprints(
     for directory in DIRECTORIES:
         for path in sorted((root / ".AI" / directory).glob("*.json")):
             label = path.relative_to(root).as_posix()
-            match = re.fullmatch(r"sprint-(0[1-5])\.json", path.name)
+            match = re.fullmatch(r"sprint-(0[1-6])\.json", path.name)
             if not match:
                 errors.append(f"{label}: nome de sprint inválido")
                 continue
