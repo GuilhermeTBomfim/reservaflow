@@ -1,0 +1,1598 @@
+commit 4685f2abe57deb2fab280446fe3009c14d72e7ff
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-10T03:21:29-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-10T03:21:29-03:00
+
+    docs(database): add PostgreSQL schema export
+
+ docs/RESERVAFLOW_SCHEMA.sql | 595 ++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 595 insertions(+)
+
+commit c595e9694f741296a2a59322e155ffec23799005
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-10T03:20:46-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-10T03:20:46-03:00
+
+    docs(metrics): relocate consolidated token usage report to docs directory
+
+ .../RELATORIO_METRICAS_RESERVAFLOW.md                  |   0
+ reservaflow-metricas-por-sprint.xlsx                   | Bin 232494 -> 0 bytes
+ 2 files changed, 0 insertions(+), 0 deletions(-)
+
+commit e82303027ced57bdce433907c4f4d63ac766e2ca
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-10T03:20:34-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-10T03:20:34-03:00
+
+    docs(metrics): relocate sprint metrics spreadsheet to docs directory
+
+ docs/reservaflow-metricas-por-sprint.xlsx | Bin 0 -> 232494 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit 065553680e6645d09175b75acbc9bb2b32792770
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-10T03:18:10-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-10T03:18:10-03:00
+
+    docs(delivery): add original approved Sprint 0 boilerplate
+
+ docs/ReservaFlow-Boilerplate.zip | Bin 0 -> 1079663 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit e0733aa5a75655b6c3f826ddad2f3ab3377682d4
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-10T03:18:01-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-10T03:18:01-03:00
+
+    docs: relocate development process documentation
+
+ DEVELOPMENT_PROCESS.md => docs/DEVELOPMENT_PROCESS.md | 0
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit 5aa7338900829ff8179fa64c0f8892b00180a5fb
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-10T03:17:45-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-10T03:17:45-03:00
+
+    chore(metrics): relocate Codex usage records to docs directory
+
+ codex-metrics.jsonl => docs/codex-metrics.jsonl | 0
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit d042ebd85dd901c6310a65f7697242c039d5f775
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-10T03:17:35-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-10T03:17:35-03:00
+
+    docs(ai): add original implementation prompt for technical assessment
+
+ PROMPT_INITIAL.md | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+commit 08f496aa3fccbb41a4368fffa16ec277fde070ee
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-10T03:16:28-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-10T03:16:28-03:00
+
+    docs: reorganize README and remove duplicate instructions
+
+ README.md | 299 ++++++++++++++++++++++++++++++++++++++++++++++----------------
+ 1 file changed, 224 insertions(+), 75 deletions(-)
+
+commit c9425373cedb9c6f464d096e5dd75e678f10d4f0
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-10T02:09:52-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-10T02:09:52-03:00
+
+    chore(metrics): add detailed token usage spreadsheet by sprint
+
+ reservaflow-metricas-por-sprint.xlsx | Bin 0 -> 232494 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit e89040f9677e2158acaa0d860ce04a2e2bdcd762
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-10T02:09:46-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-10T02:09:46-03:00
+
+    docs(metrics): add consolidated AI token usage and execution report
+
+ RELATORIO_METRICAS_RESERVAFLOW.md | 238 ++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 238 insertions(+)
+
+commit 6dc227e9f361dc9d9eb16df55a2ae10a73bb48bc
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-10T02:09:30-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-10T02:09:30-03:00
+
+    docs(ai): add prompt for technical and security audit corrections
+
+ PROMPT_CORRECTION.md | 47 +++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 47 insertions(+)
+
+commit 7be2e0ccd1b27b07bd0637a87eff7be67a445ce6
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-10T02:09:20-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-10T02:09:20-03:00
+
+    docs: document development process and engineering decisions
+
+ DEVELOPMENT_PROCESS.md | 273 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 273 insertions(+)
+
+commit 1f360687316964f17615754cbb8a0d046e96636c
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-10T02:09:13-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-10T02:09:13-03:00
+
+    chore(metrics): add independent Codex token usage records
+
+ codex-metrics.jsonl | 2072 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 2072 insertions(+)
+
+commit 3f8c43c6d16f66faa2db22626581714e0cdc52b2
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T17:34:47-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T17:34:47-03:00
+
+    docs(audit): record remediation results and validation evidence
+
+ .AI/reviews/TECHNICAL_REVIEW.md | 240 ++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 240 insertions(+)
+
+commit b3c4d14ac7d31428671a43256bcac66bd2ed70ae
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T17:34:11-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T17:34:11-03:00
+
+    fix(harness): isolate transient database credentials from the shell
+
+ scripts/test_stack.sh | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+commit ff8248b9e9fa9b569e5921d65abbce6c351940ee
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T17:33:56-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T17:33:56-03:00
+
+    fix(catalog): preserve a single main heading in detail error states
+
+ frontend/e2e/catalog.spec.ts                     | 25 ++++++++++++++++++++++++
+ frontend/src/features/catalog/catalog-detail.tsx |  8 +++++---
+ 2 files changed, 30 insertions(+), 3 deletions(-)
+
+commit 3e6e672b9489f3de9b67ca7574722eb867de0b33
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T17:33:56-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T17:33:56-03:00
+
+    fix(resources): load editor by ID and refresh booking availability
+
+ backend/app/resources/routes.py                    | 13 ++++
+ backend/app/resources/service.py                   |  8 +++
+ backend/tests/test_resources.py                    |  6 ++
+ docs/architecture.md                               |  2 +-
+ frontend/e2e/navigation.spec.ts                    | 49 ++++++++++++++
+ .../src/features/reservations/booking-form.tsx     | 14 +++-
+ frontend/src/features/resources/resources-page.tsx | 75 ++++++++++------------
+ 7 files changed, 122 insertions(+), 45 deletions(-)
+
+commit 39f3f8c3d4ccd4bfcd8e23459316e68efd25cc67
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T17:33:36-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T17:33:36-03:00
+
+    refactor(reservations): isolate transactional persistence primitives
+
+ backend/app/reservations/collaborator_routes.py | 10 +--
+ backend/app/reservations/errors.py              | 14 ++++
+ backend/app/reservations/persistence.py         | 75 +++++++++++++++++++++
+ backend/app/reservations/routes.py              | 10 +--
+ backend/app/reservations/service.py             | 87 +++++--------------------
+ 5 files changed, 118 insertions(+), 78 deletions(-)
+
+commit ad0481f8689f336871eac721207dfd5185461111
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T17:32:11-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T17:32:11-03:00
+
+    docs(metrics): reconcile the final Sprint 5 review
+
+ .AI/metrics/REPORT.md         | 10 +++++-----
+ .AI/metrics/token-usage.jsonl |  2 +-
+ 2 files changed, 6 insertions(+), 6 deletions(-)
+
+commit f6e1f04b81bc1d8da9a232a6e4d67c5e671de287
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T17:32:11-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T17:32:11-03:00
+
+    fix(auth): renew expired access before writes and validate identity
+
+ frontend/src/features/auth/session.test.tsx | 61 +++++++++++++++++++++++++++--
+ frontend/src/features/auth/session.ts       | 50 +++++++++++++++++++----
+ 2 files changed, 101 insertions(+), 10 deletions(-)
+
+commit d90789616641715fa3a0b6e1299ab0b1360f357e
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T17:29:30-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T17:29:30-03:00
+
+    fix(auth): invalidate recovery links on managed email changes
+
+ backend/app/auth/recovery.py        | 21 +++++++++++++--------
+ backend/app/users/administration.py | 13 +++++++++----
+ backend/app/users/profile.py        | 13 +++----------
+ backend/tests/test_recovery.py      | 34 ++++++++++++++++++++++++++++++++++
+ 4 files changed, 59 insertions(+), 22 deletions(-)
+
+commit 2c5d3845218439b2923bcc6fea85182bbbedfd0b
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T17:29:30-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T17:29:30-03:00
+
+    fix(security): update Pillow for safe PNG decoding
+
+ backend/pyproject.toml |  2 +-
+ backend/uv.lock        | 29 +++++++++++++++++------------
+ 2 files changed, 18 insertions(+), 13 deletions(-)
+
+commit b566025d2b1a1ff0d0b4cb6f160464b526e38f14
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T17:08:35-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T17:08:35-03:00
+
+    docs(ai): add execution prompt, technical guidelines and implementation plan
+
+ .AI/references/redesign/PROMPT-IMPLEMENTACAO.md | 115 ++++++++++++++++++++++++
+ PROMPT_EXCUTION.md                              |   4 +
+ PROMPT_TECHNICAL_REVIEW.md                      | 105 ++++++++++++++++++++++
+ 3 files changed, 224 insertions(+)
+
+commit a4e81613121c449d9b143be333ebbc85662788bf
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T17:08:26-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T17:08:26-03:00
+
+    docs(design): add ReservaFlow redesign mockups and HTML prototypes
+
+ .AI/references/redesign/prototipo.html             |  29 +++++++++++++++++++++
+ .AI/references/redesign/telas/01-login.png         | Bin 0 -> 85409 bytes
+ .AI/references/redesign/telas/02-criar-conta.png   | Bin 0 -> 87669 bytes
+ .../redesign/telas/03-recuperar-senha.png          | Bin 0 -> 78101 bytes
+ .AI/references/redesign/telas/04-meu-painel.png    | Bin 0 -> 80250 bytes
+ .AI/references/redesign/telas/05-minha-conta.png   | Bin 0 -> 70263 bytes
+ .AI/references/redesign/telas/06-catalogo.png      | Bin 0 -> 194190 bytes
+ .../redesign/telas/07-detalhe-recurso.png          | Bin 0 -> 257335 bytes
+ .../redesign/telas/08-minhas-reservas.png          | Bin 0 -> 73827 bytes
+ .../redesign/telas/09-detalhe-reserva.png          | Bin 0 -> 70624 bytes
+ .AI/references/redesign/telas/10-reagendamento.png | Bin 0 -> 108362 bytes
+ .../redesign/telas/11-cancelar-reserva.png         | Bin 0 -> 88518 bytes
+ .../redesign/telas/12-dashboard-admin.png          | Bin 0 -> 91646 bytes
+ .AI/references/redesign/telas/13-colaboradores.png | Bin 0 -> 77680 bytes
+ .../redesign/telas/14-novo-colaborador.png         | Bin 0 -> 95206 bytes
+ .../redesign/telas/15-editar-colaborador.png       | Bin 0 -> 94801 bytes
+ .../redesign/telas/16-desativar-colaborador.png    | Bin 0 -> 91636 bytes
+ .AI/references/redesign/telas/17-categorias.png    | Bin 0 -> 68838 bytes
+ .../redesign/telas/18-nova-categoria.png           | Bin 0 -> 83754 bytes
+ .../redesign/telas/19-editar-categoria.png         | Bin 0 -> 83438 bytes
+ .../redesign/telas/20-desativar-categoria.png      | Bin 0 -> 84759 bytes
+ .AI/references/redesign/telas/21-recursos.png      | Bin 0 -> 73839 bytes
+ .AI/references/redesign/telas/22-novo-recurso.png  | Bin 0 -> 132171 bytes
+ .../redesign/telas/23-editar-recurso.png           | Bin 0 -> 157213 bytes
+ .../redesign/telas/24-desativar-recurso.png        | Bin 0 -> 87437 bytes
+ .../redesign/telas/25-reservas-admin-vazio.png     | Bin 0 -> 61036 bytes
+ .../redesign/telas/26-reservas-admin-historico.png | Bin 0 -> 83249 bytes
+ .../redesign/telas/27-nova-reserva-admin.png       | Bin 0 -> 98360 bytes
+ .../telas/28-nova-reserva-admin-horarios.png       | Bin 0 -> 97658 bytes
+ .../redesign/telas/29-cancelar-reserva-admin.png   | Bin 0 -> 92680 bytes
+ .../redesign/telas/30-dashboard-master.png         | Bin 0 -> 96873 bytes
+ .../redesign/telas/31-administradores.png          | Bin 0 -> 70862 bytes
+ .../redesign/telas/32-novo-administrador.png       | Bin 0 -> 90902 bytes
+ .../redesign/telas/33-editar-administrador.png     | Bin 0 -> 89854 bytes
+ .../redesign/telas/34-desativar-administrador.png  | Bin 0 -> 86808 bytes
+ .../redesign/telas/35-minha-conta-admin.png        | Bin 0 -> 71785 bytes
+ .AI/references/redesign/telas/mobile-01-login.png  | Bin 0 -> 31178 bytes
+ .../redesign/telas/mobile-02-criar-conta.png       | Bin 0 -> 34167 bytes
+ .../redesign/telas/mobile-04-meu-painel.png        | Bin 0 -> 58904 bytes
+ .../redesign/telas/mobile-06-catalogo.png          | Bin 0 -> 154167 bytes
+ .../redesign/telas/mobile-07-detalhe-recurso.png   | Bin 0 -> 165178 bytes
+ .../redesign/telas/mobile-10-reagendamento.png     | Bin 0 -> 88261 bytes
+ .../redesign/telas/mobile-23-editar-recurso.png    | Bin 0 -> 130892 bytes
+ 43 files changed, 29 insertions(+)
+
+commit a01c2ee85c50bd19adb06ed4a5107a301cdc43d1
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T17:07:35-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T17:07:35-03:00
+
+    docs(sprint): fechar a Sprint 6 de redesign
+    
+    Registra a aprovação do desenvolvedor e a validação da versão
+    aprovada. Move o manifesto da Sprint 6 para finished e atualiza
+    o registro de fechamento e as métricas sanitizadas.
+
+ .AI/{analyse => finished}/sprint-06.json | 29 ++++++++++++++++++++---------
+ .AI/metrics/REPORT.md                    |  9 +++++----
+ .AI/metrics/token-usage.jsonl            |  1 +
+ .AI/planning/SPRINT-06.md                | 12 +++++++++---
+ 4 files changed, 35 insertions(+), 16 deletions(-)
+
+commit 6b56b9727f6b68ab74b8d5295dad03e648e36273
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T17:02:58-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T17:02:58-03:00
+
+    docs(sprint): registrar atualização do frontend local
+    
+    Registra a substituição do contêiner antigo pela imagem validada
+    e a verificação dos assets e do espaçamento no cadastro público.
+
+ .AI/analyse/sprint-06.json    | 17 ++++++++++++++---
+ .AI/metrics/REPORT.md         |  9 +++++----
+ .AI/metrics/token-usage.jsonl |  1 +
+ 3 files changed, 20 insertions(+), 7 deletions(-)
+
+commit 456e5551c8b14e69df19e67f64fe933336ef28b0
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T16:59:41-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T16:59:41-03:00
+
+    fix(frontend): separar ações dos demais formulários
+    
+    Padroniza a separação visual entre campos e ações na criação e
+    edição de recursos, no perfil, na conta e nas reservas. Usa um
+    rodapé fora do corpo rolável na nova reserva administrativa.
+    
+    Registra o feedback e a validação da Sprint 6.
+
+ .AI/analyse/sprint-06.json                         | 31 ++++++++++--
+ .AI/metrics/REPORT.md                              |  9 ++--
+ .AI/metrics/token-usage.jsonl                      |  1 +
+ frontend/src/features/account/profile-form.tsx     | 18 ++++---
+ frontend/src/features/auth/auth-layout.tsx         | 22 ++++----
+ frontend/src/features/auth/auth-pages.tsx          |  2 +
+ .../src/features/reservations/booking-form.tsx     | 59 ++++++++++++----------
+ .../reservations/collaborator-booking-form.tsx     |  4 +-
+ frontend/src/features/resources/resource-form.tsx  |  4 +-
+ frontend/src/index.css                             |  4 ++
+ 10 files changed, 99 insertions(+), 55 deletions(-)
+
+commit 022ff314748dc77c0e1f0d14de9d347febb30a86
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T16:52:41-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T16:52:41-03:00
+
+    fix(frontend): separar rodapé dos modais de cadastro e edição
+    
+    Mantém as ações fora do corpo rolável nos formulários de contas e
+    categorias, com espaço após os campos e textos de ajuda. Preserva o
+    envio do formulário por associação nativa do botão Salvar.
+    
+    Valida abertura, espaçamento e rolagem dos modais de administrador
+    em desktop e celular e registra o feedback da Sprint 6.
+
+ .AI/analyse/sprint-06.json                         |  24 ++++-
+ .AI/metrics/REPORT.md                              |   9 +-
+ .AI/metrics/token-usage.jsonl                      |   1 +
+ frontend/e2e/administrators.spec.ts                |  27 ++++-
+ frontend/src/components/ui/form-dialog.tsx         |  46 ++++++++-
+ .../src/features/categories/categories-page.tsx    |  84 ++++++++--------
+ frontend/src/features/categories/category-form.tsx |  63 ++++++------
+ .../features/user-management/managed-user-form.tsx | 110 +++++++++++----------
+ .../user-management/managed-users-page.tsx         |  92 ++++++++---------
+ 9 files changed, 269 insertions(+), 187 deletions(-)
+
+commit 74a9c803bd2a2c9c1ba47a3f390cf450ab46dc36
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T16:45:44-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T16:45:44-03:00
+
+    fix(frontend): afastar o rodapé dos modais do conteúdo
+    
+    Acrescenta 12 px de margem superior ao rodapé compartilhado e
+    registra a verificação visual e a suíte da Sprint 6 após o feedback.
+
+ .AI/analyse/sprint-06.json                 | 38 +++++++++++++++++++++++++-----
+ .AI/metrics/REPORT.md                      |  9 +++----
+ .AI/metrics/token-usage.jsonl              |  1 +
+ frontend/src/components/ui/form-dialog.tsx |  4 ++--
+ 4 files changed, 40 insertions(+), 12 deletions(-)
+
+commit ab354817c1ec2fd154334ad13d1b4245868afeaa
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T16:32:06-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T16:32:06-03:00
+
+    feat(frontend): implementar redesign do ReservaFlow
+    
+    Aplica o tema índigo às telas públicas, ao shell e às jornadas de
+    colaboradores, administradores e master. Organiza destinos por perfil
+    e reúne Minha conta e Sair no rodapé da navegação.
+    
+    Move o reagendamento e a edição de recursos para páginas dedicadas,
+    reutilizando os fluxos de atualização, disponibilidade e upload.
+    Padroniza formulários, estados, tabelas e horários em pt-BR.
+    
+    Inclui as verificações das novas rotas e a evidência de validação
+    da Sprint 6 para revisão humana.
+
+ .AI/{in_progress => analyse}/sprint-06.json        |  51 ++-
+ .AI/metrics/REPORT.md                              |   8 +-
+ .AI/metrics/token-usage.jsonl                      |   1 +
+ .AI/planning/SPRINT-06.md                          |   8 +
+ README.md                                          |  16 +-
+ docs/architecture.md                               |   6 +
+ frontend/e2e/administrators.spec.ts                |   7 +-
+ frontend/e2e/auth.spec.ts                          |  50 +--
+ frontend/e2e/catalog.spec.ts                       |  55 ++-
+ frontend/e2e/categories.spec.ts                    |   7 +-
+ frontend/e2e/collaborators.spec.ts                 |   7 +-
+ frontend/e2e/navigation.spec.ts                    |  38 +-
+ frontend/e2e/profile.spec.ts                       |  14 +-
+ frontend/src/App.test.tsx                          |   7 +-
+ frontend/src/App.tsx                               |  31 +-
+ frontend/src/components/layout/app-shell.tsx       | 194 ++++++----
+ frontend/src/components/layout/navigation.ts       |  15 +-
+ frontend/src/components/ui/avatar.tsx              |  28 ++
+ frontend/src/components/ui/card.tsx                |   2 +-
+ frontend/src/components/ui/data-table.tsx          |  15 +-
+ frontend/src/components/ui/date-field.tsx          |  44 +++
+ frontend/src/components/ui/form-dialog.tsx         | 102 ++++--
+ frontend/src/components/ui/input-field.tsx         |  65 +++-
+ frontend/src/components/ui/metric-card.tsx         |  34 ++
+ frontend/src/components/ui/page-header.tsx         |  27 ++
+ frontend/src/components/ui/status-badge.tsx        |  49 +++
+ frontend/src/features/account/account-page.tsx     |  68 ++--
+ frontend/src/features/account/profile-form.tsx     |  30 +-
+ frontend/src/features/auth/auth-layout.tsx         |  91 ++---
+ frontend/src/features/auth/auth-pages.tsx          |  19 +-
+ frontend/src/features/catalog/catalog-detail.tsx   |  35 +-
+ frontend/src/features/catalog/catalog-page.tsx     |  60 ++--
+ .../src/features/categories/categories-page.tsx    |  71 ++--
+ frontend/src/features/categories/category-form.tsx |   5 +-
+ .../features/dashboard/collaborator-dashboard.tsx  |  84 ++++-
+ .../src/features/dashboard/dashboard-overview.tsx  |  25 +-
+ .../src/features/dashboard/reservation-chart.tsx   |  10 +-
+ .../reservations/admin-reservations-page.tsx       |  68 ++--
+ .../src/features/reservations/booking-form.tsx     |  77 ++--
+ .../reservations/collaborator-booking-form.tsx     |  81 ++---
+ .../reservations/own-reservations-page.tsx         | 259 ++++++++------
+ .../src/features/reservations/reservation-data.ts  |  11 +-
+ .../features/reservations/reservation-status.tsx   |  25 +-
+ .../src/features/reservations/time-slot-grid.tsx   |  39 ++
+ frontend/src/features/resources/resource-form.tsx  | 396 ++++++++++++---------
+ frontend/src/features/resources/resources-page.tsx | 366 ++++++++++++-------
+ frontend/src/features/resources/weekly-hours.tsx   |  93 +++--
+ .../features/user-management/managed-user-form.tsx |  10 +-
+ .../user-management/managed-users-page.tsx         |  74 ++--
+ frontend/src/index.css                             |  98 +++--
+ 50 files changed, 1878 insertions(+), 1098 deletions(-)
+
+commit 5571ead396e65d3c1fbf743cbf97dd2cbe7f1ec8
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T15:44:46-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T15:44:46-03:00
+
+    chore(harness): registrar a Sprint 6 de redesign
+    
+    Inclui o manifesto do redesign e habilita a Sprint 6 na validação
+    de dependências e no coletor sanitizado de métricas.
+
+ .AI/in_progress/sprint-06.json         | 112 +++++++++++++++++++++++++++++++++
+ .AI/planning/SPRINT-06.md              |   9 +++
+ scripts/tests/test_validate_sprints.py |   6 +-
+ scripts/token_metrics.py               |   2 +-
+ scripts/validate_sprints.py            |   4 +-
+ 5 files changed, 127 insertions(+), 6 deletions(-)
+
+commit 67732cd96fdc569a3a3a4b2b58436a5fe14dc3a0
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T15:25:51-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T15:25:51-03:00
+
+    docs(sprint): close approved Sprint 5
+    
+    Record human approval for the delivery and archive the sprint after the full closing validation. Consolidate completed implementation metrics and document the reproducible clean-install and demo seed checks.
+
+ .AI/{analyse => finished}/sprint-05.json | 37 +++++++++++++++++++++-----------
+ .AI/metrics/REPORT.md                    | 13 +++++------
+ .AI/metrics/token-usage.jsonl            |  3 ++-
+ .AI/planning/SPRINT-05.md                | 17 +++++++++++++++
+ 4 files changed, 51 insertions(+), 19 deletions(-)
+
+commit 9f6846b8f43a5dc93d6309353e30e0b48029aa54
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T15:20:08-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T15:20:08-03:00
+
+    docs(delivery): prepare Sprint 5 for final review
+    
+    Record approval of the demo seed and document module boundaries, API routes and reservation consistency rules. Verify the full suite from a fresh checkout and the idempotent seed against a separate disposable database.
+    
+    Consolidate completed execution metrics and move DEL-501 to human review, preserving the approved scope and the user’s unrelated files.
+
+ .AI/{in_progress => analyse}/sprint-05.json | 84 +++++++++++++++++++++++------
+ .AI/metrics/REPORT.md                       | 11 ++--
+ .AI/metrics/token-usage.jsonl               |  3 +-
+ README.md                                   |  4 ++
+ docs/architecture.md                        | 23 ++++++++
+ 5 files changed, 102 insertions(+), 23 deletions(-)
+
+commit 25ee8404f04f8bc06ac67c1bc6dee051fee3f250
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T14:47:30-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T14:47:30-03:00
+
+    feat(demo): add an idempotent local seed
+    
+    Populate the isolated demo database with deterministic resource and reservation data anchored to the first run. Reuse master provisioning within the seed transaction and reject external identifiers before writing.
+    
+    Verify concurrent and repeated runs, rollover, rollback, and conflict protection against PostgreSQL. Record the Makefile smoke and E2E results, then send SEED-501 to human review.
+
+ .AI/in_progress/sprint-05.json  | 144 ++++++++++++++++++++++
+ .AI/metrics/REPORT.md           |  14 ++-
+ .AI/metrics/token-usage.jsonl   |   3 +-
+ .AI/sprints/sprint-05.json      |  89 --------------
+ Makefile                        |   3 +-
+ README.md                       |  24 +++-
+ backend/app/auth/bootstrap.py   |  24 ++--
+ backend/app/demo_seed.py        | 264 ++++++++++++++++++++++++++++++++++++++++
+ backend/tests/test_demo_seed.py | 200 ++++++++++++++++++++++++++++++
+ 9 files changed, 655 insertions(+), 110 deletions(-)
+
+commit ccc6d7e3705e33a68a2feacca6b4c766fc33fde8
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T14:32:43-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T14:32:43-03:00
+
+    docs(sprint): close approved Sprint 4
+    
+    Record human approval for JOB-401 and archive the sprint after the full validation suite. Document PostgreSQL recovery with the API stopped and consolidate sanitized implementation metrics.
+
+ .AI/{analyse => finished}/sprint-04.json | 36 +++++++++++++++++++++-----------
+ .AI/metrics/REPORT.md                    | 13 ++++++------
+ .AI/metrics/token-usage.jsonl            |  3 ++-
+ .AI/planning/SPRINT-04.md                | 15 +++++++++++++
+ 4 files changed, 48 insertions(+), 19 deletions(-)
+
+commit edaa61c8dbe264d60330eedf4736fbef82828afa
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T14:24:51-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T14:24:51-03:00
+
+    feat(reservations): finalize expired bookings on a schedule
+    
+    Run the minute cron in the existing scheduler service using the backend image and a direct PostgreSQL connection. Commit status and updated_at together, preserve canceled and ongoing bookings, and log sanitized outcomes.
+    
+    Verify the database time boundary, idempotent retries, transactional rollback and recovery after a Compose restart with the API stopped. Record the full Sprint 4 validation and move JOB-401 to human review.
+
+ .AI/analyse/sprint-04.json                     | 130 +++++++++++++++
+ .AI/metrics/REPORT.md                          |  11 +-
+ .AI/metrics/token-usage.jsonl                  |   2 +
+ .AI/sprints/sprint-04.json                     |  49 ------
+ README.md                                      |  10 +-
+ backend/.dockerignore                          |   1 +
+ backend/Dockerfile                             |  11 ++
+ backend/app/reservations/finalize.py           |  46 +++++
+ backend/scheduler.crontab                      |   1 +
+ backend/tests/test_reservation_finalization.py | 221 +++++++++++++++++++++++++
+ docker-compose.yml                             |   5 +-
+ scripts/test_stack.sh                          |   9 +-
+ 12 files changed, 436 insertions(+), 60 deletions(-)
+
+commit 8b8d10f131f6addf1cadcfc3877fb9aadee5c2b0
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T14:07:14-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T14:07:14-03:00
+
+    docs(sprint): close approved Sprint 3
+    
+    Record final human approval for the collaborator catalog correction and archive all four Sprint 3 tasks after the full validation suite. Preserve review history and record sanitized execution metrics.
+
+ .AI/{analyse => finished}/sprint-03.json | 70 ++++++++++++++++++++++++--------
+ .AI/metrics/REPORT.md                    | 13 +++---
+ .AI/metrics/token-usage.jsonl            |  3 +-
+ .AI/planning/SPRINT-03.md                | 13 ++++++
+ 4 files changed, 75 insertions(+), 24 deletions(-)
+
+commit a17875b23955c2f46b4e33593d4f996bd221602f
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T13:58:48-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T13:58:48-03:00
+
+    fix(catalog): use explicit 24-hour availability input
+    
+    Normalize catalog start times before querying and refresh availability when an applied filter is repeated. Cover the reported opening-hour search on December 22 with PostgreSQL and Chromium regression tests.
+    
+    Record the explicit approval of COL-304 and return the corrected catalog and Sprint 3 to human review.
+
+ .AI/analyse/sprint-03.json                     | 63 ++++++++++++++++++++------
+ .AI/metrics/REPORT.md                          | 12 +++--
+ .AI/metrics/token-usage.jsonl                  |  4 +-
+ README.md                                      |  2 +-
+ backend/tests/test_reservations.py             | 38 ++++++++++++++++
+ frontend/e2e/catalog.spec.ts                   | 19 +++++++-
+ frontend/src/features/catalog/catalog-page.tsx | 49 +++++++++++++++++---
+ 7 files changed, 159 insertions(+), 28 deletions(-)
+
+commit a44fee1ffe71a8c9eadff4b71f906c751e68ada6
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T13:05:41-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T13:05:41-03:00
+
+    test(sprint): complete collaborator regression coverage
+    
+    Verify role and ownership checks on direct routes, competing reschedules in PostgreSQL, and keyboard and responsive behavior across authentication, catalog, reservations, and profile.
+    
+    Document the visual review checklist and submit COL-304 and Sprint 3 for human review after make validate passes.
+
+ .AI/{in_progress => analyse}/sprint-03.json | 77 ++++++++++++++++++++++++-----
+ .AI/metrics/REPORT.md                       | 13 ++---
+ .AI/metrics/token-usage.jsonl               |  3 +-
+ README.md                                   | 15 +++++-
+ backend/tests/test_reservations.py          | 47 ++++++++++++++++++
+ frontend/e2e/auth.spec.ts                   | 37 +++++++++++---
+ frontend/e2e/catalog.spec.ts                | 48 ++++++++++++------
+ frontend/e2e/navigation.spec.ts             | 11 ++++-
+ frontend/e2e/profile.spec.ts                | 12 ++---
+ frontend/e2e/responsive.ts                  | 13 +++++
+ 10 files changed, 226 insertions(+), 50 deletions(-)
+
+commit cf1a670d26a81c742f2d1cd922360fa14ca567eb
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T13:00:29-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T13:00:29-03:00
+
+    fix(catalog): find availability across the selected day
+    
+    Allow searching by date without an exact start time. Match open slots against each resource policy before paginating, and keep explicit-time searches precise.
+    
+    Verify date-only filtering and full-day reservation conflicts, record the approved collaborator dashboard, and return COL-301 to human review.
+
+ .AI/in_progress/sprint-03.json                 | 80 ++++++++++++++++++++------
+ README.md                                      |  2 +-
+ backend/app/resources/catalog.py               | 77 +++++++++++++++++--------
+ backend/app/resources/catalog_routes.py        |  8 +--
+ backend/tests/test_reservations.py             | 51 +++++++++++++++-
+ frontend/e2e/catalog.spec.ts                   | 12 +++-
+ frontend/src/features/catalog/catalog-page.tsx | 13 ++---
+ 7 files changed, 182 insertions(+), 61 deletions(-)
+
+commit c1fe37cafb3c275b28136d73fb1213044633f6ad
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T12:47:27-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T12:47:27-03:00
+
+    feat(dashboard): add collaborator reservation overview
+    
+    Scope dashboard metrics and reservation summaries to the signed-in collaborator. Keep counts and lists on one PostgreSQL snapshot and treat elapsed reserved periods as finished.
+    
+    Add the dashboard to the collaborator menu with booking and shared profile access. Verify data isolation, status boundaries, and responsive navigation before submitting COL-303 for human review.
+
+ .AI/in_progress/sprint-03.json                     | 102 +++++++++++-
+ .AI/metrics/REPORT.md                              |  11 +-
+ .AI/metrics/token-usage.jsonl                      |   3 +-
+ README.md                                          |   4 +
+ backend/app/dashboard/routes.py                    |  21 ++-
+ backend/app/dashboard/schemas.py                   |  20 +++
+ backend/app/dashboard/service.py                   |  71 ++++++++-
+ backend/app/main.py                                |   2 +
+ backend/tests/test_dashboard.py                    | 119 ++++++++++++++
+ frontend/e2e/auth.spec.ts                          |   1 +
+ frontend/e2e/catalog.spec.ts                       |  29 +++-
+ frontend/src/App.tsx                               |   9 ++
+ frontend/src/components/layout/navigation.ts       |  13 +-
+ .../features/dashboard/collaborator-dashboard.tsx  | 173 +++++++++++++++++++++
+ 14 files changed, 557 insertions(+), 21 deletions(-)
+
+commit 0bca2a56343be4a49d351ca0c13e4d9b1947353c
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T12:42:32-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T12:42:32-03:00
+
+    docs(sprint): record approval of collaborator catalog and reservations
+    
+    Record the explicit approval of COL-301 and COL-302 and start the collaborator dashboard with both prerequisites approved.
+
+ .AI/in_progress/sprint-03.json | 53 ++++++++++++++++++++++++------------------
+ 1 file changed, 31 insertions(+), 22 deletions(-)
+
+commit 010838fa1af71eae078d2c37ba02b3b6d13f1f6f
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T12:36:56-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T12:36:56-03:00
+
+    feat(reservations): enable collaborator self-service booking
+    
+    Scope reservation reads and mutations to the authenticated collaborator. Reuse booking policy and PostgreSQL overlap protection to reschedule the same record atomically.
+    
+    Connect catalog availability to booking creation and add reservation history, detail, rescheduling, and cancellation. Record the local catalog refresh and Sprint 3 validation for human review.
+
+ .AI/in_progress/sprint-03.json                     | 138 ++++++-
+ .AI/metrics/REPORT.md                              |  11 +-
+ .AI/metrics/token-usage.jsonl                      |   3 +-
+ README.md                                          |   8 +-
+ backend/app/main.py                                |   4 +
+ backend/app/reservations/collaborator_routes.py    | 139 +++++++
+ backend/app/reservations/routes.py                 |  48 ++-
+ backend/app/reservations/service.py                | 256 +++++++++----
+ backend/tests/test_reservations.py                 |  88 +++++
+ frontend/e2e/auth.spec.ts                          |   1 +
+ frontend/e2e/catalog.spec.ts                       |  68 +++-
+ frontend/src/App.tsx                               |  20 +
+ frontend/src/components/layout/navigation.ts       |   9 +-
+ frontend/src/features/catalog/catalog-detail.tsx   | 181 ++--------
+ .../reservations/collaborator-booking-form.tsx     | 313 ++++++++++++++++
+ .../features/reservations/own-reservation-data.ts  |  44 +++
+ .../reservations/own-reservations-page.tsx         | 401 +++++++++++++++++++++
+ .../src/features/reservations/reservation-data.ts  |   4 +-
+ 18 files changed, 1479 insertions(+), 257 deletions(-)
+
+commit bec10520e990e3aacfe93946c5aaab9fc2544fd6
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T12:17:29-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T12:17:29-03:00
+
+    feat(catalog): add collaborator resource discovery
+    
+    List active resources with paginated name, category and availability filters. Reuse the booking policy and overlap rules for resource details and time selection.
+    
+    Cover authenticated image access, booking filter boundaries and keyboard selection in the isolated test stack. Record validation and submit COL-301 for human review.
+
+ .AI/in_progress/sprint-03.json                     | 313 +++++++++++++++++++
+ .AI/metrics/REPORT.md                              |   8 +-
+ .AI/metrics/token-usage.jsonl                      |   1 +
+ .AI/sprints/sprint-03.json                         | 196 ------------
+ README.md                                          |   8 +-
+ backend/app/main.py                                |   2 +
+ backend/app/reservations/service.py                |  34 ++-
+ backend/app/resources/catalog.py                   |  83 ++++++
+ backend/app/resources/catalog_routes.py            | 109 +++++++
+ backend/app/resources/routes.py                    |   8 +-
+ backend/app/resources/service.py                   |  15 +-
+ backend/tests/test_reservations.py                 |  80 +++++
+ backend/tests/test_resources.py                    |   9 +
+ frontend/e2e/auth.spec.ts                          |   5 +-
+ frontend/e2e/catalog.spec.ts                       | 117 ++++++++
+ frontend/src/App.tsx                               |  18 ++
+ frontend/src/components/layout/navigation.ts       |   7 +
+ frontend/src/features/catalog/catalog-data.ts      |  34 +++
+ frontend/src/features/catalog/catalog-detail.tsx   | 244 +++++++++++++++
+ frontend/src/features/catalog/catalog-page.tsx     | 331 +++++++++++++++++++++
+ frontend/src/features/resources/resource-image.tsx |   8 +-
+ scripts/test_stack.sh                              |   4 +-
+ 22 files changed, 1410 insertions(+), 224 deletions(-)
+
+commit 356e77d03d5605ca2dda527f89113ab19fe78c74
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T12:03:45-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T12:03:45-03:00
+
+    docs(sprint): close approved Sprint 2
+    
+    Record human approval for the remaining administrative screens and archive all eight tasks after the full validation suite. Preserve the review history and record sanitized execution metrics.
+
+ .AI/{analyse => finished}/sprint-02.json | 161 ++++++++++++++++++++++---------
+ .AI/metrics/REPORT.md                    |  13 +--
+ .AI/metrics/token-usage.jsonl            |   3 +-
+ .AI/planning/SPRINT-02.md                |  13 +++
+ 4 files changed, 138 insertions(+), 52 deletions(-)
+
+commit f3045a1fca0b724e27846e8a158220fbec0a56b0
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T09:15:13-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T09:15:13-03:00
+
+    feat(dashboard): add administrative dashboard and sprint review
+    
+    Show local-day reservation totals, upcoming bookings, and a seven-day chart for administrators. Keep reservation options and management pagination in separate caches.
+    
+    Record final suite and local master browser verification and move Sprint 2 to human review.
+
+ .AI/{in_progress => analyse}/sprint-02.json        | 106 ++++-
+ .AI/metrics/REPORT.md                              |  11 +-
+ .AI/metrics/token-usage.jsonl                      |   3 +-
+ README.md                                          |   4 +
+ backend/app/dashboard/__init__.py                  |   0
+ backend/app/dashboard/routes.py                    |  18 +
+ backend/app/dashboard/schemas.py                   |  32 ++
+ backend/app/dashboard/service.py                   | 113 ++++++
+ backend/app/main.py                                |   2 +
+ .../versions/0007_dashboard_period_index.py        |  16 +
+ backend/tests/test_dashboard.py                    | 147 +++++++
+ frontend/e2e/navigation.spec.ts                    |  68 +++-
+ frontend/package-lock.json                         | 442 ++++++++++++++++++---
+ frontend/package.json                              |   2 +
+ frontend/src/features/account/account-page.tsx     |   7 +-
+ .../src/features/dashboard/dashboard-overview.tsx  | 178 +++++++++
+ .../src/features/dashboard/reservation-chart.tsx   |  79 ++++
+ .../reservations/admin-reservations-page.tsx       |   3 +-
+ .../src/features/reservations/reservation-data.ts  |   4 +
+ frontend/src/features/resources/resources-page.tsx |   4 +
+ .../user-management/managed-users-page.tsx         |  12 +
+ 21 files changed, 1178 insertions(+), 73 deletions(-)
+
+commit 61b647a9094551eba10fb29782b4036c81688e53
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T09:04:28-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T09:04:28-03:00
+
+    feat(reservations): add administrative booking interface
+    
+    Implement ADM-205 with collaborator history, available slots, booking and cancellation. Refresh availability after a real conflict while preserving the form, and verify the workflow in Playwright.
+
+ .AI/in_progress/sprint-02.json                     |  91 ++++-
+ README.md                                          |   7 +-
+ frontend/e2e/navigation.spec.ts                    |  85 +++-
+ frontend/src/App.tsx                               |   9 +
+ frontend/src/components/layout/navigation.ts       |   2 +
+ .../reservations/admin-reservations-page.tsx       | 348 ++++++++++++++++
+ .../src/features/reservations/booking-form.tsx     | 446 +++++++++++++++++++++
+ .../src/features/reservations/reservation-data.ts  | 109 +++++
+ .../features/reservations/reservation-status.tsx   |  26 ++
+ 9 files changed, 1095 insertions(+), 28 deletions(-)
+
+commit 25fc2157afa20d14fc00e54dd7acdeeab779df41
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T08:56:55-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T08:56:55-03:00
+
+    docs(sprint): approve administrative reservation core
+    
+    Record explicit RES-201 approval and open ADM-205. DASH-201 also becomes eligible independently.
+
+ .AI/in_progress/sprint-02.json | 34 +++++++++++++++++++++-------------
+ 1 file changed, 21 insertions(+), 13 deletions(-)
+
+commit 2d7f62ff390a92388fbd1883571e1c71325f6dd4
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T02:39:08-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T02:39:08-03:00
+
+    feat(reservations): add administrative booking core
+    
+    Implement RES-201 with availability in America/Bahia, authorized booking and cancellation, resource and collaborator transaction guards, and a PostgreSQL GiST constraint for half-open reservation periods. Verify migration permissions and concurrent writes against PostgreSQL, retain historical reservations, and exercise the resource guard in Playwright.
+
+ .AI/in_progress/sprint-02.json                     | 112 ++++-
+ .AI/metrics/REPORT.md                              |  13 +-
+ .AI/metrics/token-usage.jsonl                      |   3 +-
+ README.md                                          |  17 +-
+ backend/app/main.py                                |   2 +
+ backend/app/reservations/__init__.py               |   0
+ backend/app/reservations/models.py                 |  44 ++
+ backend/app/reservations/policy.py                 | 129 ++++++
+ backend/app/reservations/routes.py                 | 214 +++++++++
+ backend/app/reservations/service.py                | 248 +++++++++++
+ backend/app/resources/routes.py                    |  14 +-
+ backend/app/resources/service.py                   |  29 +-
+ backend/migrations/versions/0006_reservations.py   | 113 +++++
+ backend/tests/test_identity.py                     |   1 +
+ backend/tests/test_reservations.py                 | 476 +++++++++++++++++++++
+ frontend/e2e/navigation.spec.ts                    |  77 +++-
+ frontend/src/features/resources/resources-page.tsx |   8 +-
+ 17 files changed, 1466 insertions(+), 34 deletions(-)
+
+commit f5c1b19370d2fa61b9e247e9ee290a24be7ae0c0
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T02:29:21-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T02:29:21-03:00
+
+    docs(sprint): approve resource management review
+    
+    Record the developer's approval of ADM-204 after the image upload correction and start the now-eligible RES-201.
+
+ .AI/in_progress/sprint-02.json | 31 ++++++++++++++++++++-----------
+ 1 file changed, 20 insertions(+), 11 deletions(-)
+
+commit 5e434117c93cd5dab1a4706321dcb0cbb9830a9b
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-09T02:22:50-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-09T02:22:50-03:00
+
+    fix(resources): preview and persist uploaded images
+    
+    Address the ADM-204 review feedback with a file picker and immediate preview. Validate image content, persist it with resource updates, and keep the previous image when an edit does not replace it. Verify authenticated reads and the desktop and mobile preview in Playwright.
+
+ .AI/in_progress/sprint-02.json                     | 97 ++++++++++++++++++++--
+ .AI/metrics/REPORT.md                              | 14 ++--
+ .AI/metrics/token-usage.jsonl                      |  4 +-
+ README.md                                          |  4 +-
+ backend/app/resources/images.py                    | 46 ++++++++++
+ backend/app/resources/models.py                    |  3 +
+ backend/app/resources/routes.py                    | 64 ++++++++++++--
+ backend/app/resources/service.py                   | 37 ++++++++-
+ backend/migrations/versions/0005_resource_image.py | 33 ++++++++
+ backend/pyproject.toml                             |  1 +
+ backend/tests/test_resources.py                    | 66 +++++++++++++++
+ backend/uv.lock                                    | 19 +++++
+ frontend/e2e/navigation.spec.ts                    | 26 +++++-
+ frontend/src/features/resources/resource-data.ts   | 50 ++++-------
+ frontend/src/features/resources/resource-form.tsx  | 74 +++++++++++++++--
+ frontend/src/features/resources/resource-image.tsx | 46 ++++++++++
+ frontend/src/features/resources/resources-page.tsx | 34 +++++---
+ 17 files changed, 535 insertions(+), 83 deletions(-)
+
+commit b6d9c33ecbb5279947d2e60a167246a87134536a
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T22:28:53-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T22:28:53-03:00
+
+    feat(resources): manage resource policies and weekly hours
+    
+    Implement ADM-204 with authorized resource management, booking policy validation, and one weekly window per selected day. Coordinate resource edits with category deactivation and verify the invariants in PostgreSQL. Add the responsive administration form, check the live local menu, and submit the task for review.
+
+ .AI/in_progress/sprint-02.json                     | 131 +++++-
+ .AI/metrics/REPORT.md                              |  13 +-
+ .AI/metrics/token-usage.jsonl                      |   3 +-
+ README.md                                          |   8 +-
+ backend/app/main.py                                |   2 +
+ backend/app/resources/models.py                    |  39 +-
+ backend/app/resources/routes.py                    | 231 +++++++++++
+ backend/app/resources/service.py                   | 132 ++++++
+ .../versions/0004_resource_availability.py         |  35 ++
+ backend/tests/conftest.py                          |  25 ++
+ backend/tests/test_auth.py                         |  22 -
+ backend/tests/test_identity.py                     |   1 +
+ backend/tests/test_resources.py                    | 258 ++++++++++++
+ frontend/e2e/navigation.spec.ts                    |  93 ++++-
+ frontend/src/App.tsx                               |   9 +
+ frontend/src/components/layout/navigation.ts       |   2 +
+ frontend/src/components/ui/form-dialog.tsx         |  10 +-
+ .../src/features/categories/categories-page.tsx    |   3 +
+ frontend/src/features/resources/resource-data.ts   | 190 +++++++++
+ frontend/src/features/resources/resource-form.tsx  | 265 ++++++++++++
+ frontend/src/features/resources/resources-page.tsx | 445 +++++++++++++++++++++
+ frontend/src/features/resources/weekly-hours.tsx   | 139 +++++++
+ 22 files changed, 2010 insertions(+), 46 deletions(-)
+
+commit cb99dd54c4acccdffa62ddf70f8aa104d78d7209
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T22:17:20-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T22:17:20-03:00
+
+    docs(sprint): record Sprint 2 review approvals
+    
+    Record the developer's approval of the updated ADM-201, ADM-202, ADM-203 and USR-201 review and open ADM-204.
+
+ .AI/in_progress/sprint-02.json | 85 ++++++++++++++++++++++++++----------------
+ 1 file changed, 53 insertions(+), 32 deletions(-)
+
+commit 94c8806f0c27be28a0e17b08219ad993b9f8a004
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T22:09:01-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T22:09:01-03:00
+
+    fix(navigation): expose management pages by account role
+    
+    Address the Sprint 2 review feedback by showing role-specific sidebar and mobile links and rendering actionable destinations on the administration page. Verify login, the server authorization response, navigation, and page contents at desktop and mobile widths in one Playwright session. Revalidate the affected tasks and return them to human review.
+
+ .AI/in_progress/sprint-02.json                     | 408 +++++++++++++++++++--
+ .AI/metrics/REPORT.md                              |  13 +-
+ .AI/metrics/token-usage.jsonl                      |   3 +-
+ README.md                                          |   2 +
+ frontend/e2e/administrators.spec.ts                |  10 +-
+ frontend/e2e/auth.spec.ts                          |  26 +-
+ frontend/e2e/categories.spec.ts                    |  10 +-
+ frontend/e2e/collaborators.spec.ts                 |  20 +-
+ frontend/e2e/navigation.spec.ts                    | 100 +++++
+ frontend/src/App.tsx                               |   5 +-
+ frontend/src/components/layout/app-shell.tsx       |  62 ++--
+ frontend/src/components/layout/navigation.ts       |  54 +++
+ frontend/src/features/account/account-page.tsx     |  52 +--
+ .../src/features/categories/categories-page.tsx    |   5 +-
+ .../user-management/managed-users-page.tsx         |   5 +-
+ 15 files changed, 651 insertions(+), 124 deletions(-)
+
+commit c0f56a42fe73e7c341a67ba971a5d9d2a81bfca2
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T21:56:17-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T21:56:17-03:00
+
+    feat(admin): add category management
+    
+    Implement ADM-203 with case-insensitive category names that preserve accents, authorized search and pagination, and transactional deactivation that checks linked active resources. Add category and resource storage for the integrity check and verify migrations, API behavior and browser workflows.
+
+ .AI/in_progress/sprint-02.json                     | 119 ++++++-
+ .AI/metrics/REPORT.md                              |  11 +-
+ .AI/metrics/token-usage.jsonl                      |   3 +-
+ README.md                                          |   8 +
+ backend/app/categories/__init__.py                 |   0
+ backend/app/categories/models.py                   |  20 ++
+ backend/app/categories/routes.py                   |  92 ++++++
+ backend/app/categories/service.py                  |  78 +++++
+ backend/app/main.py                                |   2 +
+ backend/app/resources/__init__.py                  |   0
+ backend/app/resources/models.py                    |  29 ++
+ .../versions/0003_categories_resources.py          |  86 +++++
+ backend/tests/test_auth.py                         | 122 +++++++
+ backend/tests/test_identity.py                     |   2 +
+ frontend/e2e/categories.spec.ts                    |  67 ++++
+ frontend/src/App.tsx                               |   9 +
+ frontend/src/features/account/account-page.tsx     |   6 +
+ .../src/features/categories/categories-page.tsx    | 360 +++++++++++++++++++++
+ frontend/src/features/categories/category-form.tsx |  70 ++++
+ 19 files changed, 1069 insertions(+), 15 deletions(-)
+
+commit d6069f16b4eaf96f1b34fa9d29f4729d2b46a2d5
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T21:51:45-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T21:51:45-03:00
+
+    feat(admin): manage collaborator accounts
+    
+    Implement ADM-202 with shared administrator and collaborator management, role-scoped API operations, and transactional session revocation. Verify both management flows against PostgreSQL and Playwright.
+
+ .AI/in_progress/sprint-02.json                     | 167 +++++++++++++++++++--
+ README.md                                          |   4 +
+ backend/app/main.py                                |   3 +-
+ backend/app/users/administration.py                |  32 ++--
+ backend/app/users/routes.py                        | 156 ++++++++++---------
+ backend/app/users/schemas.py                       |   8 +-
+ backend/tests/test_auth.py                         |  99 ++++++++++++
+ frontend/e2e/collaborators.spec.ts                 |  62 ++++++++
+ frontend/src/App.tsx                               |  12 +-
+ frontend/src/features/account/account-page.tsx     |   6 +
+ .../managed-user-form.tsx}                         |  14 +-
+ .../managed-users-page.tsx}                        |  95 +++++++-----
+ 12 files changed, 509 insertions(+), 149 deletions(-)
+
+commit ce96bda18571ea62910231589f0abb7ab2fe2000
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T21:48:23-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T21:48:23-03:00
+
+    feat(seed): expose local master provisioning
+    
+    Reuse the idempotent master bootstrap as an explicit local seed and record the developer's ADM-201 and USR-201 approvals, pending manual tests.
+
+ .AI/in_progress/sprint-02.json | 64 ++++++++++++++++++++++++++++++------------
+ Makefile                       |  4 ++-
+ README.md                      |  2 +-
+ 3 files changed, 50 insertions(+), 20 deletions(-)
+
+commit eb62c9983bedc8714a34031abe78aa7ad4de16f9
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T21:37:30-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T21:37:30-03:00
+
+    feat(users): add shared self-service profile
+    
+    Implement USR-201 for master, admin and collaborator accounts. Bind profile edits to the active session, require the current password for credential changes and invalidate old recovery links. Verify all roles against PostgreSQL and exercise the profile in Playwright. Record the review checkpoint and sanitized Sprint 2 metrics.
+
+ .AI/in_progress/sprint-02.json                 |  90 +++++++++++--
+ .AI/metrics/REPORT.md                          |   9 +-
+ .AI/metrics/token-usage.jsonl                  |   2 +
+ README.md                                      |   6 +
+ backend/app/main.py                            |   3 +-
+ backend/app/users/profile.py                   |  63 +++++++++
+ backend/app/users/routes.py                    |  44 ++++++-
+ backend/app/users/schemas.py                   |   7 +-
+ backend/tests/test_auth.py                     | 138 ++++++++++++++++++++
+ frontend/e2e/profile.spec.ts                   |  59 +++++++++
+ frontend/src/features/account/account-page.tsx |   3 +
+ frontend/src/features/account/profile-form.tsx | 171 +++++++++++++++++++++++++
+ 12 files changed, 580 insertions(+), 15 deletions(-)
+
+commit 577b38a3e886721e0d3828c6a8dab687e5a6051b
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T21:33:58-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T21:33:58-03:00
+
+    feat(admin): add master administrator management
+    
+    Implement ADM-201 with server-side search and pagination, a reusable data table and form dialog, and database-backed role protection and session revocation. Exercise the administration flow with PostgreSQL and Playwright and submit the task for human review.
+
+ .AI/{sprints => in_progress}/sprint-02.json        | 103 +++++-
+ README.md                                          |   6 +
+ backend/app/main.py                                |   2 +
+ backend/app/users/administration.py                | 112 ++++++
+ backend/app/users/routes.py                        |  90 +++++
+ backend/app/users/schemas.py                       |  24 ++
+ backend/tests/test_auth.py                         | 162 +++++++++
+ frontend/e2e/administrators.spec.ts                |  71 ++++
+ frontend/src/App.tsx                               |   9 +
+ frontend/src/components/ui/data-table.tsx          |  87 +++++
+ frontend/src/components/ui/form-dialog.tsx         |  46 +++
+ frontend/src/features/account/account-page.tsx     |  19 +-
+ frontend/src/features/account/identity-fields.ts   |  11 +
+ .../features/administrators/administrator-form.tsx | 106 ++++++
+ .../administrators/administrators-page.tsx         | 385 +++++++++++++++++++++
+ frontend/src/index.css                             |  10 +
+ 16 files changed, 1231 insertions(+), 12 deletions(-)
+
+commit c76166cb87580c22891862fc828927516601efcc
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T21:20:18-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T21:20:18-03:00
+
+    docs(agents): define human review approval and feedback tracking worflow
+
+ AGENTS.md | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+commit 01fc9f1e26c63524ca19d497ccebd53235907bba
+Merge: 9d3bc9a bc05e91
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T21:16:52-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T21:16:52-03:00
+
+    On sprint/01-autenticacao: preserve local AGENTS.md before Sprint 1 integration
+
+commit bc05e91b8a7ae261ba7f24d0f6497c9db46ff9cd
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T21:16:52-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T21:16:52-03:00
+
+    index on sprint/01-autenticacao: 9d3bc9a docs(sprint): close approved Sprint 1
+
+commit 9d3bc9a47e48b4e4f94899d71bac0e8d55fc9697
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T21:15:36-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T21:15:36-03:00
+
+    docs(sprint): close approved Sprint 1
+    
+    Record the developer approval of Sprint 1 and all five tasks. Preserve login correction requests and the local Mailpit investigation in task review feedback.
+    
+    Move the validated manifest to finished and record the complete closing test suite and sanitized execution metrics.
+
+ .AI/{analyse => finished}/sprint-01.json | 148 ++++++++++++++++++++-----------
+ .AI/metrics/REPORT.md                    |  15 ++--
+ .AI/metrics/token-usage.jsonl            |   6 +-
+ .AI/planning/SPRINT-01.md                |  19 ++++
+ 4 files changed, 132 insertions(+), 56 deletions(-)
+
+commit 284acbe022f992ec1b9cf635ecd7d0341d222c54
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T21:11:05-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T21:11:05-03:00
+
+    docs(sprint): record AUTH-104 human approval
+    
+    Record the developer approval of AUTH-104 in the Sprint 1 checkpoint and retain the sprint for its separate final review.
+
+ .AI/analyse/sprint-01.json | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+commit c57533a96ea8b777fc6c4dc167de5e580bcbb89b
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T17:08:03-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T17:08:03-03:00
+
+    fix(auth): align sign-in branding and form
+    
+    Place the brand near the left viewport edge and move the sign-in card closer to the vertical center with responsive spacing. Verify the rebuilt local frontend and record Sprint 1 revalidation.
+
+ .AI/analyse/sprint-01.json                 | 51 +++++++++++++++++++++++++++---
+ .AI/metrics/REPORT.md                      | 11 ++++---
+ .AI/metrics/token-usage.jsonl              |  3 +-
+ frontend/src/features/auth/auth-layout.tsx | 19 +++++++++--
+ frontend/src/features/auth/auth-pages.tsx  |  1 +
+ 5 files changed, 73 insertions(+), 12 deletions(-)
+
+commit 68aac3c58776e8125abdc1e881958f7743a143e8
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T17:02:52-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T17:02:52-03:00
+
+    fix(auth): open sign-in at the application root
+    
+    Address AUTH-104 review feedback by presenting sign-in at the main address and keeping API diagnostics at /status. Preserve the /entrar alias and return signed-in visitors to their account.
+    
+    Cover the landing route and auth links in Vitest and Chromium, and record the full sprint revalidation and local runtime verification.
+
+ .AI/analyse/sprint-01.json                   | 58 +++++++++++++++++++++++++---
+ .AI/metrics/REPORT.md                        | 12 +++---
+ .AI/metrics/token-usage.jsonl                |  3 +-
+ README.md                                    |  7 ++--
+ frontend/e2e/auth.spec.ts                    | 21 ++++++++--
+ frontend/e2e/smoke.spec.ts                   | 14 +++----
+ frontend/src/App.test.tsx                    | 27 ++++++++++++-
+ frontend/src/App.tsx                         |  8 +++-
+ frontend/src/components/layout/app-shell.tsx | 19 ++++++---
+ frontend/src/features/auth/auth-pages.tsx    |  8 ++--
+ frontend/src/features/auth/guards.tsx        |  4 +-
+ frontend/src/features/home/home-page.tsx     |  2 +-
+ 12 files changed, 140 insertions(+), 43 deletions(-)
+
+commit c168e6735b2af044d3f4cd40e7bff582aa3a8e4e
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T16:54:43-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T16:54:43-03:00
+
+    feat(auth): integrate browser authentication and protected routes
+    
+    Implement AUTH-104 with accessible account and recovery forms, memory-only access tokens, shared refresh, private cache cleanup and independent API role enforcement.
+    
+    Exercise collaborator and master access, logout and Mailpit recovery in Chromium. Record the full validation results and move Sprint 1 to final human review.
+
+ .AI/{in_progress => analyse}/sprint-01.json    | 101 ++++-
+ .AI/metrics/REPORT.md                          |  11 +-
+ .AI/metrics/token-usage.jsonl                  |   3 +-
+ README.md                                      |   6 +-
+ backend/app/auth/routes.py                     |  11 +
+ backend/tests/test_auth.py                     |  24 +-
+ backend/tests/test_recovery.py                 |   3 +-
+ frontend/e2e/auth.spec.ts                      | 186 ++++++++
+ frontend/package-lock.json                     | 580 ++++++++++++++++++++++++-
+ frontend/package.json                          |   8 +-
+ frontend/src/App.tsx                           |  76 +++-
+ frontend/src/features/account/account-page.tsx |  96 ++++
+ frontend/src/features/auth/auth-layout.tsx     | 102 +++++
+ frontend/src/features/auth/auth-pages.tsx      | 347 +++++++++++++++
+ frontend/src/features/auth/guards.tsx          |  72 +++
+ frontend/src/features/auth/session.test.tsx    | 135 ++++++
+ frontend/src/features/auth/session.ts          | 200 +++++++++
+ frontend/src/features/home/home-page.tsx       |   7 +
+ frontend/src/lib/query-client.ts               |  12 +
+ frontend/src/main.tsx                          |  10 +-
+ scripts/test_stack.sh                          |  23 +-
+ 21 files changed, 1939 insertions(+), 74 deletions(-)
+
+commit c2858c83973a402181d66529693d60622ecb5d28
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T16:38:40-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T16:38:40-03:00
+
+    feat(auth): add password recovery with SMTP delivery
+    
+    Implement AUTH-103 with generic rate-limited recovery, one-hour reset token hashes and atomic password replacement and session revocation.
+    
+    Render multipart recovery mail with Jinja2 and verify delivery through Mailpit and consumption through the API proxy. Cover the reset race, expiration and rollback on PostgreSQL and record the human review checkpoint.
+
+ .AI/in_progress/sprint-01.json                 |  87 +++++++++--
+ .AI/metrics/REPORT.md                          |  11 +-
+ .AI/metrics/token-usage.jsonl                  |   3 +-
+ README.md                                      |   8 +-
+ backend/app/auth/email.py                      | 104 +++++++++++++
+ backend/app/auth/models.py                     |  13 ++
+ backend/app/auth/recovery.py                   | 108 ++++++++++++++
+ backend/app/auth/routes.py                     |  98 +++++++++++--
+ backend/app/auth/schemas.py                    |  35 ++++-
+ backend/app/auth/templates/password_reset.html |  13 ++
+ backend/app/auth/templates/password_reset.txt  |   7 +
+ backend/pyproject.toml                         |   1 +
+ backend/tests/test_recovery.py                 | 194 +++++++++++++++++++++++++
+ backend/uv.lock                                |  14 ++
+ docker-compose.yml                             |   7 +
+ scripts/test_stack.sh                          |   6 +
+ 16 files changed, 668 insertions(+), 41 deletions(-)
+
+commit 497590c5e1eb4619203dd0c9a7a3831575defe7e
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T16:27:29-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T16:27:29-03:00
+
+    feat(auth): implement session lifecycle and role enforcement
+    
+    Implement AUTH-102 with public collaborator registration, HS256 access tokens and opaque refresh sessions. Rotate refresh tokens atomically, validate browser origins and enforce per-IP and per-email login limits in PostgreSQL.
+    
+    Verify concurrent refresh, session revocation, account state, role checks and the same-origin API proxy. Record the approved publication topology and rate limits for human review.
+
+ .AI/in_progress/sprint-01.json                    | 116 ++++++-
+ .AI/metrics/REPORT.md                             |  11 +-
+ .AI/metrics/token-usage.jsonl                     |   3 +-
+ .env.example                                      |   2 +
+ README.md                                         |  10 +
+ backend/alembic.ini                               |   1 +
+ backend/app/auth/config.py                        |  32 ++
+ backend/app/auth/dependencies.py                  |  78 +++++
+ backend/app/auth/limits.py                        |  66 ++++
+ backend/app/auth/models.py                        |  32 ++
+ backend/app/auth/routes.py                        | 137 +++++++++
+ backend/app/auth/schemas.py                       |  53 ++++
+ backend/app/auth/sessions.py                      | 153 ++++++++++
+ backend/app/auth/tokens.py                        |  48 +++
+ backend/app/main.py                               |  18 +-
+ backend/migrations/versions/0002_auth_attempts.py |  26 ++
+ backend/pyproject.toml                            |   1 +
+ backend/tests/conftest.py                         |  43 +++
+ backend/tests/test_auth.py                        | 349 ++++++++++++++++++++++
+ backend/tests/test_identity.py                    |  46 +--
+ backend/uv.lock                                   |  11 +
+ docker-compose.yml                                |  27 +-
+ frontend/e2e/smoke.spec.ts                        |   8 +
+ frontend/vite.config.ts                           |   9 +-
+ 24 files changed, 1208 insertions(+), 72 deletions(-)
+
+commit f7c3a407bca6f95eaf77ca616046e10dce0727f9
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T16:09:43-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T16:09:43-03:00
+
+    feat(ui): establish accessible responsive app shell
+    
+    Implement UI-101 with responsive navigation, breadcrumbs, shared input states and the existing API status view.
+    
+    Cover keyboard navigation and responsive behavior in Chromium, and record the human review checkpoint and partial implementation metrics.
+
+ .AI/in_progress/sprint-01.json                  |  75 ++-
+ .AI/metrics/REPORT.md                           |   7 +-
+ .AI/metrics/token-usage.jsonl                   |   1 +
+ README.md                                       |   2 +-
+ frontend/e2e/smoke.spec.ts                      |  68 +++
+ frontend/package-lock.json                      | 602 +++++++++++++++++++++---
+ frontend/package.json                           |   3 +
+ frontend/src/App.test.tsx                       |  13 +-
+ frontend/src/App.tsx                            |  59 +--
+ frontend/src/components/layout/app-shell.tsx    | 178 +++++++
+ frontend/src/components/layout/breadcrumbs.tsx  |  36 ++
+ frontend/src/components/ui/input-field.test.tsx |  52 ++
+ frontend/src/components/ui/input-field.tsx      |  60 +++
+ frontend/src/features/home/home-page.tsx        |  99 ++++
+ frontend/src/index.css                          |  20 +
+ frontend/src/main.tsx                           |   5 +-
+ 16 files changed, 1154 insertions(+), 126 deletions(-)
+
+commit 4a5f074663d5636d5cd7d766e3f7d171e343f338
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T16:05:45-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T16:05:45-03:00
+
+    feat(auth): provision master and migrate identity schema
+    
+    Implement AUTH-101 with PostgreSQL identity constraints and an Argon2id bootstrap that preserves existing accounts and handles concurrent provisioning.
+    
+    Verify fresh migrations, rollback, duplicate email handling and master protections in the isolated PostgreSQL suite. Record AUTH-101 for human review.
+
+ .AI/{sprints => in_progress}/sprint-01.json  |  70 ++++++++++--
+ Makefile                                     |  10 +-
+ README.md                                    |  10 +-
+ backend/app/auth/__init__.py                 |   0
+ backend/app/auth/bootstrap.py                | 103 +++++++++++++++++
+ backend/app/auth/passwords.py                |   3 +
+ backend/app/database.py                      |   5 +
+ backend/app/users/__init__.py                |   0
+ backend/app/users/identity.py                |  11 ++
+ backend/app/users/models.py                  |  32 ++++++
+ backend/migrations/env.py                    |  26 +++--
+ backend/migrations/versions/0001_identity.py | 136 +++++++++++++++++++++++
+ backend/pyproject.toml                       |   2 +
+ backend/tests/test_identity.py               | 160 +++++++++++++++++++++++++++
+ backend/uv.lock                              | 115 +++++++++++++++++++
+ docker-compose.test.yml                      |   2 +
+ scripts/test_stack.sh                        |   6 +
+ 17 files changed, 671 insertions(+), 20 deletions(-)
+
+commit dfb5aab76bf74e0c2badab0ee40878c59efc4616
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T15:57:25-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T15:57:25-03:00
+
+    docs: define sprint branch integration workflow
+
+ AGENTS.md | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+commit 6c174765db005b59f08fd8486c0535bc9253e36c
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T15:51:36-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T15:51:36-03:00
+
+    docs(preparation): close approved Sprint 0
+    
+    Record the developer approval of the validated boilerplate and refresh the token ledger from the completed preparation turn. Keep the Sprint 1 backlog pending for a later session.
+
+ .AI/metrics/REPORT.md         | 10 +++++-----
+ .AI/metrics/token-usage.jsonl |  2 +-
+ .AI/planning/PLAN.md          |  4 ++--
+ .AI/planning/SPRINT-00.md     | 10 +++++-----
+ 4 files changed, 13 insertions(+), 13 deletions(-)
+
+commit 7737c89e3e8275f03318e5961ce18f0ee3e0ac21
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T15:37:51-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T15:37:51-03:00
+
+    docs(preparation): record Sprint 0 validation and metrics
+    
+    Document local setup, record successful validation against PostgreSQL, Mailpit and Chromium, and commit sanitized Codex metrics with explicit partial coverage for the active preparation turn.
+
+ .AI/metrics/REPORT.md         | 18 ++++++++++++++
+ .AI/metrics/token-usage.jsonl |  2 ++
+ .AI/planning/SPRINT-00.md     | 31 +++++++++++++++++++++++
+ README.md                     | 58 +++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 109 insertions(+)
+
+commit 2af5c5e329b7c64bfa7d28269dd566842e859352
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T15:37:29-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T15:37:29-03:00
+
+    chore(harness): validate sprint manifests and automate local checks
+    
+    Register Sprint 1 to 5 tasks and reviewed Skills, validate lifecycle and dependencies with JSON Schema, isolate the Compose smoke suite, and add CI plus idempotent Codex usage collection.
+
+ .AI/schemas/task.schema.json                       |  90 ++++-
+ .AI/sprints/sprint-01.json                         | 228 ++++++++++++
+ .AI/sprints/sprint-02.json                         | 386 +++++++++++++++++++++
+ .AI/sprints/sprint-03.json                         | 196 +++++++++++
+ .AI/sprints/sprint-04.json                         |  49 +++
+ .AI/sprints/sprint-05.json                         |  89 +++++
+ .agents/skills/README.md                           |  13 +
+ .agents/skills/fastapi/SKILL.md                    |  11 +
+ .agents/skills/frontend-design/SKILL.md            |  11 +
+ .agents/skills/project-architecture/SKILL.md       |   9 +
+ .agents/skills/project-planning/SKILL.md           |   9 +
+ .agents/skills/project-security/SKILL.md           |   9 +
+ .agents/skills/project-testing/SKILL.md            |   9 +
+ .agents/skills/shadcn/SKILL.md                     |  10 +
+ .../supabase-postgres-best-practices/SKILL.md      |  11 +
+ .agents/skills/task-execution/SKILL.md             |   9 +
+ .../skills/vercel-react-best-practices/SKILL.md    |  11 +
+ .github/workflows/ci.yml                           |  45 +++
+ Makefile                                           |  64 ++++
+ docker-compose.test.yml                            |   7 +
+ scripts/test_stack.sh                              |  49 +++
+ scripts/tests/test_token_metrics.py                | 114 ++++++
+ scripts/tests/test_validate_sprints.py             |  86 +++++
+ scripts/token_metrics.py                           | 363 +++++++++++++++++++
+ scripts/validate_sprints.py                        | 127 +++++++
+ 25 files changed, 1986 insertions(+), 19 deletions(-)
+
+commit 9df4bf2151bc9b2a84b63082ad43debb7562cd4d
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T15:37:14-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T15:37:14-03:00
+
+    chore(bootstrap): initialize Vite and FastAPI runtimes
+    
+    Add the minimal frontend and health endpoint, locked dependencies, Alembic configuration and Compose services for PostgreSQL, Mailpit and the scheduler placeholder. Verify the application through HTTP and Chromium smoke tests.
+
+ .env.example                        |    7 +
+ .gitignore                          |   16 +
+ backend/.dockerignore               |    9 +
+ backend/.python-version             |    1 +
+ backend/Dockerfile                  |   21 +
+ backend/alembic.ini                 |    3 +
+ backend/app/__init__.py             |    1 +
+ backend/app/database.py             |   10 +
+ backend/app/main.py                 |   16 +
+ backend/app/settings.py             |   25 +
+ backend/migrations/env.py           |   18 +
+ backend/migrations/script.py.mako   |   20 +
+ backend/pyproject.toml              |   39 +
+ backend/tests/test_health.py        |   23 +
+ backend/uv.lock                     |  803 ++++++
+ docker-compose.yml                  |   71 +
+ frontend/.dockerignore              |   11 +
+ frontend/.nvmrc                     |    1 +
+ frontend/.prettierignore            |    5 +
+ frontend/Dockerfile                 |   12 +
+ frontend/components.json            |   21 +
+ frontend/e2e/smoke.spec.ts          |   16 +
+ frontend/eslint.config.js           |   16 +
+ frontend/index.html                 |   12 +
+ frontend/package-lock.json          | 5214 +++++++++++++++++++++++++++++++++++
+ frontend/package.json               |   45 +
+ frontend/playwright.config.ts       |   11 +
+ frontend/src/App.test.tsx           |   39 +
+ frontend/src/App.tsx                |   51 +
+ frontend/src/components/ui/card.tsx |   15 +
+ frontend/src/index.css              |   26 +
+ frontend/src/lib/utils.ts           |    6 +
+ frontend/src/main.tsx               |   13 +
+ frontend/tsconfig.json              |   18 +
+ frontend/vite.config.ts             |   19 +
+ 35 files changed, 6634 insertions(+)
+
+commit 04cab2b0cd792760dd29fe76586940babecf7114
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T15:18:51-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T15:18:51-03:00
+
+    docs(planning): record approved ReservaFlow delivery plan
+    
+    Record the developer approval of the Sprint 0 to Sprint 5 plan, including the delivery sequence, acceptance criteria, validation harness and token accounting.
+
+ .AI/planning/PLAN.md | 178 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 178 insertions(+)
+
+commit 6ba388d1be71bfc435b35a84c87e6f4d07da4d2f
+Author:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+AuthorDate: 2026-12-08T14:54:52-03:00
+Commit:     Guilherme Bomfim <bomfimguilherme@hotmail.com>
+CommitDate: 2026-12-08T14:54:52-03:00
+
+    docs: initialize project specifications and agent instructions
+
+ .AI/references/README.md              |  47 +++++++++
+ .AI/references/design/Calendario.png  | Bin 0 -> 32526 bytes
+ .AI/references/design/Dashboard 1.png | Bin 0 -> 132634 bytes
+ .AI/references/design/Dashboard 2.png | Bin 0 -> 149057 bytes
+ .AI/references/design/Dashboard 3.png | Bin 0 -> 149057 bytes
+ .AI/references/design/Dashboard 4.png | Bin 0 -> 140132 bytes
+ .AI/references/design/Detalhes.png    | Bin 0 -> 90941 bytes
+ .AI/references/design/Filtros.png     | Bin 0 -> 3945 bytes
+ .AI/references/design/Formulario.png  | Bin 0 -> 38485 bytes
+ .AI/references/design/Lista.png       | Bin 0 -> 137718 bytes
+ .AI/references/design/Menu.png        | Bin 0 -> 35520 bytes
+ .AI/references/design/Nav.png         | Bin 0 -> 14394 bytes
+ .AI/references/design/Perfil.png      | Bin 0 -> 46218 bytes
+ .AI/references/design/Timeline.png    | Bin 0 -> 35063 bytes
+ .AI/schemas/task.schema.json          |  22 +++++
+ .gitignore                            |   0
+ AGENTS.md                             |  57 +++++++++++
+ PROMPT.md                             |  10 ++
+ PROMPT_PLANNING.md                    | 179 ++++++++++++++++++++++++++++++++++
+ README.md                             |   0
+ SPECIFICATION.md                      |  83 ++++++++++++++++
+ SYSTEM.md                             |   3 +
+ 22 files changed, 401 insertions(+)
