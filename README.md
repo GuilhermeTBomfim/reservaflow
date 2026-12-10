@@ -72,14 +72,14 @@ A inicialização dos containers não executa automaticamente as migrations nem 
 Execute o comando abaixo em uma única linha, no Linux ou no PowerShell:
 
 ```sh
-docker compose run --rm --no-deps -e RESERVAFLOW_MASTER_NAME=Master -e RESERVAFLOW_MASTER_LAST_NAME=ReservaFlow -e RESERVAFLOW_MASTER_EMAIL=master@reservaflow.local -e RESERVAFLOW_MASTER_PASSWORD=ReservaFlow@2026 backend python -m app.auth.bootstrap
+docker compose run --rm --no-deps -e RESERVAFLOW_MASTER_NAME=Master -e RESERVAFLOW_MASTER_LAST_NAME=ReservaFlow -e RESERVAFLOW_MASTER_EMAIL=master@reservaflow.com -e RESERVAFLOW_MASTER_PASSWORD=ReservaFlow@2026 backend python -m app.auth.bootstrap
 ```
 
 As credenciais abaixo são exclusivamente para avaliação local. Não reutilize essa senha em ambientes publicados ou de produção. Para outro ambiente, injete as credenciais por meio de um gerenciador de segredos.
 
 | Campo | Valor |
 | --- | --- |
-| E-mail | `master@reservaflow.local` |
+| E-mail | `master@reservaflow.com` |
 | Senha inicial | `ReservaFlow@2026` |
 
 O provisionamento cria somente a conta Master. Uma nova execução com o mesmo e-mail preserva a conta e a senha existentes. Caso já exista um Master com outro e-mail, o comando encerra com erro.
